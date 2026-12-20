@@ -1,0 +1,203 @@
+.pasos {
+  display: flex;
+  margin: clamp(24px, 4vh, 39px) 0 clamp(31px, 4.3vh, 45px);
+}
+.pasos li {
+  display: flex;
+  align-items: center;
+  flex: auto;
+}
+.pasos li:last-child {
+  flex: none;
+}
+.pasos li:not(:last-child):after {
+  content: '';
+  margin: 0 clamp(10px, 1.5vw, 30px);
+  height: 1px;
+  background: var(--linea);
+  flex: auto;
+}
+.pasos button {
+  font-size: 15px;
+  gap: 10px;
+  font-weight: 560;
+  color: var(--gris);
+}
+.indice {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  font-size: 14px;
+  border: 1px solid var(--linea);
+}
+.pasos .actual button,
+.pasos .hecho button {
+  font-weight: 680;
+  color: var(--azul);
+}
+.actual .indice {
+  background: var(--azul);
+  border-color: var(--azul);
+  color: white;
+}
+.hecho .indice {
+  background: var(--fondo);
+  border-color: transparent;
+}
+.pasos li.hecho:after {
+  background: var(--acento);
+}
+.hecho button:hover {
+  text-decoration: underline;
+}
+.cotizacion {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.cotizacion > .principal,
+.cotizacion > .secundario {
+  margin: auto var(--aire) var(--aire);
+  min-height: 51px;
+}
+.cotizacion > .principal {
+  background: var(--noche);
+}
+.cotizacion > .principal:hover:not(:disabled) {
+  background: var(--azul);
+}
+.cotizacion > .principal:disabled {
+  background: var(--fondo);
+}
+.acciones .principal {
+  min-width: 166px;
+  height: 51px;
+}
+.acciones > .enlace {
+  color: var(--tinta);
+}
+#registro > .acciones {
+  margin-top: 22px;
+}
+.contactos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.corta {
+  display: none;
+}
+@media screen and (min-width: 981px) and (max-height: 820px) {
+  .pasos {
+    margin: 25px 0 30px;
+  }
+  #registro > .acciones {
+    margin-top: 18px;
+  }
+}
+@media screen and (max-width: 1199px) {
+  .cotizar {
+    gap: 20px;
+    grid-template-columns: 1.18fr 1fr;
+  }
+}
+@media screen and (max-width: 980px) {
+  .pasos {
+    margin: 24px 0 30px;
+  }
+  .pasos button {
+    font-size: 14px;
+    gap: 8px;
+  }
+}
+@media screen and (max-width: 810px) {
+  .cotizar {
+    gap: 16px;
+    grid-template-columns: 1.1fr 1fr;
+  }
+  .contactos {
+    grid-template-columns: 1fr;
+  }
+}
+@media screen and (max-width: 735px) {
+  .pasos {
+    margin: 17px 0 21px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-inline: -3%;
+  }
+  .pasos li {
+    position: relative;
+    justify-content: center;
+  }
+  .pasos li:not(:last-child):after {
+    position: absolute;
+    margin: 0;
+    top: 13px;
+    width: calc(100% - 40px);
+    left: calc(50% + 20px);
+  }
+  .pasos button {
+    flex-direction: column;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .indice {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+  }
+  .pasos .corta {
+    display: block;
+  }
+  .pasos li:nth-child(2) .etiqueta {
+    display: none;
+  }
+  .cotizar {
+    grid-template-columns: 100%;
+  }
+  .cotizacion > .principal,
+  .cotizacion > .secundario {
+    margin: 0 12px 12px;
+    min-height: 46px;
+  }
+  .cotizar {
+    gap: 13px;
+  }
+  .acciones {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .acciones .principal {
+    width: 100%;
+  }
+  .acciones .enlace {
+    font-size: 14px;
+  }
+}
+.mensaje {
+  padding: 14px var(--aire);
+  background: var(--fondo);
+  color: var(--tinta);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  margin-bottom: var(--espacio-3);
+}
+.mensaje[role='alert'] {
+  color: var(--error);
+}
+.mensaje .enlace {
+  margin-left: 8px;
+}
+form {
+  min-width: 0;
+}
+#registro[aria-busy='true'] {
+  cursor: wait;
+}
+.acciones {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}

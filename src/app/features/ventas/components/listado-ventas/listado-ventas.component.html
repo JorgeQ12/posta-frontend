@@ -1,0 +1,83 @@
+@let datos = resultado();
+<table class="ventas" [attr.aria-label]="textos.tabla">
+  <thead>
+    <tr>
+      <th scope="col">{{ textos.guia }}</th>
+      <th scope="col">{{ textos.origen }}</th>
+      <th scope="col">{{ textos.destino }}</th>
+      <th scope="col">{{ textos.peso }}</th>
+      <th scope="col">{{ textos.valorDeclarado }}</th>
+      <th scope="col">{{ textos.documentos }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (venta of datos.ventas; track venta.numeroGuia) {
+      <tr>
+        <th scope="row">
+          <strong [attr.data-titulo]="textos.guia">{{ venta.numeroGuia }}</strong>
+          <span>{{ venta.fechaCreacion | date: reporte.fecha : reporte.desfaseColombia }}</span>
+        </th>
+        <td [attr.data-titulo]="textos.origen">
+          <strong>{{ venta.origen.ciudad }}</strong>
+          <span>{{ venta.origen.direccion }}</span>
+        </td>
+        <td [attr.data-titulo]="textos.destino">
+          <strong>{{ venta.destino.ciudad }}</strong>
+          <span>{{ venta.destino.direccion }}</span>
+        </td>
+        <td [attr.data-titulo]="textos.peso">
+          {{ venta.peso | number: reporte.peso }} {{ textos.kilos }}
+        </td>
+        <td [attr.data-titulo]="textos.valorDeclarado">
+          {{ venta.valorDeclarado | currency: formato.moneda : formato.simbolo : formato.precio }}
+        </td>
+        <td>
+          <div class="documentos">
+            <button
+              type="button"
+              class="enlace"
+              [disabled]="ocupado()"
+              [attr.aria-label]="textos.verGuia + ' ' + venta.numeroGuia"
+              (click)="abrir.emit({ numeroGuia: venta.numeroGuia, tipo: documentos.guia })"
+            >
+              {{ textos.guia }}
+            </button>
+            <button
+              type="button"
+              class="enlace"
+              [disabled]="ocupado()"
+              [attr.aria-label]="textos.verFactura + ' ' + venta.numeroGuia"
+              (click)="abrir.emit({ numeroGuia: venta.numeroGuia, tipo: documentos.factura })"
+            >
+              {{ textos.factura }}
+            </button>
+          </div>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+<footer class="paginacion">
+  <span aria-live="polite"
+    >{{ desde() }}–{{ hasta() }} {{ textos.de }} {{ datos.totalRegistros }}
+    {{ datos.totalRegistros === 1 ? textos.venta : textos.ventas }}</span
+  >
+  @if (datos.totalRegistros > datos.tamano) {
+    <button
+      type="button"
+      [attr.aria-label]="textos.anterior"
+      [disabled]="ocupado() || datos.pagina === 1"
+      (click)="cambiarPagina.emit(datos.pagina - 1)"
+    >
+      <svg lucideChevronLeft [size]="18" aria-hidden="true"></svg>
+    </button>
+    <button
+      type="button"
+      [attr.aria-label]="textos.siguiente"
+      [disabled]="ocupado() || hasta() >= datos.totalRegistros"
+      (click)="cambiarPagina.emit(datos.pagina + 1)"
+    >
+      <svg lucideChevronRight [size]="18" aria-hidden="true"></svg>
+    </button>
+  }
+</footer>

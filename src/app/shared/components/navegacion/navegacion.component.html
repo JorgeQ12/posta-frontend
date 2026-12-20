@@ -1,0 +1,50 @@
+<aside class="lateral">
+  <div class="identidad"><app-marca /></div>
+  <nav [attr.aria-label]="textos.principal">
+    <a [routerLink]="rutas.nuevoEnvio" routerLinkActive="actual" ariaCurrentWhenActive="page"
+      ><svg lucidePackage [size]="21"></svg>
+      {{ sesiones.tienePermiso(permisos.registrarEnvios) ? textos.nuevoEnvio : textos.cotizar }}</a
+    >
+    @if (sesiones.tienePermiso(permisos.leerVentas)) {
+      <a [routerLink]="rutas.ventas" routerLinkActive="actual" ariaCurrentWhenActive="page"
+        ><svg lucideReceiptText [size]="21"></svg>{{ textos.ventas }}</a
+      >
+    }
+    <a [routerLink]="rutas.tarifas" routerLinkActive="actual" ariaCurrentWhenActive="page"
+      ><svg lucideTag [size]="21"></svg>{{ textos.tarifas }}</a
+    >
+  </nav>
+  <div class="relieve" aria-hidden="true"></div>
+  @if (sesiones.sesion(); as sesion) {
+    <div class="operador">
+      <span class="iniciales" aria-hidden="true">{{ iniciales() }}</span>
+      <div>
+        <strong>{{ sesion.usuario }}</strong
+        ><span>{{ sesion.rol }}</span>
+      </div>
+      <button
+        type="button"
+        [attr.aria-label]="textos.cerrarSesion"
+        [title]="textos.cerrarSesion"
+        (click)="error.set(false); confirmacion.showModal()"
+      >
+        <svg lucideLogOut [size]="19"></svg>
+      </button>
+    </div>
+  }
+</aside>
+<dialog #confirmacion class="pregunta" aria-labelledby="titulo-salida">
+  <h2 id="titulo-salida">{{ textos.confirmarSalida }}</h2>
+  <p>{{ textos.descartarBorrador }}</p>
+  @if (error()) {
+    <p class="error" role="alert">{{ textos.errorSalida }}</p>
+  }
+  <div class="acciones">
+    <button class="enlace" (click)="confirmacion.close()" [disabled]="saliendo()">
+      {{ textos.cancelar }}
+    </button>
+    <button class="principal" (click)="salir()" [disabled]="saliendo()">
+      {{ saliendo() ? textos.cerrando : textos.cerrarSesion }}
+    </button>
+  </div>
+</dialog>

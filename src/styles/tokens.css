@@ -1,0 +1,52 @@
+:root {
+  --noche: #101f3c;
+  --tinta: #162541;
+  --azul: #2452dc;
+  --acento: #8aaaff;
+  --gris: #5b687d;
+  --linea: #dfe3eb;
+  --fondo: #eff3fa;
+  --error: #ae331d;
+  --aire: clamp(28px, 2.45vw, 40px);
+  --lado: clamp(215px, 17vw, 268px);
+  --hueco: clamp(36px, 4.6vw, 88px);
+  --titulos: Archivo, Arial, sans-serif;
+  --color-accion: var(--azul);
+  --color-texto: var(--tinta);
+  --superficie: #fff;
+  --fondo-pagina: #f6f6f3;
+  --fuente-texto: 'Instrument Sans', Arial, sans-serif;
+  --borde-tarjeta: #e1e3e8;
+  --sombra: 0 3px 5px #27364f04, 0 1px 2px #27364f05;
+  --radio-tarjeta: 16px;
+  --radio-control: 8px;
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-6: 24px;
+}
+@media screen and (min-width: 981px) and (max-height: 820px) {
+  :root {
+    --aire: 27px;
+  }
+}
+@media screen and (max-width: 1199px) {
+  :root {
+    --lado: 200px;
+    --hueco: 3.1vw;
+    --aire: 23px;
+  }
+}
+@media screen and (max-width: 735px) {
+  :root {
+    --hueco: 4.5vw;
+    --aire: 20px;
+  }
+}
+@media screen and (max-width: 380px) {
+  :root {
+    --hueco: 3.5vw;
+    --aire: 15px;
+  }
+}

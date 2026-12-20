@@ -1,0 +1,179 @@
+<header class="titulo">
+  <h1 tabindex="-1">{{ puedeRegistrar() ? textos.titulo : textos.consulta }}</h1>
+  <button type="button" class="enlace" [disabled]="guardando()" (click)="pregunta.showModal()">
+    <svg lucideRotateCcw [size]="17"></svg> {{ textos.reiniciar }}
+  </button>
+</header>
+@if (puedeRegistrar()) {
+  <ol class="pasos" [attr.aria-label]="textos.registro">
+    @for (nombre of nombresPasos; track nombre; let i = $index) {
+      <li [class.hecho]="i < paso()" [class.actual]="i === paso()">
+        <button
+          type="button"
+          [disabled]="i >= paso() || guardando()"
+          [attr.aria-current]="i === paso() ? 'step' : null"
+          (click)="cambiarPaso(i)"
+        >
+          <span class="indice">
+            @if (i < paso()) {
+              <svg lucideCheck [size]="16"></svg>
+            } @else {
+              {{ i + 1 }}
+            }
+          </span>
+          <span class="etiqueta">{{ nombre }}</span>
+          @if (i === pasos.personas) {
+            <span class="corta">{{ textos.personas }}</span>
+          }
+        </button>
+      </li>
+    }
+  </ol>
+} @else {
+  <p class="lectura">{{ textos.permisoConsulta }}</p>
+}
+@if (errorTarifa()) {
+  <p class="mensaje" role="alert">
+    {{ textos.errorTarifa }}
+    <button type="button" class="enlace" (click)="cargarTarifa()">{{ textos.reintentar }}</button>
+  </p>
+}
+@if (tarifa(); as vigente) {
+  <form
+    id="registro"
+    novalidate
+    [class.cotizar]="paso() !== pasos.personas"
+    [attr.aria-busy]="guardando()"
+    (submit)="avanzar($event)"
+  >
+    @if (paso() === pasos.personas) {
+      @if (errorCiudades()) {
+        <p class="mensaje" role="alert">
+          {{ textos.errorCiudades }}
+          <button type="button" class="enlace" (click)="cargarCiudades()">
+            {{ textos.reintentar }}
+          </button>
+        </p>
+      } @else if (!ciudades().length) {
+        <p role="status">{{ textos.consultandoCiudades }}</p>
+      }
+      <div class="contactos">
+        <app-datos-persona
+          [rol]="roles.remitente"
+          [grupo]="campos.remitente"
+          [ciudades]="ciudades()"
+        />
+        <app-datos-persona
+          [rol]="roles.destinatario"
+          [grupo]="campos.destinatario"
+          [ciudades]="ciudades()"
+        />
+      </div>
+      <div class="acciones">
+        <button type="button" class="enlace" (click)="cambiarPaso(pasos.cotizacion)">
+          <svg lucideChevronLeft [size]="18"></svg> {{ textos.cotizacion }}
+        </button>
+        <button type="button" class="enlace" (click)="borrador.intercambiar()">
+          <svg lucideArrowLeftRight [size]="18"></svg> {{ textos.intercambiar }}
+        </button>
+        <button class="principal" id="continuar" type="submit" [disabled]="!ciudades().length">
+          {{ borrador.editando() ? textos.volver : textos.revisar }}
+          <svg lucideArrowRight [size]="18"></svg>
+        </button>
+      </div>
+    } @else {
+      @if (paso() === pasos.cotizacion) {
+        <app-datos-paquete
+          [grupo]="campos.paquete"
+          [paquete]="paquete()"
+          [tarifa]="vigente"
+          (cambiarUnidad)="borrador.cargarPaquete(paquete(), $event)"
+        />
+      } @else {
+        <app-revision-envio
+          [datos]="datos()"
+          [unidad]="campos.paquete.controls.unidad.value"
+          [ciudades]="ciudades()"
+          (editar)="
+            cambiarPaso($event === campo.paquete ? pasos.cotizacion : pasos.personas, $event)
+          "
+        />
+      }
+      <aside class="cotizacion" [attr.aria-label]="textos.precio">
+        <app-desglose-cobro
+          id="cobro"
+          [tarifa]="vigente"
+          [cobro]="cobro()"
+          [peso]="paquete().peso"
+          [confirmado]="!!cotizacion()"
+          [excedido]="excedido()"
+          [cambioPrecio]="precioAnterior() !== null"
+        />
+        @if (errorPrecio()) {
+          <p class="mensaje" role="alert">
+            {{ errorPrecio() }}
+            <button type="button" class="enlace" (click)="cargarTarifa()">
+              {{ textos.recotizar }}
+            </button>
+          </p>
+        }
+        @if (precioAnterior() !== null) {
+          <p class="mensaje" role="alert">
+            {{ textos.cambioPrecio }} {{ formato.simbolo
+            }}{{ precioAnterior() | number: formato.importe }} {{ textos.nuevoPrecio }}
+            {{ formato.simbolo }}{{ cotizacion()?.total | number: formato.importe }}.
+            {{ textos.aceptarPrecio }}
+          </p>
+        }
+        @if (errorVenta()) {
+          <p class="mensaje" role="alert">{{ errorVenta() }}</p>
+        }
+        @if (puedeRegistrar()) {
+          <button
+            id="continuar"
+            class="principal"
+            type="submit"
+            [disabled]="
+              excedido() ||
+              guardando() ||
+              consultando() ||
+              !!errorPrecio() ||
+              (paso() === pasos.revision && !cotizacion())
+            "
+          >
+            @if (guardando()) {
+              {{ textos.registrando }}
+            } @else if (consultando()) {
+              {{ textos.cotizando }}
+            } @else if (paso() === pasos.revision) {
+              {{ precioAnterior() === null ? textos.confirmar : textos.confirmarCambio }}
+              <svg lucideCheck [size]="18"></svg>
+            } @else {
+              {{ borrador.editando() ? textos.volver : textos.continuar }}
+              <svg lucideArrowRight [size]="18"></svg>
+            }
+          </button>
+        } @else {
+          <a class="secundario" [routerLink]="rutas.ventas">{{ textos.verVentas }}</a>
+        }
+      </aside>
+    }
+  </form>
+} @else if (!errorTarifa()) {
+  <p role="status">{{ textos.consultandoTarifa }}</p>
+}
+
+<dialog #pregunta class="pregunta" aria-labelledby="titulo-pregunta">
+  <h2 id="titulo-pregunta">{{ textos.confirmarReinicio }}</h2>
+  <p>{{ textos.efectoReinicio }}</p>
+  <div class="acciones">
+    <button class="enlace" type="button" (click)="pregunta.close()">{{ textos.cancelar }}</button>
+    <button class="principal" type="button" (click)="pregunta.close(); reiniciar()">
+      {{ textos.reiniciar }}
+    </button>
+  </div>
+</dialog>
+
+@if (venta(); as envio) {
+  <app-venta-confirmada [envio]="envio" (cerrar)="reiniciar()" />
+}

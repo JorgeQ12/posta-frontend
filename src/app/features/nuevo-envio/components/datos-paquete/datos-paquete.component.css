@@ -1,0 +1,153 @@
+.dinero {
+  grid-template-columns: 0.82fr 1.18fr;
+}
+.tres {
+  grid-template-columns: repeat(3, 1fr);
+}
+:host input {
+  font-size: 18px;
+  font-weight: 590;
+  font-variant-numeric: tabular-nums;
+}
+:host .entrada {
+  height: 53px;
+}
+.ayuda-valor {
+  font-size: 14px;
+  color: var(--gris);
+}
+.ayuda-valor {
+  margin-top: 13px;
+  text-align: right;
+}
+.tit-medidas {
+  margin: 27px 0 20px;
+  border-top: 1px solid var(--linea);
+  padding-top: 26px;
+}
+.tit-medidas h3 {
+  font-size: 20px;
+  letter-spacing: -0.035em;
+}
+.unidades {
+  background: var(--fondo);
+  border-radius: var(--radio-control);
+  display: flex;
+  padding: 4px;
+}
+.unidades button {
+  width: 46px;
+  height: 28px;
+  font-size: 14px;
+  font-weight: 620;
+  color: var(--gris);
+  border-radius: 6px;
+}
+.unidades button[aria-pressed='true'] {
+  background: white;
+  color: var(--azul);
+  box-shadow: 0 1px 4px #162a4524;
+}
+.volumen {
+  margin-top: 30px;
+  padding: 18px 19px;
+  background: var(--fondo);
+  border-radius: 10px;
+  font-size: 14px;
+}
+.volumen > div:first-child {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.volumen strong {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.tope {
+  margin-left: auto;
+  color: var(--gris);
+  font-size: 13px;
+}
+.escala {
+  margin-top: 12px;
+  background: #dce3ef;
+  border-radius: 6px;
+  height: 6px;
+  overflow: hidden;
+}
+.escala i {
+  height: 100%;
+  background: var(--azul);
+  border-radius: inherit;
+  display: block;
+}
+.volumen.excede {
+  background: color-mix(in srgb, var(--error) 7%, white);
+}
+.excede .escala i {
+  background: var(--error);
+}
+@media screen and (min-width: 981px) and (max-height: 820px) {
+  :host h2 {
+    margin-bottom: 23px;
+  }
+  .tit-medidas {
+    margin: 24px 0 14px;
+    padding-top: 19px;
+  }
+}
+@media screen and (max-width: 980px) {
+  .volumen .tope {
+    font-size: 12px;
+  }
+}
+@media screen and (max-width: 810px) {
+  .volumen {
+    padding: 13px;
+  }
+  .volumen > div:first-child {
+    gap: 5px;
+  }
+}
+@media screen and (max-width: 735px) {
+  :host input {
+    font-size: 16px;
+  }
+  .tit-medidas {
+    margin: 18px 0 12px;
+    padding-top: 13px;
+  }
+  .tit-medidas h3 {
+    font-size: 18px;
+  }
+  .ayuda-valor {
+    margin-top: 9px;
+    font-size: 13px;
+  }
+  .volumen {
+    margin-top: 17px;
+  }
+  :host {
+    padding-block: 16px;
+  }
+  :host h2 {
+    margin-bottom: 14px;
+  }
+}
+@media screen and (max-width: 380px) {
+  .volumen {
+    padding-inline: 8px;
+  }
+  .volumen strong {
+    font-size: 14px;
+  }
+}
+.campo {
+  min-width: 0;
+}
+.dinero,
+.tres {
+  align-items: start;
+}

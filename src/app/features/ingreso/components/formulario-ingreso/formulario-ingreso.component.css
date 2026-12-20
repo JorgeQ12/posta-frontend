@@ -1,0 +1,21 @@
+form {
+  width: min(76%, 375px);
+  display: grid;
+  gap: var(--espacio-6);
+}
+h1 {
+  margin-bottom: var(--espacio-4);
+}
+.entrada button {
+  min-width: 28px;
+  height: 100%;
+}
+p.error {
+  margin: 0;
+}
+@media (max-width: 735px) {
+  form {
+    width: min(87%, 400px);
+    margin: 50px 0 28px;
+  }
+}

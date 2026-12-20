@@ -1,0 +1,55 @@
+<form id="ingresar" [formGroup]="formulario" (ngSubmit)="enviar()">
+  <h1>{{ textos.titulo }}</h1>
+  @let usuario = formulario.controls.usuario;
+  @let clave = formulario.controls.clave;
+  <div class="campo">
+    <label for="usuario">{{ textos.usuario }}</label>
+    <div class="entrada">
+      <input
+        id="usuario"
+        formControlName="usuario"
+        autocomplete="username"
+        [attr.aria-invalid]="usuario.invalid && usuario.touched"
+        aria-describedby="error-usuario"
+        required
+      />
+    </div>
+    @if (usuario.invalid && usuario.touched) {
+      <small id="error-usuario" class="error">{{ textos.faltaUsuario }}</small>
+    }
+  </div>
+  <div class="campo">
+    <label for="clave">{{ textos.clave }}</label>
+    <div class="entrada">
+      <input
+        id="clave"
+        [type]="visible() ? 'text' : 'password'"
+        formControlName="clave"
+        autocomplete="current-password"
+        [attr.aria-invalid]="clave.invalid && clave.touched"
+        aria-describedby="error-clave"
+        required
+      />
+      <button
+        type="button"
+        (click)="visible.set(!visible())"
+        [attr.aria-label]="visible() ? textos.ocultar : textos.mostrar"
+      >
+        @if (visible()) {
+          <svg lucideEyeOff [size]="20"></svg>
+        } @else {
+          <svg lucideEye [size]="20"></svg>
+        }
+      </button>
+    </div>
+    @if (clave.invalid && clave.touched) {
+      <small id="error-clave" class="error">{{ textos.faltaClave }}</small>
+    }
+  </div>
+  @if (mensaje()) {
+    <p class="error" role="alert">{{ mensaje() }}</p>
+  }
+  <button type="submit" class="principal" [disabled]="enviando()">
+    {{ enviando() ? textos.enviando : textos.ingresar }} <svg lucideArrowRight [size]="20"></svg>
+  </button>
+</form>

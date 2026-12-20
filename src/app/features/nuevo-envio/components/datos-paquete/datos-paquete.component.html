@@ -1,0 +1,129 @@
+@let campos = grupo().controls;
+@let unidad = campos.unidad.value;
+<h2>{{ t.paqueteDatos.titulo }}</h2>
+<div class="grilla dinero">
+  <div class="campo">
+    <label for="peso">{{ t.paqueteDatos.peso }}</label>
+    <div class="entrada">
+      <input
+        id="peso"
+        #peso
+        [formControl]="campos.peso"
+        (input)="escribirMedida(campo.peso, peso)"
+        required
+        inputmode="decimal"
+        maxlength="12"
+        [placeholder]="mascara.ejemploEntero"
+        aria-describedby="error-peso"
+        [attr.aria-invalid]="campos.peso.touched && campos.peso.invalid"
+      />
+      <span>{{ t.pesoUnidad }}</span>
+    </div>
+    @if (campos.peso.touched && campos.peso.invalid) {
+      <small class="error" id="error-peso">{{ t.paqueteDatos.pesoPositivo }}</small>
+    }
+  </div>
+  <div class="campo" [class.excede]="excedeValor()">
+    <label for="valorDeclarado">{{ t.valor }}</label>
+    <div class="entrada">
+      <span>{{ formato.simbolo }}</span>
+      <input
+        id="valorDeclarado"
+        #valor
+        [formControl]="campos.valorDeclarado"
+        (input)="escribirPesos(valor, $event)"
+        required
+        inputmode="numeric"
+        maxlength="18"
+        [placeholder]="mascara.ejemploEntero"
+        aria-describedby="error-valor limite-valor"
+        [attr.aria-invalid]="
+          excedeValor() || (campos.valorDeclarado.touched && campos.valorDeclarado.invalid)
+        "
+      />
+      <span>{{ formato.moneda }}</span>
+    </div>
+    @if (campos.valorDeclarado.touched && campos.valorDeclarado.invalid) {
+      <small id="error-valor" class="error">{{ t.paqueteDatos.valorPositivo }}</small>
+    }
+  </div>
+</div>
+<p id="limite-valor" class="ayuda-valor">
+  {{ t.paqueteDatos.maximoDeclarado }} {{ formato.simbolo }}{{ tarifa().valorMaximo | number }}.
+</p>
+<div class="tit-medidas">
+  <h3>{{ t.paqueteDatos.dimensiones }}</h3>
+  <div class="unidades" role="group" [attr.aria-label]="t.paqueteDatos.unidad">
+    @for (u of unidades; track u) {
+      <button
+        type="button"
+        [attr.aria-label]="
+          u === unidadMedida.metros ? t.paqueteDatos.metros : t.paqueteDatos.centimetros
+        "
+        [attr.aria-pressed]="unidad === u"
+        (click)="cambiarUnidad.emit(u)"
+      >
+        {{ u }}
+      </button>
+    }
+  </div>
+</div>
+<div id="medidas" class="grilla tres">
+  @for (medida of medidas; track medida.nombre) {
+    @let campo = campos[medida.nombre];
+    <div class="campo">
+      <label [for]="medida.nombre">{{ medida.etiqueta }}</label>
+      <div class="entrada">
+        <input
+          #dato
+          [id]="medida.nombre"
+          [formControl]="campo"
+          required
+          inputmode="decimal"
+          maxlength="12"
+          [placeholder]="
+            unidad === unidadMedida.metros ? mascara.ejemploMetros : mascara.ejemploEntero
+          "
+          (input)="escribirMedida(medida.nombre, dato)"
+          [attr.aria-invalid]="campo.touched && campo.invalid"
+          [attr.aria-describedby]="'error-' + medida.nombre"
+        />
+        <span>{{ unidad }}</span>
+      </div>
+      @if (campo.touched && campo.invalid) {
+        <small class="error" [id]="'error-' + medida.nombre">{{
+          t.paqueteDatos.medidaPositiva
+        }}</small>
+      }
+    </div>
+  }
+</div>
+<div class="volumen" [class.excede]="excedeVolumen()">
+  <div>
+    <span>{{ t.paqueteDatos.volumen }}</span>
+    <strong>{{
+      volumen() ? (volumen() | number: mascara.volumen) + ' ' + t.volumenUnidad : t.sinValor
+    }}</strong>
+    <span class="tope"
+      >{{ t.paqueteDatos.maximo }} {{ tarifa().volumenMaximo | number: mascara.volumen }}
+      {{ t.volumenUnidad }}</span
+    >
+  </div>
+  <div class="escala" aria-hidden="true">
+    <i [style.width.%]="excedeVolumen() ? 100 : (100 * volumen()) / tarifa().volumenMaximo"></i>
+  </div>
+</div>
+@if (excedeVolumen() || excedeValor()) {
+  <div class="advertencia" role="alert">
+    <svg lucideTriangleAlert [size]="17" aria-hidden="true"></svg>
+    <p>
+      @if (excedeVolumen()) {
+        {{ t.paqueteDatos.excesoVolumen }} {{ tarifa().volumenMaximo | number }}
+        {{ t.volumenUnidad }}. {{ t.paqueteDatos.revisarMedidas }}
+      }
+      @if (excedeValor()) {
+        {{ t.paqueteDatos.excesoValor }} {{ formato.simbolo }}{{ tarifa().valorMaximo | number }}.
+      }
+    </p>
+  </div>
+}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 550" fill="none">
+ <path d="M-20 436C30 452 75 410 106 358S201 237 262 260 390 271 405 180 455 36 550 41" stroke="#4879ff" stroke-width="18" opacity=".20"/>
+ <path d="M-20 436C30 452 75 410 106 358S201 237 262 260 390 271 405 180 455 36 550 41" stroke="#83a4ff" stroke-width="4"/>
+ <g fill="#2e61ef" stroke="#a2bcff" stroke-width="3"><circle cx="106" cy="358" r="13"/><circle cx="262" cy="260" r="13"/><circle cx="405" cy="180" r="13"/></g>
+ <g fill="white"><circle cx="106" cy="358" r="5"/><circle cx="262" cy="260" r="5"/><circle cx="405" cy="180" r="5"/>
+  <g font-family="Arial,sans-serif" font-weight="bold" font-size="24"><text x="130" y="377">Cali</text><text x="206" y="227">Bogotá</text><text x="269" y="171">Medellín</text></g>
+ </g>
+</svg>

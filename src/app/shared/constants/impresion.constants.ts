@@ -1,0 +1,53 @@
+import { FORMATO } from './formato.constants';
+
+export const FORMATO_IMPRESION = {
+  fecha: "d 'de' MMMM 'de' y, h:mm a",
+  desfaseColombia: '-0500',
+  medida: '1.0-9',
+  decimales: 2,
+} as const;
+
+export const TEXTOS_IMPRESION = {
+  guia: 'Guía',
+  factura: 'Factura',
+  imprimir: 'Imprimir',
+  cerrar: 'Cerrar documento',
+  guiaTransporte: 'Guía de transporte',
+  codigoBarras: 'Código de barras de la guía',
+  entregarEn: 'Entregar en',
+  peso: 'Peso',
+  kilos: 'kg',
+  metros: 'm',
+  metrosCubicos: 'm³',
+  destinatario: 'Destinatario',
+  documento: 'Documento',
+  telefono: 'Teléfono',
+  abreviaturaTelefono: 'Tel.',
+  remitente: 'Remitente',
+  origen: 'Origen',
+  medidas: 'Largo × ancho × alto',
+  separador: '×',
+  volumen: 'Volumen',
+  valorDeclarado: 'Valor declarado',
+  costo: `Costo del envío en ${FORMATO.moneda}`,
+  facturaVenta: 'Factura de venta',
+  facturadoA: 'Facturado a',
+  envioFacturado: 'Envío facturado',
+  dimensiones: 'Dimensiones',
+  concepto: 'Concepto',
+  calculo: 'Cálculo',
+  valor: `Valor en ${FORMATO.moneda}`,
+  flete: 'Flete',
+  paquete: 'Paquete de',
+  recargo: 'Recargo por valor declarado',
+  de: 'de',
+  subtotal: 'Subtotal',
+  iva: 'IVA',
+  total: `Total en ${FORMATO.moneda}`,
+  etiquetaQr: 'QR de muestra de la venta',
+  escanear: 'Escanea para ver el número de guía y el total.',
+  aviso: 'Documento de muestra sin validez fiscal.',
+  /** Arma el texto de demostración que se muestra al escanear la factura. */
+  contenidoQr: (numeroGuia: number, importe: string) =>
+    `${FORMATO.marca} (demo)\nGuía ${numeroGuia}\nTotal ${FORMATO.moneda} ${importe}`,
+} as const;

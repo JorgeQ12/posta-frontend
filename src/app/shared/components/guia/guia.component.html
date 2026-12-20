@@ -1,0 +1,108 @@
+@let venta = envio();
+@let remitente = venta.remitente;
+@let destino = venta.destinatario;
+@let paquete = venta.paquete;
+<article class="papel">
+  <header class="encabezado">
+    <div>
+      <app-marca />
+      <h2>{{ textos.guiaTransporte }}</h2>
+      <time [attr.datetime]="venta.fechaCreacion">{{
+        venta.fechaCreacion | date: impresion.fecha : impresion.desfaseColombia
+      }}</time>
+    </div>
+    <div class="etiqueta">
+      <svg
+        class="barras"
+        role="img"
+        [attr.aria-label]="textos.codigoBarras + ' ' + venta.numeroGuia"
+        [attr.viewBox]="barras().vista"
+        preserveAspectRatio="none"
+        shape-rendering="crispEdges"
+      >
+        <path [attr.d]="barras().trazado" fill="black" />
+      </svg>
+      <strong>{{ venta.numeroGuia }}</strong>
+    </div>
+  </header>
+  <section class="entrega">
+    <div class="destino">
+      <div>
+        <h3>
+          <svg lucideArrowRight class="flecha" [size]="22" aria-hidden="true"></svg>
+          {{ textos.entregarEn }}
+        </h3>
+        <strong class="ciudad">{{ destino.nombreCiudad }}</strong>
+        <p>{{ destino.direccion }}</p>
+      </div>
+      <dl class="peso">
+        <div>
+          <dt>{{ textos.peso }}</dt>
+          <dd>{{ paquete.peso | number: impresion.medida }}&nbsp;{{ textos.kilos }}</dd>
+        </div>
+      </dl>
+    </div>
+    <dl class="recibe">
+      <div>
+        <dt>{{ textos.destinatario }}</dt>
+        <dd>
+          {{ destino.primerNombre }} {{ destino.segundoNombre }} {{ destino.primerApellido }}
+          {{ destino.segundoApellido }}
+        </dd>
+      </div>
+      <div>
+        <dt>{{ textos.documento }}</dt>
+        <dd>{{ destino.tipoDocumento }} {{ destino.documento }}</dd>
+      </div>
+      <div>
+        <dt>{{ textos.telefono }}</dt>
+        <dd>{{ destino.telefono }}</dd>
+      </div>
+    </dl>
+  </section>
+  <section class="origen">
+    <div>
+      <h3>{{ textos.remitente }}</h3>
+      <strong
+        >{{ remitente.primerNombre }} {{ remitente.segundoNombre }} {{ remitente.primerApellido }}
+        {{ remitente.segundoApellido }}</strong
+      >
+      <p>{{ remitente.tipoDocumento }} {{ remitente.documento }}</p>
+      <p>{{ textos.abreviaturaTelefono }} {{ remitente.telefono }}</p>
+    </div>
+    <div>
+      <h3>{{ textos.origen }}</h3>
+      <strong>{{ remitente.nombreCiudad }}</strong>
+      <p>{{ remitente.direccion }}</p>
+    </div>
+  </section>
+  <dl class="medidas">
+    <div>
+      <dt>{{ textos.medidas }}</dt>
+      <dd>
+        {{ paquete.largo | number: impresion.medida }} {{ textos.separador }}
+        {{ paquete.ancho | number: impresion.medida }} {{ textos.separador }}
+        {{ paquete.alto | number: impresion.medida }}&nbsp;{{ textos.metros }}
+      </dd>
+    </div>
+    <div>
+      <dt>{{ textos.volumen }}</dt>
+      <dd>{{ venta.cobro.volumen | number: impresion.medida }}&nbsp;{{ textos.metrosCubicos }}</dd>
+    </div>
+    <div>
+      <dt>{{ textos.valorDeclarado }}</dt>
+      <dd>
+        {{ paquete.valorDeclarado | currency: formato.moneda : formato.simbolo : formato.importe }}
+      </dd>
+    </div>
+  </dl>
+  <footer class="pie">
+    <small class="aviso">{{ textos.aviso }}</small>
+    <dl>
+      <dt>{{ textos.costo }}</dt>
+      <dd>
+        {{ venta.cobro.total | currency: formato.moneda : formato.simbolo : formato.importe }}
+      </dd>
+    </dl>
+  </footer>
+</article>

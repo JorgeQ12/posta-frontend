@@ -1,0 +1,117 @@
+@let venta = envio();
+@let cliente = venta.remitente;
+@let paquete = venta.paquete;
+@let cobro = venta.cobro;
+<article class="papel">
+  <header class="factura-inicio">
+    <app-marca />
+    <time [attr.datetime]="venta.fechaCreacion">{{
+      venta.fechaCreacion | date: impresion.fecha : impresion.desfaseColombia
+    }}</time>
+  </header>
+  <div class="titulo-factura">
+    <h2>{{ textos.facturaVenta }}</h2>
+    <span
+      >{{ textos.guia }} <strong>{{ venta.numeroGuia }}</strong></span
+    >
+  </div>
+  <section class="cliente">
+    <div>
+      <h3>{{ textos.facturadoA }}</h3>
+      <strong
+        >{{ cliente.primerNombre }} {{ cliente.segundoNombre }} {{ cliente.primerApellido }}
+        {{ cliente.segundoApellido }}</strong
+      >
+      <p>{{ cliente.tipoDocumento }} {{ cliente.documento }}</p>
+    </div>
+    <div>
+      <p>{{ cliente.direccion }}</p>
+      <p>{{ cliente.nombreCiudad }}</p>
+      <p>{{ textos.abreviaturaTelefono }} {{ cliente.telefono }}</p>
+    </div>
+  </section>
+  <section class="servicio" [attr.aria-label]="textos.envioFacturado">
+    <h3>
+      <span>{{ cliente.nombreCiudad }}</span>
+      <svg lucideArrowRight class="flecha" [size]="23" aria-hidden="true"></svg>
+      <span>{{ venta.destinatario.nombreCiudad }}</span>
+    </h3>
+    <dl>
+      <div>
+        <dt>{{ textos.dimensiones }}</dt>
+        <dd>
+          {{ paquete.largo | number: impresion.medida }} {{ textos.separador }}
+          {{ paquete.ancho | number: impresion.medida }} {{ textos.separador }}
+          {{ paquete.alto | number: impresion.medida }}&nbsp;{{ textos.metros }}
+        </dd>
+      </div>
+      <div>
+        <dt>{{ textos.volumen }}</dt>
+        <dd>{{ cobro.volumen | number: impresion.medida }}&nbsp;{{ textos.metrosCubicos }}</dd>
+      </div>
+      <div>
+        <dt>{{ textos.valorDeclarado }}</dt>
+        <dd>
+          {{
+            paquete.valorDeclarado | currency: formato.moneda : formato.simbolo : formato.importe
+          }}
+        </dd>
+      </div>
+    </dl>
+  </section>
+  <table class="cuentas">
+    <thead>
+      <tr>
+        <th scope="col">{{ textos.concepto }}</th>
+        <th scope="col">{{ textos.calculo }}</th>
+        <th scope="col">{{ textos.valor }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">{{ textos.flete }}</th>
+        <td>
+          {{ textos.paquete }} {{ paquete.peso | number: impresion.medida }}&nbsp;{{ textos.kilos }}
+        </td>
+        <td>{{ cobro.flete | currency: formato.moneda : formato.simbolo : formato.importe }}</td>
+      </tr>
+      <tr>
+        <th scope="row">{{ textos.recargo }}</th>
+        <td>
+          {{ cobro.tasaRecargo | percent: formato.porcentaje }} {{ textos.de }}
+          {{ cobro.flete | currency: formato.moneda : formato.simbolo : formato.importe }}
+        </td>
+        <td>{{ cobro.recargo | currency: formato.moneda : formato.simbolo : formato.importe }}</td>
+      </tr>
+      <tr class="subtotal">
+        <th scope="row" colspan="2">{{ textos.subtotal }}</th>
+        <td>{{ cobro.subtotal | currency: formato.moneda : formato.simbolo : formato.importe }}</td>
+      </tr>
+      <tr>
+        <th scope="row">{{ textos.iva }}</th>
+        <td>
+          {{ cobro.porcentajeIva | percent: formato.porcentaje }} {{ textos.de }}
+          {{ cobro.subtotal | currency: formato.moneda : formato.simbolo : formato.importe }}
+        </td>
+        <td>{{ cobro.iva | currency: formato.moneda : formato.simbolo : formato.importe }}</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <th scope="row" colspan="2">{{ textos.total }}</th>
+        <td>{{ cobro.total | currency: formato.moneda : formato.simbolo : formato.importe }}</td>
+      </tr>
+    </tfoot>
+  </table>
+  <footer class="nota">
+    <div class="qr">
+      <svg [attr.viewBox]="qr().vista" role="img" [attr.aria-label]="textos.etiquetaQr">
+        <path [attr.d]="qr().trazado" fill="black" />
+      </svg>
+    </div>
+    <div>
+      <strong>{{ textos.escanear }}</strong>
+      <small class="aviso">{{ textos.aviso }}</small>
+    </div>
+  </footer>
+</article>

@@ -1,0 +1,11 @@
+<div class="acceso">
+  <div class="afiche">
+    <app-marca />
+    <div class="ruta-fondo" aria-hidden="true"></div>
+  </div>
+  <app-formulario-ingreso
+    [mensaje]="mensaje()"
+    [enviando]="enviando()"
+    (ingresar)="ingresar($event)"
+  />
+</div>

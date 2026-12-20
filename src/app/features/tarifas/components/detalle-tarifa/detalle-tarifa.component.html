@@ -1,0 +1,77 @@
+@let t = tarifa();
+<div class="tarifas">
+  <section>
+    <h2>{{ textos.limites }}</h2>
+    <dl>
+      <div>
+        <dt>{{ textos.hasta }} {{ t.kilosBase | number }} {{ textos.kilos }}</dt>
+        <dd>{{ t.precioBase | currency: formato.moneda : formato.simbolo : formato.precio }}</dd>
+      </div>
+      <div>
+        <dt>{{ textos.adicional }}</dt>
+        <dd>
+          {{ t.precioKiloExtra | currency: formato.moneda : formato.simbolo : formato.precio }}
+        </dd>
+      </div>
+      <div>
+        <dt>{{ textos.iva }}</dt>
+        <dd>{{ t.porcentajeIva | percent: formato.porcentaje }}</dd>
+      </div>
+      <div>
+        <dt>{{ textos.volumen }}</dt>
+        <dd>{{ t.volumenMaximo | number }} {{ textos.metrosCubicos }}</dd>
+      </div>
+      <div>
+        <dt>{{ textos.valor }}</dt>
+        <dd>{{ t.valorMaximo | currency: formato.moneda : formato.simbolo : formato.precio }}</dd>
+      </div>
+    </dl>
+  </section>
+  <section>
+    <h2>{{ textos.recargo }}</h2>
+    <dl>
+      @for (r of t.recargos; track r.desde) {
+        <div>
+          <dt>
+            @if (r.desde) {
+              {{ textos.desde }}
+              {{ r.desde | currency: formato.moneda : formato.simbolo : formato.precio }}
+              {{ textos.rango }}
+            } @else {
+              {{ textos.hasta }}
+            }
+            {{ r.hasta | currency: formato.moneda : formato.simbolo : formato.precio }}
+          </dt>
+          <dd>{{ r.tasa | percent: formato.porcentaje }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+</div>
+@if (casos().length) {
+  <section class="ejemplos">
+    <h2>{{ textos.ejemplos }}</h2>
+    @for (caso of casos(); track caso.paquete.peso) {
+      <div>
+        <strong>{{ caso.paquete.peso }} {{ textos.kilos }}</strong>
+        <span
+          >{{ textos.declarado }}
+          {{
+            caso.paquete.valorDeclarado
+              | currency: formato.moneda : formato.simbolo : formato.precio
+          }}</span
+        >
+        <strong>{{
+          caso.total | currency: formato.moneda : formato.simbolo : formato.importe
+        }}</strong>
+        <a
+          class="enlace"
+          [routerLink]="rutas.nuevoEnvio"
+          [state]="{ paquete: caso.paquete }"
+          [attr.aria-label]="textos.probarEnvio + ' ' + caso.paquete.peso + ' ' + textos.kilos"
+          >{{ textos.probar }} <svg lucideArrowRight [size]="17"></svg
+        ></a>
+      </div>
+    }
+  </section>
+}

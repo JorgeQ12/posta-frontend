@@ -1,0 +1,197 @@
+/* La factura sitúa cada base de cálculo junto al importe que se cobra. */
+.papel .titulo-factura {
+  align-items: baseline;
+  padding-block: 26px 14px;
+  border-bottom: 2px solid var(--papel-tinta);
+}
+.papel .titulo-factura h2 {
+  font-size: 37px;
+  letter-spacing: -0.045em;
+}
+.papel .titulo-factura span {
+  font-size: 17px;
+}
+.papel .titulo-factura strong {
+  margin-left: 4px;
+}
+.papel .cliente {
+  align-items: center;
+}
+.papel .cliente strong {
+  font-size: 23px;
+  letter-spacing: -0.025em;
+}
+.papel .servicio {
+  padding: 4px 0 4px 18px;
+  border-left: 5px solid var(--papel-acento);
+  margin: 2px 0 26px;
+}
+.papel .servicio h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 20px;
+}
+.papel .servicio .flecha {
+  width: 23px;
+  height: 23px;
+  color: var(--papel-azul);
+}
+.papel .servicio dd {
+  font-size: 16px;
+  font-weight: 600;
+}
+.papel .cuentas {
+  width: 100%;
+  border: 0;
+  min-width: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+  letter-spacing: 0;
+}
+.papel .cuentas tr {
+  background: transparent;
+}
+.papel .cuentas :is(td, th) {
+  padding: 12px 8px 12px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: normal;
+}
+.papel .cuentas thead th {
+  font-size: 14px;
+  color: var(--papel-secundario);
+}
+.papel .cuentas thead th:first-child {
+  width: 40%;
+}
+.papel .cuentas thead th:last-child {
+  width: 29%;
+}
+.papel .cuentas tbody tr {
+  border-top: 1px solid var(--papel-linea);
+}
+.papel .cuentas tbody tr:first-child {
+  border-color: var(--papel-tinta);
+}
+.papel .cuentas tbody td:not(:last-child) {
+  font-size: 14px;
+  color: var(--papel-secundario);
+}
+.papel .cuentas tr > :last-child {
+  text-align: right;
+  padding-right: 0;
+}
+.papel .cuentas tbody td:last-child,
+.papel .cuentas .subtotal th {
+  font-weight: 650;
+}
+.papel .cuentas tfoot {
+  border-top: 2px solid var(--papel-tinta);
+}
+.papel .cuentas tfoot th {
+  font-size: 20px;
+  font-weight: 700;
+}
+.papel .cuentas tfoot td {
+  font-size: 28px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  color: var(--papel-azul);
+}
+.papel .nota {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0 -12px;
+  break-inside: avoid;
+}
+.papel .qr {
+  flex: none;
+  width: 123px;
+}
+.papel .qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  shape-rendering: crispEdges;
+}
+.papel .nota strong {
+  font-size: 15px;
+  text-wrap: balance;
+}
+.papel .nota .aviso {
+  margin-top: 4px;
+}
+
+@media screen {
+  @container (max-width:565px) {
+    .papel .titulo-factura {
+      padding-block: 20px 12px;
+    }
+    .papel .titulo-factura h2 {
+      font-size: 29px;
+    }
+    .papel .servicio h3 {
+      font-size: 17px;
+      gap: 8px;
+    }
+    .papel .cuentas {
+      display: block;
+    }
+    .papel .cuentas thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .papel .cuentas :is(tbody, tfoot) {
+      display: block;
+    }
+    .papel .cuentas tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+      gap: 2px 10px;
+      padding-block: 12px;
+    }
+    .papel .cuentas tr > * {
+      padding: 0;
+    }
+    .papel .cuentas tbody td:not(:last-child) {
+      grid-area: 2 / 1 / 3 / -1;
+    }
+    .papel .cuentas tfoot tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .papel .cuentas tfoot th {
+      font-size: 17px;
+    }
+    .papel .cuentas tfoot td {
+      font-size: 23px;
+    }
+  }
+  @container (max-width: 295px) {
+    .papel .nota {
+      flex-direction: column;
+      margin-left: 0;
+      text-align: center;
+    }
+
+    .papel .cuentas tbody tr {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .papel .cuentas tbody td:last-child {
+      text-align: left;
+    }
+  }
+}

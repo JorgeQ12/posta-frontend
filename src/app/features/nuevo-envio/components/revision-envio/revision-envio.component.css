@@ -1,0 +1,41 @@
+.persona header,
+.repaso header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+:host {
+  overflow-wrap: anywhere;
+}
+.persona,
+.repaso {
+  padding: 14px 0 20px;
+}
+.persona {
+  border-bottom: 1px solid var(--linea);
+}
+.repaso {
+  padding-bottom: 0;
+}
+:host h2 {
+  margin-bottom: 5px;
+}
+:host header {
+  margin-bottom: 6px;
+}
+:host h3 {
+  font-weight: 530;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--gris);
+}
+:host strong {
+  font-size: 18px;
+  font-weight: 640;
+}
+:host p {
+  font-size: 15px;
+  color: var(--gris);
+  margin-top: 5px;
+}

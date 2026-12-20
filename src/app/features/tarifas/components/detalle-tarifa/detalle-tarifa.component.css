@@ -1,0 +1,77 @@
+.tarifas {
+  margin: 36px 0 22px;
+}
+.tarifas {
+  align-items: start;
+  grid-template-columns: 1fr 1.16fr;
+}
+.tarifas h2,
+.ejemplos h2 {
+  margin-bottom: 18px;
+}
+.tarifas dl div {
+  border-bottom: 1px solid var(--linea);
+  padding: 16px 0;
+}
+.tarifas dt {
+  color: var(--gris);
+}
+.tarifas dd,
+.ejemplos strong {
+  font-weight: 650;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ejemplos {
+  margin-top: 25px;
+}
+.ejemplos > div {
+  padding: 8px 0;
+  display: grid;
+  grid-template-columns: 1fr 3fr 1fr auto;
+}
+.ejemplos .enlace {
+  margin-left: 32px;
+}
+.ejemplos > div + div {
+  border-top: 1px solid var(--linea);
+}
+@media screen and (max-width: 1199px) {
+  .tarifas dt {
+    font-size: 14px;
+  }
+}
+@media screen and (max-width: 980px) {
+  .tarifas {
+    grid-template-columns: 1fr 1.2fr;
+  }
+}
+@media screen and (max-width: 735px) {
+  .tarifas {
+    grid-template-columns: 100%;
+  }
+  .tarifas {
+    margin: 28px 0;
+    gap: 34px;
+  }
+  .tarifas dl div {
+    padding: 12px 0;
+  }
+  .ejemplos {
+    margin: 26px 0 0;
+    padding: 22px;
+  }
+  .ejemplos > div {
+    grid-template-columns: 1fr auto;
+    gap: 7px;
+    font-size: 15px;
+  }
+  .ejemplos span {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 13px;
+  }
+  .ejemplos .enlace {
+    margin-left: auto;
+  }
+}

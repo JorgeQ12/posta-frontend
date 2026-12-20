@@ -1,0 +1,16 @@
+export const NAVEGACION = {
+  saltar: 'Ir al contenido',
+  cerrarAviso: 'Cerrar aviso',
+  principal: 'Principal',
+  ingreso: 'Iniciar sesión',
+  nuevoEnvio: 'Nuevo envío',
+  cotizar: 'Cotizar',
+  ventas: 'Ventas',
+  tarifas: 'Tarifas',
+  cerrarSesion: 'Cerrar sesión',
+  confirmarSalida: '¿Cerrar sesión?',
+  descartarBorrador: 'Al salir se descartará el envío en curso.',
+  errorSalida: 'No se pudo cerrar la sesión. Inténtalo otra vez.',
+  cancelar: 'Cancelar',
+  cerrando: 'Cerrando…',
+} as const;

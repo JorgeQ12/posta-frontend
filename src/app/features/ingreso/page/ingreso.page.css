@@ -1,0 +1,47 @@
+.acceso {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.afiche {
+  background: var(--noche);
+  position: relative;
+  isolation: isolate;
+  color: white;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.afiche app-marca {
+  --tamano-marca: 46px;
+  position: absolute;
+  top: 8%;
+  left: 10%;
+}
+.afiche .ruta-fondo {
+  mask-image: linear-gradient(90deg, transparent, #000 15% 85%, transparent);
+  width: 80%;
+  height: 70%;
+  margin-top: 12%;
+  background: center / contain no-repeat url(/recursos/ruta.svg);
+}
+app-formulario-ingreso {
+  display: grid;
+  place-items: center;
+}
+@media screen and (max-width: 735px) {
+  .acceso {
+    display: block;
+  }
+  .afiche {
+    min-height: 23dvh;
+  }
+  .afiche app-marca {
+    position: static;
+    --tamano-marca: 38px;
+  }
+
+  .afiche .ruta-fondo {
+    display: none;
+  }
+}

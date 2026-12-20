@@ -1,0 +1,59 @@
+.vista-documento {
+  width: 740px;
+}
+.herramientas {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--linea);
+  padding: 16px 26px;
+}
+.herramientas h2 {
+  font-size: 18px;
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.herramientas .principal {
+  min-height: 38px;
+  font-size: 14px;
+  gap: 8px;
+  padding: 0 15px;
+  flex: none;
+}
+.cerrar {
+  flex: none;
+}
+@media screen and (max-width: 735px) {
+  .herramientas {
+    gap: 9px;
+    padding: 14px;
+  }
+  .herramientas h2 {
+    font-size: 16px;
+  }
+  .herramientas .principal {
+    padding: 0 10px;
+  }
+}
+@media print {
+  .herramientas {
+    display: none;
+  }
+  dialog.vista-documento[open] {
+    position: static;
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    box-shadow: none;
+    margin: 0;
+    border-radius: 0;
+  }
+}

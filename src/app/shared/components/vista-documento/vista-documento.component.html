@@ -1,0 +1,23 @@
+<dialog #dialogo class="vista-documento" aria-labelledby="titulo-documento" (close)="cerrar.emit()">
+  <header class="herramientas">
+    <h2 id="titulo-documento">
+      {{ tipo() === documentos.guia ? textos.guia : textos.factura }} {{ envio().numeroGuia }}
+    </h2>
+    <button type="button" class="principal" (click)="imprimir()">
+      <svg lucidePrinter [size]="17" aria-hidden="true"></svg> {{ textos.imprimir }}
+    </button>
+    <button
+      type="button"
+      class="cerrar"
+      [attr.aria-label]="textos.cerrar"
+      (click)="dialogo.close()"
+    >
+      <svg lucideX [size]="20" aria-hidden="true"></svg>
+    </button>
+  </header>
+  @if (tipo() === documentos.guia) {
+    <app-guia [envio]="envio()" />
+  } @else {
+    <app-factura [envio]="envio()" />
+  }
+</dialog>

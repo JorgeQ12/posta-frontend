@@ -1,0 +1,67 @@
+<header class="titulo">
+  <h1 tabindex="-1">{{ textos.titulo }}</h1>
+  <a [routerLink]="rutas.nuevoEnvio" class="principal">
+    <svg lucidePlus [size]="18" aria-hidden="true"></svg>
+    {{ sesion.tienePermiso(permisos.registrarEnvios) ? textos.nuevoEnvio : textos.cotizar }}
+  </a>
+</header>
+
+<form class="filtros" role="search" (submit)="$event.preventDefault(); buscar(busqueda.value)">
+  <div class="entrada">
+    <svg lucideSearch [size]="20" aria-hidden="true"></svg>
+    <input
+      #busqueda
+      type="search"
+      inputmode="numeric"
+      [attr.aria-label]="textos.etiquetaBusqueda"
+      [placeholder]="textos.numeroGuia"
+      autocomplete="off"
+      [readOnly]="ocupada()"
+      (input)="!busqueda.value && filtrando() && consultar()"
+    />
+  </div>
+  <button type="submit" class="secundario" [disabled]="ocupada()">{{ textos.buscar }}</button>
+  @if (filtrando()) {
+    <button
+      type="button"
+      class="enlace"
+      [disabled]="ocupada()"
+      (click)="busqueda.value = ''; consultar()"
+    >
+      {{ textos.verTodas }}
+    </button>
+  }
+</form>
+
+<section id="resultados" [attr.aria-label]="textos.resultados" [attr.aria-busy]="ocupada()">
+  @if (error()) {
+    <div class="estado" role="alert">
+      <p>{{ error() }}</p>
+      @if (!resultado() && !filtrando()) {
+        <button type="button" class="enlace" (click)="consultar()">{{ textos.reintentar }}</button>
+      }
+    </div>
+  }
+  @if (resultado(); as pagina) {
+    @if (pagina.ventas.length) {
+      <app-listado-ventas
+        [resultado]="pagina"
+        [ocupado]="ocupada()"
+        (cambiarPagina)="consultar($event)"
+        (abrir)="abrir($event.numeroGuia, $event.tipo)"
+      />
+    } @else {
+      <div class="estado">
+        <h2>{{ textos.sinVentas }}</h2>
+        <p>{{ textos.ayudaSinVentas }}</p>
+      </div>
+    }
+  }
+  @if (ocupada()) {
+    <p class="estado" role="status">{{ textos.consultando }}</p>
+  }
+</section>
+
+@if (documento(); as vista) {
+  <app-vista-documento [envio]="vista.envio" [tipo]="vista.tipo" (cerrar)="documento.set(null)" />
+}

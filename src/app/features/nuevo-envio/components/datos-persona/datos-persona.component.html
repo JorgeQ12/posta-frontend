@@ -1,0 +1,79 @@
+<h2><i aria-hidden="true"></i>{{ esOrigen() ? t.remitente : t.destinatario }}</h2>
+<div class="grilla direccion">
+  @for (item of campos; track item.nombre) {
+    @let id = rol() + '-' + item.nombre;
+    @let control = grupo().controls[item.nombre];
+    @let opcional = item.nombre === campo.segundoNombre || item.nombre === campo.segundoApellido;
+    @let invalido = control.touched && control.invalid;
+    <div class="campo">
+      <label [for]="id">
+        {{
+          item.nombre === campo.idCiudad && !esOrigen() ? t.persona.ciudadDestino : item.etiqueta
+        }}
+        @if (opcional) {
+          <span> {{ t.persona.opcional }}</span>
+        }
+      </label>
+      <div class="entrada">
+        @if (item.nombre === campo.tipoDocumento) {
+          <select
+            [id]="id"
+            [formControl]="grupo().controls.tipoDocumento"
+            required
+            (change)="grupo().controls.documento.updateValueAndValidity()"
+          >
+            @for (tipo of tipos; track tipo) {
+              <option [value]="tipo">{{ tipo }}</option>
+            }
+          </select>
+          <svg lucideChevronDown [size]="17" aria-hidden="true"></svg>
+        } @else if (item.nombre === campo.idCiudad) {
+          <select
+            [id]="id"
+            [formControl]="grupo().controls.idCiudad"
+            required
+            [attr.aria-invalid]="invalido"
+            [attr.aria-describedby]="'error-' + id"
+          >
+            <option value="">{{ t.persona.elegirCiudad }}</option>
+            @for (ciudad of ciudades(); track ciudad.idCiudad) {
+              <option [value]="ciudad.idCiudad">{{ ciudad.nombre }}</option>
+            }
+          </select>
+          <svg lucideChevronDown [size]="17" aria-hidden="true"></svg>
+        } @else {
+          <input
+            #entrada
+            [id]="id"
+            [formControl]="control"
+            [required]="!opcional"
+            [attr.inputmode]="
+              item.nombre === campo.telefono ||
+              (item.nombre === campo.documento &&
+                documentoNumerico(grupo().controls.tipoDocumento.value))
+                ? 'numeric'
+                : 'text'
+            "
+            [placeholder]="item.nombre === campo.direccion ? t.persona.ejemploDireccion : ''"
+            [attr.aria-invalid]="invalido"
+            [attr.aria-describedby]="'error-' + id"
+            (input)="filtrar(item.nombre, entrada)"
+          />
+        }
+      </div>
+      @if (invalido) {
+        <small [id]="'error-' + id" class="error">
+          @if (control.hasError('required')) {
+            {{ t.persona.requerido }}
+          } @else if (item.nombre === campo.documento) {
+            {{ t.persona.documentoInvalido }}
+          } @else if (item.nombre === campo.direccion) {
+            {{ t.persona.direccionInvalida }}
+          } @else {
+            {{ t.persona.caracteresInvalidos }}
+          }
+        </small>
+      }
+    </div>
+  }
+</div>

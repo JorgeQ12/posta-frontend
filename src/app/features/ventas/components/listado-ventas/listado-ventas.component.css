@@ -1,0 +1,182 @@
+:host {
+  display: block;
+}
+.documentos,
+.paginacion {
+  display: flex;
+  align-items: center;
+}
+.ventas {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 15px;
+  text-align: left;
+  table-layout: fixed;
+}
+.ventas td,
+.ventas th {
+  padding: 20px 12px;
+  border-bottom: 1px solid var(--linea);
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+.ventas thead th {
+  color: var(--gris);
+  font-size: 14px;
+  padding: 13px 12px;
+  background: var(--fondo);
+  font-weight: 600;
+  border-bottom: 0;
+}
+.ventas thead th:first-child {
+  border-radius: 8px 0 0 8px;
+  width: 15%;
+}
+.ventas thead th:last-child {
+  border-radius: 0 8px 8px 0;
+  width: 17%;
+}
+.ventas thead th:nth-child(4) {
+  width: 10%;
+}
+.ventas td:nth-child(4),
+.ventas td:nth-child(5),
+.ventas thead th:nth-child(4),
+.ventas thead th:nth-child(5) {
+  text-align: right;
+}
+.ventas td:last-child,
+.ventas th:last-child {
+  text-align: right;
+}
+.ventas tbody tr:hover {
+  background: var(--fondo);
+}
+.ventas tbody th {
+  font-weight: 500;
+}
+.ventas tbody span {
+  display: block;
+  font-weight: 460;
+  color: var(--gris);
+  margin-top: 4px;
+  font-size: 13px;
+}
+.ventas .documentos,
+.paginacion {
+  justify-content: flex-end;
+  gap: 14px;
+}
+.ventas .enlace {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 14px;
+}
+.paginacion {
+  margin-top: 24px;
+  color: var(--gris);
+  font-size: 14px;
+}
+.paginacion button {
+  border: 1px solid var(--linea);
+  width: 36px;
+  height: 36px;
+  border-radius: 7px;
+}
+.paginacion button:hover:not(:disabled) {
+  background: var(--fondo);
+}
+.paginacion button:disabled {
+  opacity: 0.45;
+}
+
+@media screen and (min-width: 981px) and (max-height: 820px) {
+  .ventas td,
+  .ventas tbody th {
+    padding-block: 14px;
+  }
+}
+@media screen and (max-width: 1199px) {
+  .ventas td,
+  .ventas th {
+    padding-inline: 7px;
+  }
+  .ventas thead th:last-child {
+    width: 18%;
+  }
+  .ventas .documentos {
+    gap: 10px;
+  }
+}
+@media screen and (max-width: 810px) {
+  .ventas thead {
+    display: none;
+  }
+  .ventas,
+  .ventas tbody {
+    display: block;
+  }
+  .ventas tbody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 23px;
+  }
+  .ventas tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+    padding: 19px 0;
+    border-top: 1px solid var(--linea);
+  }
+  .ventas td,
+  .ventas th,
+  .ventas td:nth-child(4),
+  .ventas td:nth-child(5) {
+    display: block;
+    border: 0;
+    padding: 0;
+    text-align: left;
+  }
+  .ventas th {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ventas th strong {
+    font-size: 17px;
+  }
+  .ventas th strong:before {
+    content: attr(data-titulo) ' ';
+  }
+  .ventas td:before {
+    content: attr(data-titulo);
+    font-size: 13px;
+    color: var(--gris);
+    display: block;
+    margin-bottom: 4px;
+  }
+  .ventas td:last-child {
+    grid-column: 1/-1;
+  }
+  .ventas .documentos {
+    justify-content: stretch;
+  }
+  .ventas .enlace {
+    border: 1px solid var(--linea);
+    border-radius: 6px;
+    flex: 1;
+    text-decoration: none;
+  }
+  .ventas td:last-child::before {
+    display: none;
+  }
+  .ventas .enlace {
+    min-height: 42px;
+  }
+}
+@media screen and (max-width: 735px) {
+  .ventas tbody {
+    grid-template-columns: 1fr;
+  }
+}

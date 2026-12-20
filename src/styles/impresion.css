@@ -1,0 +1,140 @@
+.papel {
+  --papel-tinta: var(--tinta);
+  --papel-azul: var(--azul);
+  --papel-acento: #a9c3ff;
+  --papel-secundario: var(--gris);
+  --papel-linea: var(--linea);
+  container-type: inline-size;
+  width: 100%;
+  margin: 0;
+  padding: clamp(18px, 4vw, 36px);
+  background: var(--superficie);
+  color: var(--papel-tinta);
+  font: 500 16px/1.4 var(--fuente-texto);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.papel,
+.papel * {
+  box-sizing: border-box;
+}
+.papel :is(h2, h3, p, dl, dd, dt, table) {
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+.papel :is(strong, dd, h2, h3) {
+  font-weight: 700;
+}
+.papel :is(h2, h3) {
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+.papel :is(dt, time, .aviso) {
+  display: block;
+  font-size: 14px;
+  color: var(--papel-secundario);
+}
+.papel dd {
+  margin-top: 3px;
+  font-size: 17px;
+  line-height: 1.28;
+}
+.papel app-marca {
+  --tamano-marca: 34px;
+  --color-marca: var(--papel-azul);
+  display: inline-flex;
+}
+.papel .flecha {
+  flex: 0 0 auto;
+  display: block;
+}
+.papel :is(.encabezado, .factura-inicio, .titulo-factura, .pie) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+}
+.papel :is(.origen, .cliente) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  padding-block: 24px;
+}
+.papel .medidas,
+.papel .servicio dl,
+.papel .recibe {
+  display: grid;
+  grid-template-columns: 1.35fr 0.9fr 1fr;
+  gap: 20px;
+}
+
+.papel :is(.origen, .cliente) h3 {
+  color: var(--papel-azul);
+  font-size: 15px;
+  letter-spacing: 0;
+  margin-bottom: 5px;
+}
+.papel :is(.origen, .cliente) p {
+  margin-top: 3px;
+}
+.papel .aviso {
+  font-size: 13px;
+}
+@media screen {
+  @container (max-width:565px) {
+    .papel :is(.encabezado, .factura-inicio, .titulo-factura) {
+      align-items: start;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .papel .recibe,
+    .papel .medidas,
+    .papel .servicio dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .papel :is(.recibe, .medidas, .servicio dl) > div:first-child {
+      grid-column: 1/-1;
+    }
+    .papel .cliente,
+    .papel .origen {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+  }
+  @container (max-width:295px) {
+    .papel :is(.recibe, .medidas, .servicio dl) {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+@page {
+  size: A4;
+  margin: 15mm;
+}
+
+@media print {
+  /* Conserva solo la rama del diálogo activo, tanto en Nuevo envío como en Ventas. */
+  body:has(dialog.vista-documento[open]) {
+    overflow: visible;
+    background: white;
+  }
+  body *:has(dialog.vista-documento[open]) {
+    display: contents !important;
+  }
+  :is(body, body *):has(dialog.vista-documento[open])
+    > :not(dialog.vista-documento[open]):not(:has(dialog.vista-documento[open])),
+  dialog::backdrop {
+    display: none !important;
+  }
+  .papel {
+    container-type: normal;
+    padding: 3mm;
+    break-inside: avoid;
+    print-color-adjust: exact;
+  }
+}

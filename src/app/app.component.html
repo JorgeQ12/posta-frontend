@@ -1,0 +1,15 @@
+<a class="salto" href="#contenido" (click)="$event.preventDefault(); principal.focus()">{{
+  textos.saltar
+}}</a>
+<div [class.aplicacion]="!ingreso()">
+  @if (!ingreso() && sesiones.sesion()) {
+    <app-navegacion />
+  }
+  <main #principal id="contenido" tabindex="-1"><router-outlet /></main>
+</div>
+@if (avisos.mensaje()) {
+  <div class="aviso" role="alert">
+    {{ avisos.mensaje() }}
+    <button [attr.aria-label]="textos.cerrarAviso" (click)="avisos.mensaje.set('')">×</button>
+  </div>
+}
