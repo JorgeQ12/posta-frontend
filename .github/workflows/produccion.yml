@@ -36,7 +36,7 @@ jobs:
           if [[ -n "$MANUAL" && "$MANUAL" != todas ]]; then
             seleccion=("$MANUAL")
           elif [[ "$MANUAL" == todas ]] || ! git cat-file -e "$ANTES^{commit}" 2>/dev/null ||
-               ! git diff --quiet "$ANTES" "$GITHUB_SHA" -- posta-mf-contrato compilar.mjs .github/workflows/produccion.yml; then
+               ! git diff --quiet "$ANTES" "$GITHUB_SHA" -- posta-mf-contrato; then
             seleccion=("${todas[@]}")
           else
             for app in "${todas[@]}"; do
@@ -89,9 +89,18 @@ jobs:
             --source-revisions "actionName=Fuentes,revisionType=S3_OBJECT_VERSION_ID,revisionValue=$version" \
             --query pipelineExecutionId --output text)
           echo "Ejecución de $PIPELINE $id"
+          # La lectura de una ejecución recién creada puede tardar en estar disponible.
+          limite=$((SECONDS + 90))
           while true; do
-            estado=$(aws codepipeline get-pipeline-execution --pipeline-name "$PIPELINE" \
-              --pipeline-execution-id "$id" --query pipelineExecution.status --output text)
+            if ! estado=$(aws codepipeline get-pipeline-execution --pipeline-name "$PIPELINE" \
+              --pipeline-execution-id "$id" --query pipelineExecution.status --output text 2>&1); then
+              if [[ "$estado" == *PipelineExecutionNotFoundException* && $SECONDS -lt $limite ]]; then
+                sleep 5
+                continue
+              fi
+              echo "$estado" >&2
+              exit 1
+            fi
             case "$estado" in
               Succeeded) echo "Publicado $GITHUB_SHA"; break ;;
               InProgress|Stopping) sleep 15 ;;
