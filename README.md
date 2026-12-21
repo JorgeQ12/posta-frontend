@@ -1729,7 +1729,9 @@ npm --prefix posta-ventas-mf run build
 
 ### Producción en AWS
 
-Cada push a `main` ejecuta [el flujo de publicación](.github/workflows/produccion.yml). GitHub Actions compara los extremos del push y selecciona los proyectos modificados. Los cambios en el contrato seleccionan las cinco aplicaciones. Los cambios limitados a los archivos de la raíz o al flujo de GitHub Actions no vuelven a publicar las aplicaciones. Desde **Actions → Desplegar Posta en AWS → Run workflow** se puede volver a publicar una aplicación o todas desde `main`.
+Cada push a `main` ejecuta [el flujo de publicación](.github/workflows/produccion.yml). GitHub Actions compara los extremos del push y selecciona los proyectos con cambios de producción. Un cambio en el código del contrato selecciona las cinco aplicaciones. Los cambios limitados a documentación, pruebas, sus datos auxiliares, archivos de la raíz o el flujo de GitHub Actions omiten la publicación. Por ejemplo, un push con pruebas del contrato y código de Ventas solo despliega `mf-ventas`.
+
+Desde **Actions → Desplegar Posta en AWS → Run workflow** se puede volver a publicar una aplicación o todas desde `main`.
 
 Por cada aplicación, GitHub Actions solicita acceso temporal mediante OpenID Connect, guarda el proyecto y el contrato en una versión de un objeto privado de S3 e inicia una ejecución de `posta-frontend` en CodePipeline con esa versión y la variable `Aplicacion`. CodeBuild compila ambos paquetes y publica solo la aplicación elegida. Sube los recursos antes de los manifiestos y de `index.html`. Después invalida las rutas de esa aplicación en CloudFront y compara las entradas públicas con el artefacto compilado.
 

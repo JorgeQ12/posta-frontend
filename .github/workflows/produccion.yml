@@ -30,24 +30,44 @@ jobs:
         env:
           ANTES: ${{ github.event.before }}
           MANUAL: ${{ inputs.aplicacion }}
+        shell: python
         run: |
-          todas=(mf-login mf-admision mf-ventas mf-tarifas shell)
-          seleccion=()
-          if [[ -n "$MANUAL" && "$MANUAL" != todas ]]; then
-            seleccion=("$MANUAL")
-          elif [[ "$MANUAL" == todas ]] || ! git cat-file -e "$ANTES^{commit}" 2>/dev/null ||
-               ! git diff --quiet "$ANTES" "$GITHUB_SHA" -- posta-mf-contrato; then
-            seleccion=("${todas[@]}")
-          else
-            for app in "${todas[@]}"; do
-              proyecto=posta-shell
-              if [[ "$app" != shell ]]; then proyecto="posta-${app#mf-}-mf"; fi
-              if ! git diff --quiet "$ANTES" "$GITHUB_SHA" -- "$proyecto"; then
-                seleccion+=("$app")
-              fi
-            done
-          fi
-          echo "aplicaciones=$(jq -cn --args '$ARGS.positional' "${seleccion[@]}")" >> "$GITHUB_OUTPUT"
+          import json, os, subprocess
+          from pathlib import PurePosixPath
+
+          def afecta_compilacion(ruta):
+              archivo = PurePosixPath(ruta)
+              if len(archivo.parts) < 2:
+                  return False
+              if archivo.parts[1] in {"docs", "tests", "e2e"} or "testing" in archivo.parts[1:-1]:
+                  return False
+              if archivo.suffix.lower() in {".md", ".mdx", ".rst"}:
+                  return False
+              return not any(marca in archivo.name for marca in (".spec.", ".test.", ".fixture."))
+
+          proyectos = {
+              "mf-login": "posta-login-mf",
+              "mf-admision": "posta-admision-mf",
+              "mf-ventas": "posta-ventas-mf",
+              "mf-tarifas": "posta-tarifas-mf",
+              "shell": "posta-shell",
+          }
+          manual = os.environ["MANUAL"]
+          antes = os.environ["ANTES"]
+          if manual:
+              seleccion = list(proyectos) if manual == "todas" else [manual]
+          elif antes == "0" * 40:
+              seleccion = list(proyectos)
+          else:
+              archivos = subprocess.check_output([
+                  "git", "diff", "--name-only", "--no-renames", "-z", antes, os.environ["GITHUB_SHA"]
+              ]).decode().split("\0")
+              carpetas = {ruta.split("/")[0] for ruta in archivos if afecta_compilacion(ruta)}
+              seleccion = [app for app, carpeta in proyectos.items()
+                           if carpeta in carpetas or "posta-mf-contrato" in carpetas]
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as salida:
+              print("aplicaciones=" + json.dumps(seleccion), file=salida)
 
   produccion:
     needs: cambios
