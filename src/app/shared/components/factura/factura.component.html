@@ -4,7 +4,7 @@
 @let cobro = venta.cobro;
 <article class="papel">
   <header class="factura-inicio">
-    <app-marca />
+    <img class="logo-posta" src="/recursos/logo-posta.svg" alt="Posta" width="158" height="40" />
     <time [attr.datetime]="venta.fechaCreacion">{{
       venta.fechaCreacion | date: impresion.fecha : impresion.desfaseColombia
     }}</time>

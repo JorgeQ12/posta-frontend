@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/recursos/posta.svg" width="54" height="54" alt="Logotipo de Posta">
+<img src="public/recursos/logo-posta.svg" width="158" height="40" alt="Posta">
 
 # Posta · Admisión de envíos
 
@@ -225,7 +225,7 @@ Al guardar se actualizan los ejemplos y las cotizaciones abiertas en otras pesta
 | [core](src/app/core/) | Gestión de la sesión, guard e interceptores HTTP. |
 | [features](src/app/features/) | Una página por funcionalidad y los componentes, servicios y validadores propios de cada flujo. |
 | [layout](src/app/layout/) | Barra lateral, navegación, salida y contenido de las páginas con sesión. |
-| [shared](src/app/shared/) | Marca, vista previa de documentos, modelos comunes, cálculo local y cliente de tarifas. |
+| [shared](src/app/shared/) | Vista previa de documentos, modelos comunes, cálculo local y cliente de tarifas. |
 | [styles](src/styles/) | Tokens visuales, estilos de base y reglas para imprimir en A4. |
 
 En **Nuevo envío**, la [estimación local](src/app/shared/utils/cotizacion.utils.ts) usa los parámetros recibidos del backend. El mismo [formulario de persona](src/app/features/nuevo-envio/components/datos-persona/datos-persona.component.ts) captura remitente y destinatario. El [borrador](src/app/features/nuevo-envio/services/borrador-envio.service.ts) mantiene el paso y los campos al navegar a otra página. Nuevo envío y Ventas comparten la [vista de documentos](src/app/shared/components/vista-documento/vista-documento.component.ts).
@@ -873,6 +873,7 @@ Angular_Admision_Envios/
 │       ├── fontsource-variable-archivo-LICENCIA.txt
 │       ├── fontsource-variable-instrument-sans-LICENCIA.txt
 │       ├── instrument-sans-latin-wght-normal.woff2
+│       ├── logo-posta.svg
 │       └── posta.svg
 ├── src/
 │   ├── app/
@@ -1009,10 +1010,6 @@ Angular_Admision_Envios/
 │   │   │   │   │   ├── guia.component.css
 │   │   │   │   │   ├── guia.component.html
 │   │   │   │   │   └── guia.component.ts
-│   │   │   │   ├── marca/
-│   │   │   │   │   ├── marca.component.css
-│   │   │   │   │   ├── marca.component.html
-│   │   │   │   │   └── marca.component.ts
 │   │   │   │   └── vista-documento/
 │   │   │   │       ├── vista-documento.component.css
 │   │   │   │       ├── vista-documento.component.html

@@ -79,6 +79,12 @@ a {
 button:disabled {
   cursor: default;
 }
+.logo-posta {
+  display: block;
+  height: var(--tamano-marca, 36px);
+  width: auto;
+  flex: none;
+}
 .icono {
   flex: none;
 }

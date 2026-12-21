@@ -3,7 +3,6 @@
   --margen-panel: clamp(2rem, 5vw, 6rem);
   --espacio-marca: clamp(3rem, 7svh, 5rem);
   --tamano-marca: clamp(2.125rem, 2.65vw, 2.625rem);
-  --color-marca: var(--color-accion);
   display: grid;
   grid-template-columns: max(26rem, 45%) minmax(0, 1fr);
   min-height: 100dvh;

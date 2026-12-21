@@ -1,6 +1,5 @@
 aside {
   --tamano-marca: clamp(32px, 2.6vw, 39px);
-  --color-marca: var(--color-accion);
   --margen: clamp(16px, 1.5vw, 24px);
   display: flex;
   flex-direction: column;

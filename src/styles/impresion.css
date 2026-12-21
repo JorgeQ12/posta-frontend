@@ -42,10 +42,8 @@
   font-size: 17px;
   line-height: 1.28;
 }
-.papel app-marca {
+.papel .logo-posta {
   --tamano-marca: 34px;
-  --color-marca: var(--papel-azul);
-  display: inline-flex;
 }
 .papel .flecha {
   flex: 0 0 auto;

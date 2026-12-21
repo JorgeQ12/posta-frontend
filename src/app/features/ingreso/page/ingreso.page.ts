@@ -7,13 +7,12 @@ import { RUTAS } from '../../../config/rutas.config';
 import { SESION } from '../../../core/constants/sesion.constants';
 import { SesionIncompletaError } from '../../../core/models/sesion.model';
 import { SesionService } from '../../../core/services/sesion.service';
-import { MarcaComponent } from '../../../shared/components/marca/marca.component';
 import { FormularioIngresoComponent } from '../components/formulario-ingreso/formulario-ingreso.component';
 import { ErrorIngreso } from '../constants/ingreso.constants';
 
 @Component({
   selector: 'app-ingreso',
-  imports: [MarcaComponent, FormularioIngresoComponent],
+  imports: [FormularioIngresoComponent],
   templateUrl: './ingreso.page.html',
   styleUrl: './ingreso.page.css',
 })

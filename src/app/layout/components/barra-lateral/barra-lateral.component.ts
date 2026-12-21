@@ -5,7 +5,6 @@ import { finalize } from 'rxjs';
 
 import { RUTAS } from '../../../config/rutas.config';
 import { SesionService } from '../../../core/services/sesion.service';
-import { MarcaComponent } from '../../../shared/components/marca/marca.component';
 
 @Component({
   selector: 'app-barra-lateral',
@@ -16,7 +15,6 @@ import { MarcaComponent } from '../../../shared/components/marca/marca.component
     LucideReceiptText,
     LucideTag,
     LucideLogOut,
-    MarcaComponent,
   ],
   templateUrl: './barra-lateral.component.html',
   styleUrl: './barra-lateral.component.css',
