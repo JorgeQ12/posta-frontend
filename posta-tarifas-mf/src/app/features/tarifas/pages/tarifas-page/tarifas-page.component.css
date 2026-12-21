@@ -1,0 +1,99 @@
+:host {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.titulo {
+  margin-bottom: 22px;
+}
+.pie-tarifa,
+.botones {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.pie-tarifa {
+  justify-content: space-between;
+  margin-top: 22px;
+}
+.pie-tarifa p {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  color: var(--gris);
+  font-size: 14px;
+}
+.pie-tarifa p svg {
+  color: var(--azul);
+  flex: none;
+}
+.pie-tarifa .principal {
+  min-height: 42px;
+  white-space: nowrap;
+}
+.botones,
+.pie-tarifa > button {
+  flex-shrink: 0;
+}
+.cancelar {
+  font-size: 15px;
+  font-weight: 600;
+  min-height: 40px;
+  padding-inline: 7px;
+  color: var(--gris);
+}
+.cancelar:enabled:hover {
+  color: var(--azul);
+}
+.confirmacion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  padding: 13px 18px;
+  margin-bottom: 18px;
+  border-radius: var(--radio-control);
+  background: var(--fondo-exito);
+  color: var(--exito);
+}
+@media (max-width: 910px) {
+  .pie-tarifa {
+    flex-wrap: wrap;
+    gap: var(--espacio-3);
+    margin-top: 15px;
+    justify-content: flex-end;
+  }
+  .pie-tarifa p {
+    flex: 1;
+    min-width: 210px;
+  }
+  .edicion {
+    position: sticky;
+    bottom: 0;
+    padding-block: var(--espacio-3);
+    background: var(--fondo-pagina);
+    border-top: 1px solid var(--linea);
+    z-index: 2;
+  }
+}
+@media (max-width: 615px) {
+  .pie-tarifa p {
+    flex-basis: 100%;
+    align-items: flex-start;
+    font-size: 13px;
+  }
+  .edicion p {
+    display: none;
+  }
+  .botones {
+    width: 100%;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .pie-tarifa > button {
+    width: 100%;
+  }
+  .pie-tarifa .principal {
+    font-size: 14px;
+    padding-inline: 13px;
+  }
+}

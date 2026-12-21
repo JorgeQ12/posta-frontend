@@ -1,0 +1,7 @@
+<app-barra-navegacion />
+<main>
+  <router-outlet (deactivate)="modales.cerrar()" />
+</main>
+@if (documentos.actual(); as documento) {
+  <app-vista-documento [vista]="documento.vista" (cerrar)="documento.cerrar()" />
+}

@@ -1,0 +1,50 @@
+@let visible = abierto() && !deshabilitado();
+<button
+  #boton
+  data-control
+  type="button"
+  [id]="idCampo()"
+  [disabled]="deshabilitado()"
+  [class.abierto]="visible"
+  (click)="abierto() ? cerrar() : abrir()"
+>
+  <span [class.vacio]="!seleccionada()">{{ seleccionada()?.nombre ?? marcador() }}</span>
+  <svg lucideChevronDown></svg>
+</button>
+@if (visible) {
+  <div class="panel" [class.arriba]="arriba()">
+    @if (textoBusqueda(); as texto) {
+      <div class="busqueda">
+        <svg lucideSearch></svg>
+        <input
+          #buscador
+          autocomplete="off"
+          spellcheck="false"
+          [placeholder]="texto"
+          (input)="buscar(buscador.value)"
+        />
+      </div>
+    }
+    <ul>
+      @for (item of resultados(); track item.valor) {
+        <li
+          #opcion
+          [class.seleccionada]="item.valor === valor()"
+          [class.activa]="$index === indice()"
+          (mousedown)="$event.preventDefault()"
+          (click)="elegir(item)"
+        >
+          {{ item.nombre }}
+          @if (item.valor === valor()) {
+            <svg lucideCheck></svg>
+          }
+        </li>
+      }
+    </ul>
+    @if (!resultados().length) {
+      <app-estado-vacio class="compacto">{{
+        mensajeSinResultados() ?? 'Sin resultados.'
+      }}</app-estado-vacio>
+    }
+  </div>
+}

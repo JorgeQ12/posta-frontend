@@ -1,0 +1,4 @@
+@let actual = contexto?.();
+@if (!contexto || actual) {
+  <posta-acceso [ruta]="actual?.rutaActual ?? ''" />
+}

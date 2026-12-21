@@ -1,0 +1,47 @@
+<header>
+  <div class="barra">
+    <img src="/recursos/logo-posta.svg" alt="Posta" width="126" height="32" />
+    <nav [style.--ancho-compacto.px]="iconos.tamano.compacto">
+      @for (mf of menu; track mf.id) {
+        <a [routerLink]="mf.rutaBase" routerLinkActive="actual">
+          <svg [lucideIcon]="iconosMenu[mf.rutaBase]" [size]="iconos.tamano.regular"></svg>
+          {{ mf.titulo }}
+        </a>
+      }
+    </nav>
+    @if (sesiones.sesion(); as sesion) {
+      <details #perfil>
+        <summary>
+          <span class="iniciales">{{ iniciales() }}</span>
+          <span class="usuario">{{ sesion.usuario }}</span>
+          <svg lucideChevronDown></svg>
+        </summary>
+        <div class="cuenta">
+          <strong>{{ sesion.usuario }}</strong>
+          <button
+            type="button"
+            (click)="cerrarPerfil(); error.set(false); modales.abrirCierreSesion(confirmacion)"
+          >
+            <svg lucideLogOut [size]="iconos.tamano.compacto"></svg> Cerrar sesión
+          </button>
+        </div>
+      </details>
+    }
+  </div>
+</header>
+
+<ng-template #confirmacion>
+  <app-modal
+    accion="Cerrar sesión"
+    [bloqueado]="saliendo()"
+    (aceptar)="salir()"
+    (cerrado)="modales.cerrar()"
+  >
+    <svg iconoModal lucideLogOut [size]="iconos.tamano.confirmacion"></svg>
+    <span tituloModal>¿Cerrar sesión?</span>
+    <span descripcionModal>Al salir se descartará el envío en curso.</span>
+    @if (error()) {
+      <p class="error">No se pudo cerrar la sesión. Inténtalo otra vez.</p>
+    }
+  </app-modal>
+</ng-template>

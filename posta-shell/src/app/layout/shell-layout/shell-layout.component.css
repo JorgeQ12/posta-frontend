@@ -1,0 +1,30 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+  background: var(--fondo-pagina);
+}
+main {
+  min-width: 0;
+  width: var(--ancho-contenido);
+  margin-inline: auto;
+  padding: clamp(32px, 5.3vh, 61px) 0 44px;
+}
+@media (min-width: 1021px) and (max-height: 800px) {
+  main {
+    padding-block: 27px;
+  }
+}
+@media (max-width: 680px) {
+  main {
+    padding-top: 26px;
+  }
+}
+@media print {
+  app-barra-navegacion {
+    display: none;
+  }
+  main {
+    width: 100%;
+    padding: 0;
+  }
+}

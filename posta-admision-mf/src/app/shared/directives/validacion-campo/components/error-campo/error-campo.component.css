@@ -1,0 +1,7 @@
+:host {
+  margin-top: var(--margen-error, 6px);
+  font-size: 13px;
+  line-height: var(--interlineado-error, inherit);
+  grid-column: var(--columna-error, auto);
+  overflow-wrap: anywhere;
+}

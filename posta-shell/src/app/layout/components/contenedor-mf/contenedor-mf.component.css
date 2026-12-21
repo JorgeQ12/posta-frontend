@@ -1,0 +1,7 @@
+:host {
+  display: block;
+}
+:host(.acceso) posta-estado-vacio {
+  width: var(--ancho-contenido);
+  margin: var(--aire) auto;
+}

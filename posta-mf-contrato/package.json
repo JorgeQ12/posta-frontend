@@ -1,0 +1,25 @@
+{
+  "name": "posta-mf-contrato",
+  "version": "1.0.0",
+  "description": "Contrato de montaje y servicios del Shell para los microfrontends de Posta",
+  "private": true,
+  "type": "module",
+  "files": ["dist", "docs"],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "build:specs": "tsc --project tsconfig.test.json",
+    "prepack": "npm run build",
+    "test": "npm run build && npm run build:specs && node --test \"src/**/*.spec.mjs\"",
+    "test:cobertura": "npm run build && npm run build:specs && node --test --experimental-test-coverage --test-coverage-include=\"dist/**/*.js\" --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 \"src/**/*.spec.mjs\""
+  },
+  "devDependencies": { "typescript": "6.0.3" }
+}

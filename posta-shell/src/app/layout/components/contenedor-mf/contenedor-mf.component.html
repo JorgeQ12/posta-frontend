@@ -1,0 +1,13 @@
+@if (orquestador.estado() === estados.Error) {
+  <posta-estado-vacio
+    class="tarjeta"
+    [titulo]="'No se pudo abrir ' + mf().titulo"
+    ilustracion="/recursos/reparto.svg"
+  >
+    Revisa tu conexión y vuelve a intentarlo.
+    <button accionVacio class="principal" type="button" (click)="abrir()">
+      Volver a intentar
+    </button>
+  </posta-estado-vacio>
+}
+<div #raiz [hidden]="orquestador.estado() !== estados.Activo"></div>

@@ -1,0 +1,59 @@
+<h2>Revisa el envío</h2>
+<div class="trayecto">
+  <div>
+    Origen<strong>{{ ciudad(datos().remitente.idCiudad) }}</strong>
+  </div>
+  <svg lucideArrowRight [size]="iconos.tamano.trayecto"></svg>
+  <div>
+    Destino<strong>{{ ciudad(datos().destinatario.idCiudad) }}</strong>
+  </div>
+</div>
+<div class="personas">
+  @for (rol of roles; track rol) {
+    @let persona = datos()[rol];
+    <section>
+      <header>
+        <h3>{{ rol === remitente ? 'Remitente' : 'Destinatario' }}</h3>
+        <button class="enlace" type="button" (click)="editarPersona.emit(rol)">
+          <svg lucidePencil [size]="iconos.tamano.detalle"></svg> Editar
+        </button>
+      </header>
+      <strong>{{ persona | nombreCompleto }}</strong>
+      <p>{{ persona.tipoDocumento }} {{ persona.documento }}</p>
+      <p>Tel. {{ persona.telefono }}</p>
+      <p class="direccion">{{ persona.direccion }}</p>
+    </section>
+  }
+</div>
+@let paquete = datos().paquete;
+@let factor = unidad() === unidadMedida.centimetros ? formato.centimetrosPorMetro : 1;
+<section class="paquete">
+  <header>
+    <h3>Paquete</h3>
+    <button class="enlace" type="button" (click)="editarPaquete.emit()">
+      <svg lucidePencil [size]="iconos.tamano.detalle"></svg> Editar
+    </button>
+  </header>
+  <dl>
+    <div>
+      <dt>Peso</dt>
+      <dd>{{ paquete.peso | number: formato.medidaResumen }} kg</dd>
+    </div>
+    <div>
+      <dt>Dimensiones</dt>
+      <dd>
+        {{ paquete.largo * factor | number: formato.medidaResumen }} ×
+        {{ paquete.ancho * factor | number: formato.medidaResumen }} ×
+        {{ paquete.alto * factor | number: formato.medidaResumen }} {{ unidad() }}
+      </dd>
+    </div>
+    <div>
+      <dt>Volumen</dt>
+      <dd>{{ volumen(paquete) | number: formato.volumen }} m³</dd>
+    </div>
+    <div>
+      <dt>Valor declarado</dt>
+      <dd>{{ paquete.valorDeclarado | number }} {{ formato.moneda }}</dd>
+    </div>
+  </dl>
+</section>

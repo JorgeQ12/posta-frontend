@@ -1,0 +1,198 @@
+<header class="cabecera">
+  <h1>Nuevo envío</h1>
+  <ol class="pasos">
+    @for (etapa of etapas; track etapa) {
+      <li [class.hecho]="etapa < paso()" [class.actual]="etapa === paso()">
+        <button
+          type="button"
+          [disabled]="etapa >= paso() || guardando()"
+          (click)="cambiarPaso(etapa)"
+        >
+          <span>
+            @if (etapa < paso()) {
+              <svg lucideCheck [size]="iconos.tamano.indicador"></svg>
+            } @else {
+              {{ etapa + 1 }}
+            }
+          </span>
+          @switch (etapa) {
+            @case (pasos.cotizacion) {
+              Cotización
+            }
+            @case (pasos.personas) {
+              Personas
+            }
+            @case (pasos.revision) {
+              Revisión
+            }
+          }
+        </button>
+      </li>
+    }
+  </ol>
+</header>
+
+@let catalogo = ciudades();
+@if (precios.tarifa(); as vigente) {
+  @if (precios.errorTarifa()) {
+    <p class="mensaje">
+      No se pudo consultar la tarifa vigente.
+      <button type="button" class="enlace" (click)="precios.cargarTarifa()">Reintentar</button>
+    </p>
+  }
+  @if (!puedeConfirmar && paso() === pasos.cotizacion) {
+    <p class="mensaje">
+      Para limpiar los datos o confirmar la venta, abre Nuevo envío desde Posta.
+    </p>
+  }
+  <form
+    id="registro"
+    novalidate
+    [class.personas]="paso() === pasos.personas"
+    (submit)="avanzar($event)"
+  >
+    @if (paso() === pasos.cotizacion) {
+      <app-datos-paquete
+        class="tarjeta formulario"
+        [grupo]="campos.paquete"
+        [paquete]="precios.paquete()"
+        [tarifa]="vigente"
+        [puedeLimpiar]="puedeConfirmar"
+        (limpiar)="solicitarLimpieza()"
+        (cambiarUnidad)="borrador.cambiarUnidad(precios.paquete(), $event)"
+      />
+    } @else if (!catalogo || !catalogo.length) {
+      <div class="tarjeta catalogo">
+        @if (errorCiudades() || catalogo) {
+          <app-estado-vacio
+            [titulo]="
+              errorCiudades()
+                ? 'No se pudieron consultar las ciudades'
+                : 'No hay ciudades disponibles'
+            "
+            ilustracion="/recursos/sin-ciudades.svg"
+          >
+            Para continuar, necesitas una ciudad de origen y otra de destino. Conservamos los datos
+            del envío.
+            <button accionVacio type="button" class="secundario" (click)="cargarCiudades()">
+              {{ errorCiudades() ? 'Reintentar' : 'Volver a consultar' }}
+            </button>
+          </app-estado-vacio>
+        }
+      </div>
+    } @else if (paso() === pasos.personas) {
+      <div class="tarjeta formulario">
+        @for (rol of roles; track rol) {
+          <app-datos-persona
+            [rol]="rol"
+            [grupo]="campos[rol]"
+            [ciudades]="catalogo"
+            (intercambiar)="borrador.intercambiar()"
+          />
+        }
+      </div>
+    } @else if (!ciudadesValidas()) {
+      <app-estado-vacio
+        class="tarjeta"
+        titulo="Verifica las ciudades de origen y destino"
+        ilustracion="/recursos/sin-ciudades.svg"
+      >
+        Selecciona una ciudad disponible para cada persona antes de revisar el envío.
+        <button accionVacio type="button" class="secundario" (click)="cambiarPaso(pasos.personas)">
+          Editar personas
+        </button>
+      </app-estado-vacio>
+    } @else {
+      <app-revision-envio
+        class="tarjeta formulario"
+        [datos]="borrador.prepararDatos(precios.paquete())"
+        [unidad]="campos.paquete.controls.unidad.value"
+        [ciudades]="catalogo"
+        (editarPaquete)="cambiarPaso(pasos.cotizacion)"
+        (editarPersona)="cambiarPaso(pasos.personas, $event)"
+      />
+    }
+    <aside class="tarjeta recibo">
+      <app-desglose-cobro
+        [tarifa]="vigente"
+        [cobro]="precios.cobro()"
+        [peso]="precios.paquete().peso"
+        [cambioPrecio]="precios.precioAnterior() !== null"
+        [enlaceTarifas]="enlaceTarifas"
+        (verTarifas)="verTarifas($event)"
+      />
+      <div class="continuar">
+        @if (precios.errorPrecio(); as error) {
+          <p class="mensaje">
+            {{
+              error.detalle ??
+                (error.fueraDeLimites
+                  ? 'Revisa los límites del paquete.'
+                  : 'No fue posible cotizar el envío.')
+            }}
+            <button type="button" class="enlace" (click)="precios.cargarTarifa()">
+              Volver a cotizar
+            </button>
+          </p>
+        }
+        @if (precios.precioAnterior() !== null && precios.cotizacion()) {
+          <p class="mensaje">
+            El precio cambió de {{ formato.simbolo
+            }}{{ precios.precioAnterior() | number: formato.importe }} a {{ formato.simbolo
+            }}{{ precios.cotizacion()?.total | number: formato.importe }}. Confirma el nuevo valor
+            con el cliente.
+          </p>
+        }
+        @if (!puedeConfirmar && paso() === pasos.revision) {
+          <p class="mensaje">Para confirmar la venta, abre Nuevo envío desde Posta.</p>
+        }
+        @if (errorVenta(); as error) {
+          <p class="mensaje">
+            @if (error.rechazada) {
+              No puedes registrar ventas.
+            } @else {
+              {{
+                error.detalle ||
+                  'No fue posible confirmar el registro. Consulta Ventas antes de volver a intentarlo.'
+              }}
+            }
+          </p>
+        }
+        <button class="principal" type="submit" [disabled]="avanceBloqueado()">
+          @if (paso() === pasos.revision) {
+            {{
+              precios.precioAnterior() === null
+                ? 'Confirmar venta'
+                : 'Aceptar nuevo total y confirmar'
+            }}
+            <svg lucideCheck [size]="iconos.tamano.destacado"></svg>
+          } @else {
+            {{
+              paso() === pasos.personas
+                ? 'Revisar envío'
+                : borrador.editando()
+                  ? 'Volver a revisión'
+                  : 'Continuar'
+            }}
+            <svg lucideArrowRight [size]="iconos.tamano.destacado"></svg>
+          }
+        </button>
+      </div>
+    </aside>
+  </form>
+} @else if (precios.errorTarifa()) {
+  <app-estado-vacio
+    class="tarjeta"
+    titulo="No se pudo consultar la tarifa vigente"
+    ilustracion="/recursos/reparto.svg"
+  >
+    Necesitamos la tarifa vigente para cotizar el envío.
+    <button accionVacio type="button" class="principal" (click)="precios.cargarTarifa()">
+      Reintentar
+    </button>
+  </app-estado-vacio>
+}
+
+@if (venta(); as envio) {
+  <app-venta-confirmada [envio]="envio" (cerrar)="prepararEnvio()" />
+}

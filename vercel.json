@@ -1,10 +1,18 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "npm ci",
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist/posta-frontend/browser",
+  "installCommand": "node compilar.mjs instalar",
+  "buildCommand": "node compilar.mjs",
+  "outputDirectory": "posta-shell/dist/posta-shell/browser",
   "headers": [
+    {
+      "source": "/remoteEntry.json",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+    },
+    {
+      "source": "/mf/:dominio/remoteEntry.json",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+    },
     {
       "source": "/api/:path*",
       "headers": [

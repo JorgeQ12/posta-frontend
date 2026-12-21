@@ -1,0 +1,156 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm",
+    "analytics": false
+  },
+  "projects": {
+    "posta-login-mf": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "type": "component",
+          "addTypeToClassName": true
+        },
+        "@schematics/angular:directive": {
+          "type": "directive",
+          "addTypeToClassName": true
+        },
+        "@schematics/angular:service": {
+          "type": "service",
+          "addTypeToClassName": true
+        },
+        "@schematics/angular:guard": {
+          "typeSeparator": "."
+        },
+        "@schematics/angular:interceptor": {
+          "typeSeparator": "."
+        },
+        "@schematics/angular:module": {
+          "typeSeparator": "."
+        },
+        "@schematics/angular:pipe": {
+          "typeSeparator": "."
+        },
+        "@schematics/angular:resolver": {
+          "typeSeparator": "."
+        }
+      },
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "tsConfig": "tsconfig.federation.json",
+            "cacheExternalArtifacts": true
+          },
+          "configurations": {
+            "production": {
+              "target": "posta-login-mf:esbuild:production"
+            },
+            "development": {
+              "target": "posta-login-mf:esbuild:development",
+              "dev": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "tsConfig": "tsconfig.federation.json",
+            "cacheExternalArtifacts": true,
+            "dev": true,
+            "devServer": true,
+            "rebuildDelay": 400,
+            "port": 0
+          },
+          "configurations": {
+            "production": {
+              "target": "posta-login-mf:serve-original:production"
+            },
+            "development": {
+              "target": "posta-login-mf:serve-original:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "esbuild": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "src/styles.css"
+            ],
+            "outputPath": "dist/posta-login-mf",
+            "index": "src/index.html",
+            "polyfills": [
+              "es-module-shims"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve-original": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "posta-login-mf:esbuild:production"
+            },
+            "development": {
+              "buildTarget": "posta-login-mf:esbuild:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "ssl": true,
+            "host": "localhost",
+            "port": 4201,
+            "prebundle": false
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "posta-login-mf:esbuild:development",
+            "tsConfig": "tsconfig.spec.json",
+            "coverageInclude": ["src/**/*.ts"],
+            "coverageExclude": ["**/*.spec.ts", "**/testing/**"],
+            "coverageReporters": ["text-summary", "json-summary", "html"]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+@if (!contexto) {
+  <main>
+    <ventas-page />
+  </main>
+} @else if (contexto()) {
+  <ventas-page />
+}

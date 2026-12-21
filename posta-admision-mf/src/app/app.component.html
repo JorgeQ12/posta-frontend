@@ -1,0 +1,7 @@
+@if (!contexto) {
+  <main>
+    <app-nuevo-envio />
+  </main>
+} @else if (contexto()) {
+  <app-nuevo-envio />
+}

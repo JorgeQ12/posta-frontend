@@ -1,0 +1,65 @@
+@let venta = envio();
+@let remitente = venta.remitente;
+@let destino = venta.destinatario;
+@let paquete = venta.paquete;
+@let cm = formato.centimetrosPorMetro;
+<app-formato-documento [envio]="venta" [tipo]="tipo">
+  <div class="trayecto">
+    <div>
+      <h3>Origen</h3>
+      <strong>{{ remitente.nombreCiudad }}</strong>
+    </div>
+    <svg
+      lucideArrowRight
+      [style.--ancho-compacto.px]="iconos.tamano.amplio"
+      [size]="iconos.tamano.trayectoGuia"
+      [strokeWidth]="iconos.grosor.documento"
+    ></svg>
+    <div>
+      <h3>Destino</h3>
+      <strong>{{ destino.nombreCiudad }}</strong>
+    </div>
+  </div>
+
+  <div class="partes">
+    @for (persona of [remitente, destino]; track $index) {
+      <section>
+        <h3>{{ $first ? 'Remitente' : 'Destinatario' }}</h3>
+        <strong>{{ persona | nombreCompleto }}</strong>
+        <p>{{ persona.tipoDocumento }} {{ persona.documento }}</p>
+        <p>{{ persona.direccion }}</p>
+        <p>Tel. {{ persona.telefono }}</p>
+      </section>
+    }
+  </div>
+
+  <dl class="paquete">
+    <div>
+      <dt>Peso</dt>
+      <dd>{{ paquete.peso | number: formato.medida }}&nbsp;kg</dd>
+    </div>
+    <div>
+      <dt>Largo × ancho × alto</dt>
+      <dd>
+        {{ paquete.largo * cm | number: formato.medida }} ×
+        {{ paquete.ancho * cm | number: formato.medida }} ×
+        {{ paquete.alto * cm | number: formato.medida }}&nbsp;cm
+      </dd>
+    </div>
+    <div>
+      <dt>Volumen</dt>
+      <dd>{{ venta.cobro.volumen | number: formato.volumen }}&nbsp;m³</dd>
+    </div>
+    <div>
+      <dt>Valor declarado</dt>
+      <dd>{{ formato.simbolo }}{{ paquete.valorDeclarado | number: formato.importe }}</dd>
+    </div>
+  </dl>
+
+  <figure codigoDocumento class="barras">
+    <svg [attr.viewBox]="barras().vista" preserveAspectRatio="none" shape-rendering="crispEdges">
+      <path [attr.d]="barras().trazado" fill="black" />
+    </svg>
+    <figcaption>Guía {{ venta.numeroGuia }}</figcaption>
+  </figure>
+</app-formato-documento>

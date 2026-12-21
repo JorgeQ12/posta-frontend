@@ -1,0 +1,100 @@
+@let campos = grupo().controls;
+@let unidad = campos.unidad.value;
+<div class="encabezado">
+  <h2>Datos del paquete</h2>
+  <button type="button" class="limpiar" [disabled]="!puedeLimpiar()" (click)="limpiar.emit()">
+    <svg lucideEraser></svg> Limpiar datos
+  </button>
+</div>
+<div class="datos">
+  <div class="campo">
+    <label for="peso">Peso</label>
+    <div class="entrada">
+      <input
+        id="peso"
+        [appNumero]="numero.Medida"
+        [formControl]="campos.peso"
+        mensajeRequerido="Ingresa el peso."
+        mensajeFormato="Usa solo números y una coma o un punto decimal."
+        mensajeInvalido="El peso debe ser mayor que cero."
+        required
+        inputmode="decimal"
+        placeholder="0"
+      />
+      <span>kg</span>
+    </div>
+  </div>
+  <div class="campo">
+    <label for="valorDeclarado">Valor declarado</label>
+    <div class="entrada">
+      <span>{{ formato.simbolo }}</span>
+      <input
+        id="valorDeclarado"
+        [appNumero]="numero.Pesos"
+        [formControl]="campos.valorDeclarado"
+        [limiteSuperado]="limites().excedeValor"
+        mensajeRequerido="Ingresa el valor declarado."
+        mensajeFormato="Usa pesos enteros. Si escribes puntos, agrupa los miles de tres en tres."
+        mensajeInvalido="Ingresa un valor mayor que cero, en pesos enteros."
+        mensajeLimite="El valor declarado supera el máximo de {{ formato.simbolo }}{{
+          tarifa().valorMaximo | number
+        }}."
+        required
+        inputmode="numeric"
+        placeholder="0"
+      />
+      <span class="moneda">{{ formato.moneda }}</span>
+    </div>
+    <p class="ayuda-valor">
+      Máximo {{ formato.simbolo }}{{ tarifa().valorMaximo | number }} {{ formato.moneda }}
+    </p>
+  </div>
+</div>
+<div class="encabezado dimensiones">
+  <h3>Dimensiones</h3>
+  <div class="unidades">
+    @for (u of unidades; track u) {
+      <button type="button" [class.seleccionado]="unidad === u" (click)="cambiarUnidad.emit(u)">
+        {{ u }}
+      </button>
+    }
+  </div>
+</div>
+<div class="medidas">
+  <div class="lados">
+    @for (medida of medidas; track medida) {
+      <div class="campo">
+        <label [for]="medida">{{ medida | titlecase }}</label>
+        <div class="entrada">
+          <input
+            [appNumero]="numero.Medida"
+            [id]="medida"
+            [formControl]="campos[medida]"
+            [limiteSuperado]="limites().excedeVolumen"
+            mensajeRequerido="Ingresa el {{ medida }}."
+            mensajeFormato="Usa solo números y un separador decimal."
+            mensajeInvalido="El {{ medida }} debe ser mayor que cero."
+            mensajeLimite="El volumen supera {{
+              tarifa().volumenMaximo | number: formato.volumen
+            }} m³."
+            required
+            inputmode="decimal"
+            placeholder="0"
+          />
+          <span>{{ unidad }}</span>
+        </div>
+      </div>
+    }
+  </div>
+  <img src="/recursos/paquete.svg" width="300" height="200" alt="Largo, ancho y alto del paquete" />
+</div>
+<div class="volumen" [class.excede]="limites().excedeVolumen">
+  <svg
+    lucidePackage
+    [style.--ancho-compacto.px]="iconos.tamano.compacto"
+    [size]="iconos.tamano.destacado"
+  ></svg>
+  <span>Volumen</span>
+  <strong>{{ limites().volumen | number: formato.volumen }} m³</strong>
+  <small>Máximo permitido {{ tarifa().volumenMaximo | number: formato.volumen }} m³</small>
+</div>

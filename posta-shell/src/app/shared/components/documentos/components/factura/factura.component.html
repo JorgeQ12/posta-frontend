@@ -1,0 +1,81 @@
+@let venta = envio();
+@let cliente = venta.remitente;
+@let paquete = venta.paquete;
+@let cobro = venta.cobro;
+@let cm = formato.centimetrosPorMetro;
+<app-formato-documento [envio]="venta" [tipo]="tipo">
+  <div class="partes">
+    <section>
+      <h3>Facturado a</h3>
+      <strong>{{ cliente | nombreCompleto }}</strong>
+      <p>{{ cliente.tipoDocumento }} {{ cliente.documento }}</p>
+      <p>{{ cliente.direccion }}, {{ cliente.nombreCiudad }}</p>
+      <p>Tel. {{ cliente.telefono }}</p>
+    </section>
+    <section>
+      <h3>Envío facturado</h3>
+      <strong>
+        {{ cliente.nombreCiudad }}
+        <svg
+          lucideArrowRight
+          [size]="iconos.tamano.regular"
+          [strokeWidth]="iconos.grosor.documento"
+        ></svg>
+        {{ venta.destinatario.nombreCiudad }}
+      </strong>
+      <p>
+        {{ paquete.peso | number: formato.medida }}&nbsp;kg ·
+        {{ paquete.largo * cm | number: formato.medida }} ×
+        {{ paquete.ancho * cm | number: formato.medida }} ×
+        {{ paquete.alto * cm | number: formato.medida }}&nbsp;cm
+      </p>
+      <p>
+        Valor declarado {{ formato.simbolo }}{{ paquete.valorDeclarado | number: formato.importe }}
+      </p>
+    </section>
+  </div>
+
+  <table class="conceptos">
+    <thead>
+      <tr>
+        <th>Concepto</th>
+        <th>Cálculo</th>
+        <th>Valor en {{ formato.moneda }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th>Flete</th>
+        <td>Paquete de {{ paquete.peso | number: formato.medida }}&nbsp;kg</td>
+        <td>{{ formato.simbolo }}{{ cobro.flete | number: formato.importe }}</td>
+      </tr>
+      <tr>
+        <th>Recargo por valor declarado</th>
+        <td>
+          {{ cobro.tasaRecargo * 100 | number: formato.porcentaje }} % de {{ formato.simbolo
+          }}{{ cobro.flete | number: formato.importe }}
+        </td>
+        <td>{{ formato.simbolo }}{{ cobro.recargo | number: formato.importe }}</td>
+      </tr>
+      <tr class="subtotal">
+        <th colspan="2">Subtotal</th>
+        <td>{{ formato.simbolo }}{{ cobro.subtotal | number: formato.importe }}</td>
+      </tr>
+      <tr>
+        <th>IVA</th>
+        <td>
+          {{ cobro.porcentajeIva * 100 | number: formato.porcentaje }} % de {{ formato.simbolo
+          }}{{ cobro.subtotal | number: formato.importe }}
+        </td>
+        <td>{{ formato.simbolo }}{{ cobro.iva | number: formato.importe }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div codigoDocumento class="qr">
+    <svg [attr.viewBox]="qr().vista" shape-rendering="crispEdges">
+      <path [attr.d]="qr().trazado" fill="black" />
+    </svg>
+    <p>Escanea para ver el número de guía y el total.</p>
+  </div>
+</app-formato-documento>

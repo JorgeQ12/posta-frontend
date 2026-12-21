@@ -1,0 +1,70 @@
+@let error = tarifas.error();
+@let conflicto = error === errorTarifa.Conflicto;
+@let sinAcceso = error === errorTarifa.AccesoDenegado;
+@let editando = tarifas.editando();
+@let guardando = tarifas.guardando();
+<header class="titulo">
+  <h1 #titulo>{{ editando ? 'Editar tarifa' : 'Tarifas' }}</h1>
+</header>
+@if (tarifas.tarifa(); as vigente) {
+  @if (tarifas.actualizada()) {
+    <p class="confirmacion">
+      <svg lucideCircleCheck [size]="iconos.tamano.regular"></svg>
+      Tarifa guardada. Ya puedes cotizar con los nuevos precios.
+    </p>
+  }
+  <app-formulario-tarifa
+    [tarifa]="vigente"
+    [editando]="editando"
+    [bloqueado]="tarifas.bloqueado()"
+    [error]="error"
+    (guardar)="guardar($event)"
+  />
+  <footer class="pie-tarifa" [class.edicion]="editando">
+    <p>
+      <svg lucideInfo [size]="iconos.tamano.compacto"></svg>
+      @if (editando && !conflicto && !sinAcceso) {
+        Al guardar, los nuevos precios se aplicarán a las próximas cotizaciones.
+      } @else {
+        Las ventas registradas conservan el precio original.
+      }
+    </p>
+    @if (!editando) {
+      <button type="button" class="principal" (click)="editar()">
+        <svg lucidePencil></svg>
+        Editar tarifa
+      </button>
+    } @else if (conflicto) {
+      <button type="button" class="principal" (click)="cancelar()">Recargar tarifa</button>
+    } @else {
+      <div class="botones">
+        <button type="button" class="cancelar" [disabled]="guardando" (click)="cancelar()">
+          Cancelar
+        </button>
+        @if (!sinAcceso) {
+          <button type="submit" form="formulario-tarifa" class="principal" [disabled]="guardando">
+            <svg lucideCheck [size]="iconos.tamano.compacto"></svg>
+            Guardar cambios
+          </button>
+        }
+      </div>
+    }
+  </footer>
+} @else if (tarifas.tarifa() === null) {
+  <tarifas-estado-vacio
+    class="tarjeta"
+    [titulo]="
+      sinAcceso ? 'No tienes acceso para consultar la tarifa' : 'No se pudieron cargar las tarifas'
+    "
+    ilustracion="/recursos/reparto.svg"
+  >
+    @if (sinAcceso) {
+      Pide a un administrador que revise los permisos de tu cuenta.
+    } @else {
+      Vuelve a consultar la tarifa vigente en unos momentos.
+    }
+    <button accionVacio type="button" class="principal" (click)="tarifas.recargar()">
+      Reintentar
+    </button>
+  </tarifas-estado-vacio>
+}

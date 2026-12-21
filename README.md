@@ -1,94 +1,896 @@
-<div align="center">
+# posta-frontend
 
-<img src="public/recursos/logo-posta.svg" width="158" height="40" alt="Posta">
+<img src="posta-shell/public/recursos/logo-posta.svg" width="158" height="40" alt="Posta">
 
-# Posta · Admisión de envíos
+## 📝 Descripción
 
-**Aplicación web para cotizar paquetes, registrar ventas e imprimir documentos**
+Posta permite cotizar un envío antes de pedir datos personales, registrar la venta e imprimir la guía y la factura. El historial conserva los valores originales para la reimpresión.
 
-[Abrir Posta](https://posta-envios.vercel.app)
+[Inicio rápido](#inicio-local) · [Flujos](#flujos) · [Arquitectura](#arquitectura) · [Configuración](#configuracion) · [API](#api) · [Compilación](#despliegue) · [Soporte](#soporte)
 
-`Angular 22` &nbsp; `TypeScript 6` &nbsp; `Signals` &nbsp; `Vitest` &nbsp; `Vercel`
+[Cliente web](https://github.com/JorgeQ12/posta-frontend) · [Servicios y datos](https://github.com/JorgeQ12/posta-backend)
 
-[Inicio rápido](#inicio-local) · [Flujos](#flujos) · [Arquitectura](#arquitectura) · [Configuración](#configuracion) · [API](#api) · [Pruebas](#pruebas) · [Despliegue](#despliegue) · [Referencia](#referencia)
+<a id="arquitectura"></a>
 
-</div>
+## 🏗️ Arquitectura del sistema
 
-Posta permite al operador informar el precio de un envío antes de pedir los datos personales. Cuando el cliente acepta el total, el operador registra la venta y obtiene una guía y una factura. Después puede reimprimirlas desde el historial con los datos originales.
+Las cinco aplicaciones Angular 22 se compilan por separado y consumen el mismo [contrato TypeScript](posta-mf-contrato/src/index.ts). Cada una tiene su manifiesto, configuración de Angular CLI, lockfile y arranque de desarrollo. El [Shell](posta-shell/src/app/app.routes.ts) administra la navegación, la sesión y las capacidades que delega a cada instancia.
 
-| Cliente web | Servicios | Contrato |
-|---|---|---|
-| [posta-frontend](https://github.com/JorgeQ12/posta-frontend) | [posta-backend](https://github.com/JorgeQ12/posta-backend) | [Seguridad](https://github.com/JorgeQ12/posta-backend/blob/main/DOTNET_Seguridad_MS/DOTNET_Seguridad.Api/wwwroot/openapi.yaml) · [Tarifas](https://github.com/JorgeQ12/posta-backend/blob/main/DOTNET_Tarifas_Envios_MS/DOTNET_Tarifas_Envios.Api/wwwroot/openapi.yaml) · [Admisión](https://github.com/JorgeQ12/posta-backend/blob/main/DOTNET_Admision_Envios_MS/DOTNET_Admision_Envios.Api/wwwroot/openapi.yaml) |
+### Componentes y flujo
 
-<a id="inicio-local"></a>
+```mermaid
+flowchart TD
+    N[Navegador] --> S[posta-shell]
+    S --> O[Orquestador en el Shell]
+    O -->|/ingreso| L[posta-login-mf]
+    O -->|/nuevo-envio| A[posta-admision-mf]
+    O -->|/ventas| V[posta-ventas-mf]
+    O -->|/tarifas| T[posta-tarifas-mf]
+    C[posta-mf-contrato] -.-> S & L & A & V & T
+    L -->|Ingreso delegado| S
+    A & V -->|Guía y factura| S
+    S -->|Sesión| P[Proxy HTTPS de Posta]
+    A & V & T -->|/api/v1| P
+    P --> SEG[Seguridad]
+    P --> ADM[Admisión]
+    P --> TAR[Tarifas]
+```
 
-## Inicio rápido
+| Proyecto | Entrada | Ruta del Shell | Desarrollo por HTTPS |
+|---|---|---|---|
+| [Contrato](posta-mf-contrato/README.md) | [Tipos y validadores](posta-mf-contrato/src/index.ts) | Paquete privado | Sin servidor |
+| [Shell](posta-shell/README.md) | [Orquestador](posta-shell/src/app/core/microfrontends/ciclo-de-vida/services/orquestador-mf.service.ts) | `/` redirige a `/nuevo-envio` | [4200](https://localhost:4200) |
+| [Login](posta-login-mf/README.md) | [Montaje](posta-login-mf/src/app/core/integracion-shell/montar.ts) | `/ingreso` | [4201](https://localhost:4201) |
+| [Admisión](posta-admision-mf/README.md) | [Montaje](posta-admision-mf/src/app/core/integracion-shell/montar.ts) | `/nuevo-envio` | [4202](https://localhost:4202) |
+| [Ventas](posta-ventas-mf/README.md) | [Montaje](posta-ventas-mf/src/app/core/integracion-shell/montar.ts) | `/ventas` | [4203](https://localhost:4203) |
+| [Tarifas](posta-tarifas-mf/README.md) | [Montaje](posta-tarifas-mf/src/app/core/integracion-shell/montar.ts) | `/tarifas` | [4204](https://localhost:4204) |
 
-Usa **Node.js 24.19.0** y **npm 12.2.2** para ejecutar Angular. Inicia las tres API de **.NET 10** en Visual Studio con sus perfiles HTTPS de desarrollo.
+El [catálogo](posta-shell/src/app/core/microfrontends/catalogo/config/catalogo-mf.config.ts) fija las direcciones de los manifiestos de Native Federation. El [cargador](posta-shell/src/app/core/microfrontends/federacion/services/cargador-remoto.service.ts) importa `./montar` bajo demanda. Cada remoto crea una aplicación con su propio inyector y espera la primera llamada a `actualizar` para abrir la página. Al salir, el Shell cancela la visita y libera su nodo.
+
+El [guard](posta-shell/src/app/core/autenticacion/guards/sesion.guard.ts) protege los tres dominios de negocio. Admisión guarda el borrador en memoria para la misma sesión y puede impedir la salida mientras se registra la venta. Al recargar o cambiar de cuenta se pierde el borrador. Los servicios de Tarifas y Admisión se comunican mediante la API y avisos de cambio entre pestañas. Las API autorizan las operaciones y calculan el cobro definitivo.
+
+### Montaje y estado de la visita
+
+El router y la [barra de navegación](posta-shell/src/app/layout/components/barra-navegacion/barra-navegacion.component.ts) usan las rutas y los títulos del mismo catálogo. El router entrega la definición al contenedor como dato de ruta. El cargador reutiliza una descarga por identificador y URL del manifiesto. Cada visita arranca su propia raíz Angular. El [orquestador](posta-shell/src/app/core/microfrontends/ciclo-de-vida/services/orquestador-mf.service.ts) exige una promesa de montaje y valida la primera actualización síncrona con la última URL recibida. Una respuesta tardía se desmonta sin sustituir la vista activa.
+
+Las [capacidades del contrato](posta-mf-contrato/src/models/servicios/servicios-shell.model.ts) son opcionales. El [Shell](posta-shell/src/app/core/microfrontends/ciclo-de-vida/services/servicios-mf.service.ts) las concede por visita y las revoca al salir.
+
+| Aplicación | Responsabilidad y duración del estado |
+|---|---|
+| Login | El montaje requiere `acceso.ingresar`. Solo el Shell envía las credenciales y gestiona la sesión. El [arranque independiente](posta-login-mf/src/bootstrap.ts) muestra el formulario en modo de lectura e indica que el ingreso se realiza desde Posta. |
+| Admisión | El borrador pasa a memoria del Shell durante el desmontaje si la cuenta sigue siendo la misma. Si un 409 trae un cobro actualizado, el operador debe volver a aceptarlo antes de registrar. |
+| Ventas | El [servicio de la página](posta-ventas-mf/src/app/features/ventas/services/ventas.service.ts) cancela la búsqueda anterior al cambiar de filtro y conserva el listado al cerrar un documento. |
+| Tarifas | El [servicio de la página](posta-tarifas-mf/src/app/features/tarifas/services/tarifas.service.ts) valida la versión recibida y publica los cambios confirmados mediante el Shell. El editor conserva los cambios locales durante un conflicto. |
+
+El [contrato de navegación](posta-mf-contrato/src/models/navegacion/navegacion-shell.model.ts) permite que Admisión pida un enlace a Tarifas y Ventas pida uno a Nuevo envío. Cada MF usa la dirección recibida en `href` y entrega el clic a `navegacion.ir(ruta, evento)`. El Shell verifica que la visita siga activa y que la ruta esté autorizada. Los clics con teclas modificadoras quedan a cargo del navegador. Si falta el destino, el MF omite el enlace.
+
+El Shell proporciona la hoja de estilos del documento y los recursos que usan los remotos montados. En modo independiente cada aplicación usa su propia hoja global y sus recursos. El Shell contiene el [visor de documentos](posta-shell/src/app/shared/components/documentos/components/vista-documento/vista-documento.component.ts) y los [estilos de impresión](posta-shell/src/styles/impresion.css).
+
+### Carga y estados de página
+
+El documento del [Shell](posta-shell/src/index.html) contiene el único indicador de carga del portal. Se abre al iniciar la federación. Después, [CargaService](posta-shell/src/app/core/carga/services/carga.service.ts) coordina la navegación, el montaje de los MF y las solicitudes interactivas. Si se solapan varias operaciones, el indicador permanece visible hasta que finaliza la última. Retirar una visita cancela su participación en el contador. El sondeo de tarifas en segundo plano permite seguir editando el envío.
+
+Los interceptores federados de Admisión, Ventas y Tarifas registran cada operación mediante [`ServiciosShell.carga`](posta-mf-contrato/src/models/carga/carga-shell.model.ts). La llamada a `iniciar()` devuelve una función que RxJS ejecuta en `finalize` al completar, fallar o cancelar la petición. Login delega el ingreso al Shell, que ya gestiona esa petición. Al abrir un MF por separado, sus consultas funcionan sin indicador de carga.
+
+Si un módulo no se puede abrir, el [contenedor](posta-shell/src/app/layout/components/contenedor-mf/contenedor-mf.component.html) muestra el estado vacío y ofrece volver a intentar el montaje. Admisión, Ventas y Tarifas usan su propio `EstadoVacioComponent` cuando falta el contenido de una sección. Los errores de un campo o de un documento se muestran junto a los datos que siguen disponibles. Si el arranque falla antes de que Angular pueda renderizar la página, el documento ofrece volver a cargar la aplicación.
+
+### Confirmaciones y avisos
+
+Los interceptores de los tres MF protegidos comunican el estado de la respuesta y el alcance del aviso mediante [`informarErrorHttp`](posta-mf-contrato/src/models/servicios/servicios-shell.model.ts). El Shell comprueba que la visita y la cuenta sigan vigentes antes de actuar. Una respuesta `401` vence la sesión de esa cuenta. Las lecturas y las consultas en segundo plano usan `local` y las escrituras interactivas usan `global`. Solo estas últimas pueden generar un aviso de red o servicio.
+
+El [Shell](posta-shell/src/app/core/modales/services/modal.service.ts) presenta una solicitud a la vez, agrupa los avisos de red idénticos y descarta las decisiones pendientes cuando termina la visita. La [clasificación de errores](posta-shell/src/app/core/modales/utils/aviso-http.util.ts) distingue el estado `0` de los errores `5xx`. Los errores de validación y los conflictos se resuelven en cada pantalla. El cierre de sesión conserva su propio reintento en el Shell.
+
+Admisión usa el [contrato de modales](posta-mf-contrato/src/models/modales/modales-shell.model.ts) para solicitar al Shell la confirmación del borrado o de la venta. Solo continúa si recibe `ResultadoModal.Confirmado`. Si cambia la tarifa, retira la pregunta de venta. Antes del registro comprueba otra vez el importe y los datos.
+
+El [arranque independiente](posta-admision-mf/src/bootstrap.ts) de Admisión permite cotizar y revisar el envío. Sin el servicio de modales del Shell, [Nuevo envío](posta-admision-mf/src/app/features/nuevo-envio/pages/nuevo-envio-page/nuevo-envio-page.component.ts) deshabilita **Limpiar datos** y **Confirmar venta**. Para usar esas acciones, abre Nuevo envío desde el Shell de Posta.
+
+### Guía y factura
+
+Admisión conserva el [comprobante de venta](posta-admision-mf/src/app/features/nuevo-envio/components/venta-confirmada/venta-confirmada.component.html) y entrega el envío confirmado al Shell. Ventas entrega el detalle histórico. Ambos eligen la hoja inicial mediante [`documentos.abrir({ tipo, envio })`](posta-mf-contrato/src/models/documentos/documentos-shell.model.ts). El [servicio de documentos](posta-shell/src/app/core/documentos/services/documentos.service.ts) mantiene un único visor en el área privada y libera la referencia al cerrar o al terminar la visita. El usuario puede alternar entre la guía y la factura antes de imprimir. La impresión requiere entrar desde el Shell.
+
+### 📁 Estructura de directorios
 
 <details>
-<summary>Requisitos, herramientas y base de datos</summary>
+<summary>Fuentes y configuración de los seis proyectos</summary>
 
-| Recurso | Uso |
-|---|---|
-| Node.js | Se usó `24.19.0` en desarrollo. Los paquetes de Angular resueltos en el lockfile declaran `^22.22.3`, `^24.15.0` o `>=26.0.0`. |
-| npm | [package.json](package.json) declara `npm@12.2.2`. Los scripts usan Angular CLI instalado en el proyecto. |
-| Editor y navegador | [VS Code](.vscode/extensions.json) recomienda Angular Language Service. El perfil de depuración usa Chrome. |
-| Servicios locales | [posta-backend](https://github.com/JorgeQ12/posta-backend) incluye las soluciones de Seguridad, Tarifas y Admisión. Para abrirlas necesitas Visual Studio con soporte para .NET 10 y desarrollo web. |
-| Persistencia | Las API acceden a PostgreSQL 17 mediante EF Core 10 y Npgsql. Usan `ConnectionStrings:Lectura` y `ConnectionStrings:Escritura`. El navegador solo se comunica con las API. |
+```text
+posta-frontend/
+├── .github/
+│   └── workflows/
+│       └── produccion.yml
+├── posta-admision-mf/
+│   ├── docs/
+│   │   ├── arquitectura.md
+│   │   ├── integracion-shell.md
+│   │   └── verificacion.md
+│   ├── public/
+│   │   └── recursos/
+│   │       ├── archivo-latin-wght-normal.woff2
+│   │       ├── fontsource-variable-archivo-LICENCIA.txt
+│   │       ├── fontsource-variable-instrument-sans-LICENCIA.txt
+│   │       ├── instrument-sans-latin-wght-normal.woff2
+│   │       ├── paquete.svg
+│   │       ├── posta.svg
+│   │       ├── reparto.svg
+│   │       └── sin-ciudades.svg
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── core/
+│   │   │   │   ├── integracion-shell/
+│   │   │   │   │   ├── tokens/
+│   │   │   │   │   │   ├── contexto-shell.token.ts
+│   │   │   │   │   │   └── servicios-shell.token.ts
+│   │   │   │   │   ├── montar.spec.ts
+│   │   │   │   │   └── montar.ts
+│   │   │   │   └── interceptors/
+│   │   │   │       ├── tokens/
+│   │   │   │       │   └── segundo-plano.token.ts
+│   │   │   │       ├── admision.interceptor.spec.ts
+│   │   │   │       └── admision.interceptor.ts
+│   │   │   ├── features/
+│   │   │   │   └── nuevo-envio/
+│   │   │   │       ├── components/
+│   │   │   │       │   ├── datos-paquete/
+│   │   │   │       │   │   ├── datos-paquete.component.css
+│   │   │   │       │   │   ├── datos-paquete.component.html
+│   │   │   │       │   │   ├── datos-paquete.component.spec.ts
+│   │   │   │       │   │   └── datos-paquete.component.ts
+│   │   │   │       │   ├── datos-persona/
+│   │   │   │       │   │   ├── enums/
+│   │   │   │       │   │   │   └── estado-cliente.enum.ts
+│   │   │   │       │   │   ├── datos-persona.component.css
+│   │   │   │       │   │   ├── datos-persona.component.html
+│   │   │   │       │   │   ├── datos-persona.component.spec.ts
+│   │   │   │       │   │   └── datos-persona.component.ts
+│   │   │   │       │   ├── desglose-cobro/
+│   │   │   │       │   │   ├── desglose-cobro.component.css
+│   │   │   │       │   │   ├── desglose-cobro.component.html
+│   │   │   │       │   │   ├── desglose-cobro.component.spec.ts
+│   │   │   │       │   │   └── desglose-cobro.component.ts
+│   │   │   │       │   ├── revision-envio/
+│   │   │   │       │   │   ├── revision-envio.component.css
+│   │   │   │       │   │   ├── revision-envio.component.html
+│   │   │   │       │   │   ├── revision-envio.component.spec.ts
+│   │   │   │       │   │   └── revision-envio.component.ts
+│   │   │   │       │   ├── selector-opciones/
+│   │   │   │       │   │   ├── models/
+│   │   │   │       │   │   │   └── opcion.model.ts
+│   │   │   │       │   │   ├── selector-opciones.component.css
+│   │   │   │       │   │   ├── selector-opciones.component.html
+│   │   │   │       │   │   ├── selector-opciones.component.spec.ts
+│   │   │   │       │   │   └── selector-opciones.component.ts
+│   │   │   │       │   └── venta-confirmada/
+│   │   │   │       │       ├── directives/
+│   │   │   │       │       │   ├── dialogo-contenido.directive.spec.ts
+│   │   │   │       │       │   └── dialogo-contenido.directive.ts
+│   │   │   │       │       ├── venta-confirmada.component.css
+│   │   │   │       │       ├── venta-confirmada.component.html
+│   │   │   │       │       ├── venta-confirmada.component.spec.ts
+│   │   │   │       │       └── venta-confirmada.component.ts
+│   │   │   │       ├── config/
+│   │   │   │       │   └── endpoints-admision.config.ts
+│   │   │   │       ├── constants/
+│   │   │   │       │   └── nuevo-envio.constants.ts
+│   │   │   │       ├── models/
+│   │   │   │       │   ├── admision-api.model.ts
+│   │   │   │       │   └── nuevo-envio.model.ts
+│   │   │   │       ├── pages/
+│   │   │   │       │   └── nuevo-envio-page/
+│   │   │   │       │       ├── nuevo-envio-page.component.css
+│   │   │   │       │       ├── nuevo-envio-page.component.html
+│   │   │   │       │       ├── nuevo-envio-page.component.spec.ts
+│   │   │   │       │       └── nuevo-envio-page.component.ts
+│   │   │   │       ├── pipes/
+│   │   │   │       │   ├── nombre-completo.pipe.spec.ts
+│   │   │   │       │   └── nombre-completo.pipe.ts
+│   │   │   │       ├── services/
+│   │   │   │       │   ├── admision.service.spec.ts
+│   │   │   │       │   ├── admision.service.ts
+│   │   │   │       │   ├── borrador-envio.service.spec.ts
+│   │   │   │       │   ├── borrador-envio.service.ts
+│   │   │   │       │   ├── cotizacion.service.spec.ts
+│   │   │   │       │   └── cotizacion.service.ts
+│   │   │   │       ├── testing/
+│   │   │   │       │   └── admision.fixture.ts
+│   │   │   │       ├── utils/
+│   │   │   │       │   ├── cotizacion.utils.spec.ts
+│   │   │   │       │   └── cotizacion.utils.ts
+│   │   │   │       └── validators/
+│   │   │   │           ├── admision-api.validator.spec.ts
+│   │   │   │           ├── admision-api.validator.ts
+│   │   │   │           ├── borrador.validator.spec.ts
+│   │   │   │           ├── borrador.validator.ts
+│   │   │   │           ├── paquete.validator.spec.ts
+│   │   │   │           ├── paquete.validator.ts
+│   │   │   │           ├── persona.validator.spec.ts
+│   │   │   │           └── persona.validator.ts
+│   │   │   ├── shared/
+│   │   │   │   ├── components/
+│   │   │   │   │   └── estado-vacio/
+│   │   │   │   │       ├── estado-vacio.component.css
+│   │   │   │   │       ├── estado-vacio.component.html
+│   │   │   │   │       ├── estado-vacio.component.spec.ts
+│   │   │   │   │       └── estado-vacio.component.ts
+│   │   │   │   ├── config/
+│   │   │   │   │   └── iconos.config.ts
+│   │   │   │   ├── constants/
+│   │   │   │   │   └── formato.constants.ts
+│   │   │   │   └── directives/
+│   │   │   │       ├── numero/
+│   │   │   │       │   ├── enums/
+│   │   │   │       │   │   └── tipo-numero.enum.ts
+│   │   │   │       │   ├── numero.directive.spec.ts
+│   │   │   │       │   └── numero.directive.ts
+│   │   │   │       └── validacion-campo/
+│   │   │   │           ├── components/
+│   │   │   │           │   └── error-campo/
+│   │   │   │           │       ├── error-campo.component.css
+│   │   │   │           │       ├── error-campo.component.html
+│   │   │   │           │       ├── error-campo.component.spec.ts
+│   │   │   │           │       └── error-campo.component.ts
+│   │   │   │           ├── enums/
+│   │   │   │           │   └── error-campo.enum.ts
+│   │   │   │           ├── validacion-campo.directive.spec.ts
+│   │   │   │           └── validacion-campo.directive.ts
+│   │   │   ├── app.component.css
+│   │   │   ├── app.component.html
+│   │   │   ├── app.component.spec.ts
+│   │   │   ├── app.component.ts
+│   │   │   └── app.config.ts
+│   │   ├── environments/
+│   │   │   └── environment.ts
+│   │   ├── styles/
+│   │   │   ├── base.css
+│   │   │   └── tokens.css
+│   │   ├── bootstrap.ts
+│   │   ├── index.html
+│   │   ├── main.spec.ts
+│   │   ├── main.ts
+│   │   └── styles.css
+│   ├── .editorconfig
+│   ├── .gitignore
+│   ├── .prettierrc
+│   ├── angular.json
+│   ├── federation.config.mjs
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── proxy.conf.mjs
+│   ├── README.md
+│   ├── tsconfig.app.json
+│   ├── tsconfig.federation.json
+│   ├── tsconfig.json
+│   └── tsconfig.spec.json
+├── posta-login-mf/
+│   ├── docs/
+│   │   ├── arquitectura.md
+│   │   ├── integracion-shell.md
+│   │   └── verificacion.md
+│   ├── public/
+│   │   └── recursos/
+│   │       ├── archivo-latin-wght-normal.woff2
+│   │       ├── despacho.svg
+│   │       ├── fontsource-variable-archivo-LICENCIA.txt
+│   │       ├── fontsource-variable-instrument-sans-LICENCIA.txt
+│   │       ├── instrument-sans-latin-wght-normal.woff2
+│   │       ├── logo-posta.svg
+│   │       └── posta.svg
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── core/
+│   │   │   │   └── integracion-shell/
+│   │   │   │       ├── tokens/
+│   │   │   │       │   ├── acceso.token.ts
+│   │   │   │       │   └── contexto-shell.token.ts
+│   │   │   │       ├── montar.spec.ts
+│   │   │   │       └── montar.ts
+│   │   │   ├── features/
+│   │   │   │   └── acceso/
+│   │   │   │       ├── components/
+│   │   │   │       │   └── formulario-ingreso/
+│   │   │   │       │       ├── formulario-ingreso.component.css
+│   │   │   │       │       ├── formulario-ingreso.component.html
+│   │   │   │       │       ├── formulario-ingreso.component.spec.ts
+│   │   │   │       │       └── formulario-ingreso.component.ts
+│   │   │   │       └── pages/
+│   │   │   │           └── acceso-page/
+│   │   │   │               ├── acceso-page.component.css
+│   │   │   │               ├── acceso-page.component.html
+│   │   │   │               ├── acceso-page.component.spec.ts
+│   │   │   │               └── acceso-page.component.ts
+│   │   │   ├── app.component.html
+│   │   │   ├── app.component.spec.ts
+│   │   │   ├── app.component.ts
+│   │   │   └── app.config.ts
+│   │   ├── styles/
+│   │   │   ├── base.css
+│   │   │   └── tokens.css
+│   │   ├── bootstrap.ts
+│   │   ├── index.html
+│   │   ├── main.spec.ts
+│   │   ├── main.ts
+│   │   └── styles.css
+│   ├── .editorconfig
+│   ├── .gitignore
+│   ├── .prettierrc
+│   ├── angular.json
+│   ├── federation.config.mjs
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── README.md
+│   ├── tsconfig.app.json
+│   ├── tsconfig.federation.json
+│   ├── tsconfig.json
+│   └── tsconfig.spec.json
+├── posta-mf-contrato/
+│   ├── docs/
+│   │   ├── acceso.md
+│   │   ├── arquitectura.md
+│   │   ├── carga.md
+│   │   ├── casos-de-uso.md
+│   │   ├── ciclo-de-vida.md
+│   │   ├── documentos.md
+│   │   ├── eventos.md
+│   │   ├── integracion.md
+│   │   ├── modales.md
+│   │   ├── navegacion.md
+│   │   ├── pruebas.md
+│   │   ├── publicacion.md
+│   │   └── sesion.md
+│   ├── src/
+│   │   ├── constants/
+│   │   │   ├── contrato.constants.spec.mjs
+│   │   │   └── contrato.constants.ts
+│   │   ├── enums/
+│   │   │   ├── acceso/
+│   │   │   │   ├── resultado-ingreso.enum.spec.mjs
+│   │   │   │   └── resultado-ingreso.enum.ts
+│   │   │   ├── documentos/
+│   │   │   │   ├── tipo-documento-venta.enum.spec.mjs
+│   │   │   │   └── tipo-documento-venta.enum.ts
+│   │   │   ├── modales/
+│   │   │   │   ├── resultado-modal.enum.spec.mjs
+│   │   │   │   ├── resultado-modal.enum.ts
+│   │   │   │   ├── tipo-modal.enum.spec.mjs
+│   │   │   │   └── tipo-modal.enum.ts
+│   │   │   └── navegacion/
+│   │   │       ├── destino-portal.enum.spec.mjs
+│   │   │       └── destino-portal.enum.ts
+│   │   ├── models/
+│   │   │   ├── acceso/
+│   │   │   │   ├── acceso-shell.model.spec.ts
+│   │   │   │   └── acceso-shell.model.ts
+│   │   │   ├── carga/
+│   │   │   │   ├── carga-shell.model.spec.ts
+│   │   │   │   └── carga-shell.model.ts
+│   │   │   ├── ciclo-de-vida/
+│   │   │   │   ├── contexto-shell.model.spec.ts
+│   │   │   │   ├── contexto-shell.model.ts
+│   │   │   │   ├── modulo-microfrontend.model.spec.ts
+│   │   │   │   └── modulo-microfrontend.model.ts
+│   │   │   ├── documentos/
+│   │   │   │   ├── documentos-shell.model.spec.ts
+│   │   │   │   └── documentos-shell.model.ts
+│   │   │   ├── eventos/
+│   │   │   │   ├── cambios-tarifa.model.spec.ts
+│   │   │   │   └── cambios-tarifa.model.ts
+│   │   │   ├── modales/
+│   │   │   │   ├── modales-shell.model.spec.ts
+│   │   │   │   └── modales-shell.model.ts
+│   │   │   ├── navegacion/
+│   │   │   │   ├── navegacion-shell.model.spec.ts
+│   │   │   │   └── navegacion-shell.model.ts
+│   │   │   ├── servicios/
+│   │   │   │   ├── servicios-shell.model.spec.ts
+│   │   │   │   └── servicios-shell.model.ts
+│   │   │   └── sesion/
+│   │   │       ├── sesion-shell.model.spec.ts
+│   │   │       └── sesion-shell.model.ts
+│   │   ├── validators/
+│   │   │   ├── montaje.validator.spec.mjs
+│   │   │   ├── montaje.validator.spec.ts
+│   │   │   └── montaje.validator.ts
+│   │   ├── index.spec.mjs
+│   │   ├── index.spec.ts
+│   │   └── index.ts
+│   ├── .gitignore
+│   ├── .prettierrc
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── README.md
+│   ├── tsconfig.json
+│   └── tsconfig.test.json
+├── posta-shell/
+│   ├── .vscode/
+│   │   ├── extensions.json
+│   │   ├── launch.json
+│   │   └── tasks.json
+│   ├── docs/
+│   │   ├── arquitectura.md
+│   │   ├── documentos.md
+│   │   ├── integracion-mf.md
+│   │   └── verificacion.md
+│   ├── public/
+│   │   └── recursos/
+│   │       ├── archivo-latin-wght-normal.woff2
+│   │       ├── despacho.svg
+│   │       ├── fontsource-variable-archivo-LICENCIA.txt
+│   │       ├── fontsource-variable-instrument-sans-LICENCIA.txt
+│   │       ├── instrument-sans-latin-wght-normal.woff2
+│   │       ├── logo-posta.svg
+│   │       ├── paquete.svg
+│   │       ├── posta.svg
+│   │       ├── reparto.svg
+│   │       ├── sin-ciudades.svg
+│   │       ├── sin-coincidencias.svg
+│   │       └── sin-ventas.svg
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── core/
+│   │   │   │   ├── autenticacion/
+│   │   │   │   │   ├── config/
+│   │   │   │   │   │   └── endpoints-sesion.config.ts
+│   │   │   │   │   ├── guards/
+│   │   │   │   │   │   ├── sesion.guard.spec.ts
+│   │   │   │   │   │   └── sesion.guard.ts
+│   │   │   │   │   ├── models/
+│   │   │   │   │   │   └── sesion.model.ts
+│   │   │   │   │   ├── services/
+│   │   │   │   │   │   ├── sesion.service.spec.ts
+│   │   │   │   │   │   └── sesion.service.ts
+│   │   │   │   │   ├── testing/
+│   │   │   │   │   │   └── sesion.fixture.ts
+│   │   │   │   │   └── validators/
+│   │   │   │   │       ├── sesion.validator.spec.ts
+│   │   │   │   │       └── sesion.validator.ts
+│   │   │   │   ├── carga/
+│   │   │   │   │   └── services/
+│   │   │   │   │       ├── carga.service.spec.ts
+│   │   │   │   │       └── carga.service.ts
+│   │   │   │   ├── config/
+│   │   │   │   │   └── rutas.config.ts
+│   │   │   │   ├── documentos/
+│   │   │   │   │   ├── models/
+│   │   │   │   │   │   └── documento-abierto.model.ts
+│   │   │   │   │   ├── services/
+│   │   │   │   │   │   ├── documentos.service.spec.ts
+│   │   │   │   │   │   └── documentos.service.ts
+│   │   │   │   │   └── testing/
+│   │   │   │   │       └── documento.fixture.ts
+│   │   │   │   ├── interceptors/
+│   │   │   │   │   ├── respuesta.interceptor.spec.ts
+│   │   │   │   │   └── respuesta.interceptor.ts
+│   │   │   │   ├── microfrontends/
+│   │   │   │   │   ├── catalogo/
+│   │   │   │   │   │   ├── config/
+│   │   │   │   │   │   │   └── catalogo-mf.config.ts
+│   │   │   │   │   │   └── guards/
+│   │   │   │   │   │       ├── salida-mf.guard.spec.ts
+│   │   │   │   │   │       └── salida-mf.guard.ts
+│   │   │   │   │   ├── ciclo-de-vida/
+│   │   │   │   │   │   ├── enums/
+│   │   │   │   │   │   │   └── estado-mf.enum.ts
+│   │   │   │   │   │   ├── models/
+│   │   │   │   │   │   │   └── visita-mf.model.ts
+│   │   │   │   │   │   ├── services/
+│   │   │   │   │   │   │   ├── orquestador-mf.service.spec.ts
+│   │   │   │   │   │   │   ├── orquestador-mf.service.ts
+│   │   │   │   │   │   │   ├── servicios-mf.service.spec.ts
+│   │   │   │   │   │   │   └── servicios-mf.service.ts
+│   │   │   │   │   │   └── utils/
+│   │   │   │   │   │       ├── cambios-tarifa.util.spec.ts
+│   │   │   │   │   │       └── cambios-tarifa.util.ts
+│   │   │   │   │   ├── federacion/
+│   │   │   │   │   │   ├── services/
+│   │   │   │   │   │   │   ├── cargador-remoto.service.spec.ts
+│   │   │   │   │   │   │   └── cargador-remoto.service.ts
+│   │   │   │   │   │   ├── tokens/
+│   │   │   │   │   │   │   └── federacion.token.ts
+│   │   │   │   │   │   └── validators/
+│   │   │   │   │   │       ├── modulo-mf.validator.spec.ts
+│   │   │   │   │   │       └── modulo-mf.validator.ts
+│   │   │   │   │   └── models/
+│   │   │   │   │       └── definicion-mf.model.ts
+│   │   │   │   └── modales/
+│   │   │   │       ├── models/
+│   │   │   │       │   └── modal-pendiente.model.ts
+│   │   │   │       ├── services/
+│   │   │   │       │   ├── modal.service.spec.ts
+│   │   │   │       │   └── modal.service.ts
+│   │   │   │       └── utils/
+│   │   │   │           ├── aviso-http.util.spec.ts
+│   │   │   │           └── aviso-http.util.ts
+│   │   │   ├── features/
+│   │   │   │   ├── acceso/
+│   │   │   │   │   └── pages/
+│   │   │   │   │       └── acceso-page/
+│   │   │   │   │           ├── acceso-page.component.html
+│   │   │   │   │           ├── acceso-page.component.spec.ts
+│   │   │   │   │           └── acceso-page.component.ts
+│   │   │   │   └── microfrontend/
+│   │   │   │       └── pages/
+│   │   │   │           └── microfrontend-page/
+│   │   │   │               ├── microfrontend-page.component.html
+│   │   │   │               ├── microfrontend-page.component.spec.ts
+│   │   │   │               └── microfrontend-page.component.ts
+│   │   │   ├── layout/
+│   │   │   │   ├── components/
+│   │   │   │   │   ├── barra-navegacion/
+│   │   │   │   │   │   ├── barra-navegacion.component.css
+│   │   │   │   │   │   ├── barra-navegacion.component.html
+│   │   │   │   │   │   ├── barra-navegacion.component.spec.ts
+│   │   │   │   │   │   └── barra-navegacion.component.ts
+│   │   │   │   │   └── contenedor-mf/
+│   │   │   │   │       ├── testing/
+│   │   │   │   │       │   └── contenedor-mf.fixture.ts
+│   │   │   │   │       ├── contenedor-mf.component.css
+│   │   │   │   │       ├── contenedor-mf.component.html
+│   │   │   │   │       ├── contenedor-mf.component.spec.ts
+│   │   │   │   │       └── contenedor-mf.component.ts
+│   │   │   │   └── shell-layout/
+│   │   │   │       ├── shell-layout.component.css
+│   │   │   │       ├── shell-layout.component.html
+│   │   │   │       ├── shell-layout.component.spec.ts
+│   │   │   │       └── shell-layout.component.ts
+│   │   │   ├── shared/
+│   │   │   │   ├── components/
+│   │   │   │   │   ├── documentos/
+│   │   │   │   │   │   ├── components/
+│   │   │   │   │   │   │   ├── factura/
+│   │   │   │   │   │   │   │   ├── utils/
+│   │   │   │   │   │   │   │   │   ├── codigo-qr.util.spec.ts
+│   │   │   │   │   │   │   │   │   └── codigo-qr.util.ts
+│   │   │   │   │   │   │   │   ├── factura.component.css
+│   │   │   │   │   │   │   │   ├── factura.component.html
+│   │   │   │   │   │   │   │   ├── factura.component.spec.ts
+│   │   │   │   │   │   │   │   └── factura.component.ts
+│   │   │   │   │   │   │   ├── formato-documento/
+│   │   │   │   │   │   │   │   ├── formato-documento.component.css
+│   │   │   │   │   │   │   │   ├── formato-documento.component.html
+│   │   │   │   │   │   │   │   ├── formato-documento.component.spec.ts
+│   │   │   │   │   │   │   │   └── formato-documento.component.ts
+│   │   │   │   │   │   │   ├── guia/
+│   │   │   │   │   │   │   │   ├── utils/
+│   │   │   │   │   │   │   │   │   ├── codigo-barras.util.spec.ts
+│   │   │   │   │   │   │   │   │   └── codigo-barras.util.ts
+│   │   │   │   │   │   │   │   ├── guia.component.css
+│   │   │   │   │   │   │   │   ├── guia.component.html
+│   │   │   │   │   │   │   │   ├── guia.component.spec.ts
+│   │   │   │   │   │   │   │   └── guia.component.ts
+│   │   │   │   │   │   │   └── vista-documento/
+│   │   │   │   │   │   │       ├── vista-documento.component.css
+│   │   │   │   │   │   │       ├── vista-documento.component.html
+│   │   │   │   │   │   │       ├── vista-documento.component.spec.ts
+│   │   │   │   │   │   │       └── vista-documento.component.ts
+│   │   │   │   │   │   ├── constants/
+│   │   │   │   │   │   │   └── formato.constants.ts
+│   │   │   │   │   │   └── pipes/
+│   │   │   │   │   │       ├── nombre-completo.pipe.spec.ts
+│   │   │   │   │   │       └── nombre-completo.pipe.ts
+│   │   │   │   │   ├── estado-vacio/
+│   │   │   │   │   │   ├── estado-vacio.component.css
+│   │   │   │   │   │   ├── estado-vacio.component.html
+│   │   │   │   │   │   ├── estado-vacio.component.spec.ts
+│   │   │   │   │   │   └── estado-vacio.component.ts
+│   │   │   │   │   └── modal/
+│   │   │   │   │       ├── modal.component.css
+│   │   │   │   │       ├── modal.component.html
+│   │   │   │   │       ├── modal.component.spec.ts
+│   │   │   │   │       └── modal.component.ts
+│   │   │   │   ├── config/
+│   │   │   │   │   └── iconos.config.ts
+│   │   │   │   └── testing/
+│   │   │   │       └── dialogo.fixture.ts
+│   │   │   ├── app.component.html
+│   │   │   ├── app.component.spec.ts
+│   │   │   ├── app.component.ts
+│   │   │   ├── app.config.ts
+│   │   │   ├── app.routes.spec.ts
+│   │   │   └── app.routes.ts
+│   │   ├── environments/
+│   │   │   └── environment.ts
+│   │   ├── styles/
+│   │   │   ├── base.css
+│   │   │   ├── carga.css
+│   │   │   ├── impresion.css
+│   │   │   └── tokens.css
+│   │   ├── bootstrap.ts
+│   │   ├── index.html
+│   │   ├── main.spec.ts
+│   │   ├── main.ts
+│   │   └── styles.css
+│   ├── .editorconfig
+│   ├── .gitignore
+│   ├── .prettierrc
+│   ├── angular.json
+│   ├── federation.config.mjs
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── proxy.conf.mjs
+│   ├── README.md
+│   ├── tsconfig.app.json
+│   ├── tsconfig.federation.json
+│   ├── tsconfig.json
+│   └── tsconfig.spec.json
+├── posta-tarifas-mf/
+│   ├── docs/
+│   │   ├── arquitectura.md
+│   │   ├── integracion-shell.md
+│   │   └── verificacion.md
+│   ├── public/
+│   │   └── recursos/
+│   │       ├── archivo-latin-wght-normal.woff2
+│   │       ├── fontsource-variable-archivo-LICENCIA.txt
+│   │       ├── fontsource-variable-instrument-sans-LICENCIA.txt
+│   │       ├── instrument-sans-latin-wght-normal.woff2
+│   │       ├── posta.svg
+│   │       └── reparto.svg
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── core/
+│   │   │   │   ├── integracion-shell/
+│   │   │   │   │   ├── tokens/
+│   │   │   │   │   │   ├── contexto-shell.token.ts
+│   │   │   │   │   │   └── servicios-shell.token.ts
+│   │   │   │   │   ├── montar.spec.ts
+│   │   │   │   │   └── montar.ts
+│   │   │   │   └── interceptors/
+│   │   │   │       ├── tarifas.interceptor.spec.ts
+│   │   │   │       └── tarifas.interceptor.ts
+│   │   │   ├── features/
+│   │   │   │   └── tarifas/
+│   │   │   │       ├── components/
+│   │   │   │       │   ├── estado-vacio/
+│   │   │   │       │   │   ├── estado-vacio.component.css
+│   │   │   │       │   │   ├── estado-vacio.component.html
+│   │   │   │       │   │   ├── estado-vacio.component.spec.ts
+│   │   │   │       │   │   └── estado-vacio.component.ts
+│   │   │   │       │   └── formulario-tarifa/
+│   │   │   │       │       ├── directives/
+│   │   │   │       │       │   ├── numero/
+│   │   │   │       │       │   │   ├── enums/
+│   │   │   │       │       │   │   │   └── tipo-numero.enum.ts
+│   │   │   │       │       │   │   ├── numero.directive.spec.ts
+│   │   │   │       │       │   │   └── numero.directive.ts
+│   │   │   │       │       │   └── validacion-campo/
+│   │   │   │       │       │       ├── components/
+│   │   │   │       │       │       │   └── error-campo/
+│   │   │   │       │       │       │       ├── error-campo.component.css
+│   │   │   │       │       │       │       ├── error-campo.component.html
+│   │   │   │       │       │       │       ├── error-campo.component.spec.ts
+│   │   │   │       │       │       │       └── error-campo.component.ts
+│   │   │   │       │       │       ├── validacion-campo.directive.spec.ts
+│   │   │   │       │       │       └── validacion-campo.directive.ts
+│   │   │   │       │       ├── utils/
+│   │   │   │       │       │   ├── formulario-tarifa.utils.spec.ts
+│   │   │   │       │       │   └── formulario-tarifa.utils.ts
+│   │   │   │       │       ├── validators/
+│   │   │   │       │       │   ├── formulario-tarifa.validator.spec.ts
+│   │   │   │       │       │   └── formulario-tarifa.validator.ts
+│   │   │   │       │       ├── formulario-tarifa.component.css
+│   │   │   │       │       ├── formulario-tarifa.component.html
+│   │   │   │       │       ├── formulario-tarifa.component.spec.ts
+│   │   │   │       │       └── formulario-tarifa.component.ts
+│   │   │   │       ├── config/
+│   │   │   │       │   └── endpoints-tarifas.config.ts
+│   │   │   │       ├── enums/
+│   │   │   │       │   └── tarifa.enum.ts
+│   │   │   │       ├── models/
+│   │   │   │       │   └── tarifa.model.ts
+│   │   │   │       ├── pages/
+│   │   │   │       │   └── tarifas-page/
+│   │   │   │       │       ├── tarifas-page.component.css
+│   │   │   │       │       ├── tarifas-page.component.html
+│   │   │   │       │       ├── tarifas-page.component.spec.ts
+│   │   │   │       │       └── tarifas-page.component.ts
+│   │   │   │       ├── services/
+│   │   │   │       │   ├── tarifas.service.spec.ts
+│   │   │   │       │   └── tarifas.service.ts
+│   │   │   │       ├── testing/
+│   │   │   │       │   └── tarifa.fixture.ts
+│   │   │   │       └── validators/
+│   │   │   │           ├── tarifa.validator.spec.ts
+│   │   │   │           └── tarifa.validator.ts
+│   │   │   ├── shared/
+│   │   │   │   ├── config/
+│   │   │   │   │   └── iconos.config.ts
+│   │   │   │   └── constants/
+│   │   │   │       └── formato.constants.ts
+│   │   │   ├── app.component.css
+│   │   │   ├── app.component.html
+│   │   │   ├── app.component.spec.ts
+│   │   │   ├── app.component.ts
+│   │   │   └── app.config.ts
+│   │   ├── environments/
+│   │   │   └── environment.ts
+│   │   ├── styles/
+│   │   │   ├── base.css
+│   │   │   └── tokens.css
+│   │   ├── bootstrap.ts
+│   │   ├── index.html
+│   │   ├── main.spec.ts
+│   │   ├── main.ts
+│   │   └── styles.css
+│   ├── .editorconfig
+│   ├── .gitignore
+│   ├── .prettierrc
+│   ├── angular.json
+│   ├── federation.config.mjs
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── proxy.conf.mjs
+│   ├── README.md
+│   ├── tsconfig.app.json
+│   ├── tsconfig.federation.json
+│   ├── tsconfig.json
+│   └── tsconfig.spec.json
+├── posta-ventas-mf/
+│   ├── docs/
+│   │   ├── arquitectura.md
+│   │   ├── integracion-shell.md
+│   │   └── verificacion.md
+│   ├── public/
+│   │   └── recursos/
+│   │       ├── archivo-latin-wght-normal.woff2
+│   │       ├── fontsource-variable-archivo-LICENCIA.txt
+│   │       ├── fontsource-variable-instrument-sans-LICENCIA.txt
+│   │       ├── instrument-sans-latin-wght-normal.woff2
+│   │       ├── posta.svg
+│   │       ├── sin-coincidencias.svg
+│   │       └── sin-ventas.svg
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── core/
+│   │   │   │   ├── integracion-shell/
+│   │   │   │   │   ├── tokens/
+│   │   │   │   │   │   ├── contexto-shell.token.ts
+│   │   │   │   │   │   └── servicios-shell.token.ts
+│   │   │   │   │   ├── montar.spec.ts
+│   │   │   │   │   └── montar.ts
+│   │   │   │   └── interceptors/
+│   │   │   │       ├── ventas.interceptor.spec.ts
+│   │   │   │       └── ventas.interceptor.ts
+│   │   │   ├── features/
+│   │   │   │   └── ventas/
+│   │   │   │       ├── components/
+│   │   │   │       │   ├── estado-vacio/
+│   │   │   │       │   │   ├── estado-vacio.component.css
+│   │   │   │       │   │   ├── estado-vacio.component.html
+│   │   │   │       │   │   ├── estado-vacio.component.spec.ts
+│   │   │   │       │   │   └── estado-vacio.component.ts
+│   │   │   │       │   └── listado-ventas/
+│   │   │   │       │       ├── listado-ventas.component.css
+│   │   │   │       │       ├── listado-ventas.component.html
+│   │   │   │       │       ├── listado-ventas.component.spec.ts
+│   │   │   │       │       └── listado-ventas.component.ts
+│   │   │   │       ├── config/
+│   │   │   │       │   └── endpoints-ventas.config.ts
+│   │   │   │       ├── constants/
+│   │   │   │       │   └── consulta-ventas.constants.ts
+│   │   │   │       ├── enums/
+│   │   │   │       │   └── ventas.enum.ts
+│   │   │   │       ├── mappers/
+│   │   │   │       │   ├── pagina-de-envio.mapper.spec.ts
+│   │   │   │       │   └── pagina-de-envio.mapper.ts
+│   │   │   │       ├── models/
+│   │   │   │       │   ├── ventas-api.model.ts
+│   │   │   │       │   └── ventas.model.ts
+│   │   │   │       ├── pages/
+│   │   │   │       │   └── ventas-page/
+│   │   │   │       │       ├── constants/
+│   │   │   │       │       │   └── ventas-page.constants.ts
+│   │   │   │       │       ├── ventas-page.component.css
+│   │   │   │       │       ├── ventas-page.component.html
+│   │   │   │       │       ├── ventas-page.component.spec.ts
+│   │   │   │       │       └── ventas-page.component.ts
+│   │   │   │       ├── services/
+│   │   │   │       │   ├── ventas.service.spec.ts
+│   │   │   │       │   └── ventas.service.ts
+│   │   │   │       ├── testing/
+│   │   │   │       │   └── ventas.fixture.ts
+│   │   │   │       └── validators/
+│   │   │   │           ├── guia.validator.spec.ts
+│   │   │   │           └── guia.validator.ts
+│   │   │   ├── shared/
+│   │   │   │   ├── config/
+│   │   │   │   │   └── iconos.config.ts
+│   │   │   │   └── constants/
+│   │   │   │       └── formato.constants.ts
+│   │   │   ├── app.component.css
+│   │   │   ├── app.component.html
+│   │   │   ├── app.component.spec.ts
+│   │   │   ├── app.component.ts
+│   │   │   └── app.config.ts
+│   │   ├── environments/
+│   │   │   └── environment.ts
+│   │   ├── styles/
+│   │   │   ├── base.css
+│   │   │   └── tokens.css
+│   │   ├── bootstrap.ts
+│   │   ├── index.html
+│   │   ├── main.spec.ts
+│   │   ├── main.ts
+│   │   └── styles.css
+│   ├── .editorconfig
+│   ├── .gitignore
+│   ├── .prettierrc
+│   ├── angular.json
+│   ├── federation.config.mjs
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── proxy.conf.mjs
+│   ├── README.md
+│   ├── tsconfig.app.json
+│   ├── tsconfig.federation.json
+│   ├── tsconfig.json
+│   └── tsconfig.spec.json
+├── .gitignore
+├── compilar.mjs
+├── proxy-api.mjs
+├── README.md
+└── vercel.json
+```
 
 </details>
 
-### 1. Levantar las API
+## ⚙️ Requisitos previos y bases de datos
 
-Si todavía no tienes el código, clona los dos repositorios.
-
-```bash
-git clone https://github.com/JorgeQ12/posta-backend.git
-git clone https://github.com/JorgeQ12/posta-frontend.git
-```
-
-1. Prepara PostgreSQL y completa manualmente el `appsettings.Local.json` de cada proyecto `.Api` siguiendo el [README del backend](https://github.com/JorgeQ12/posta-backend#readme). Mantén en el servidor las credenciales, las claves JWT y las cadenas de conexión.
-2. Comprueba la confianza del [certificado HTTPS de .NET](https://learn.microsoft.com/es-es/dotnet/core/tools/dotnet-dev-certs) con `dotnet dev-certs https --check --trust`. Si hace falta, ejecuta `dotnet dev-certs https --trust` y acepta la solicitud del sistema.
-3. Abre las tres soluciones en Visual Studio. En cada una selecciona el proyecto `.Api`, usa el perfil del proyecto y pulsa **F5**. Comprueba que abre el Swagger de cada servicio en las direcciones de la tabla.
-
-### 2. Arrancar el frontend
-
-Desde la carpeta en la que clonaste los repositorios, ejecuta lo siguiente.
-
-```bash
-cd posta-frontend
-npm ci
-npm start
-```
-
-| Recurso local | Dirección |
+| Recurso | Configuración |
 |---|---|
-| Aplicación | [https://localhost:4200](https://localhost:4200) |
-| Seguridad · sesión | [https://localhost:62347/swagger/index.html](https://localhost:62347/swagger/index.html) |
-| Tarifas · tarifa vigente y cotización | [https://localhost:62369/swagger/index.html](https://localhost:62369/swagger/index.html) |
-| Admisión · ciudades, clientes, registro, guías y ventas | [https://localhost:62192/swagger/index.html](https://localhost:62192/swagger/index.html) |
+| Node.js | Desarrollo con 24.19.0. Angular admite `^22.22.3`, `^24.15.0` o `>=26.0.0`. |
+| npm | Las aplicaciones declaran `npm@12.2.2`. Cada instalación usa el lockfile de su carpeta. |
+| Backend local | Tres API de .NET 10 con perfiles HTTPS de desarrollo. Las conexiones `ConnectionStrings:Lectura` y `ConnectionStrings:Escritura` a PostgreSQL 17 pertenecen a los servicios de backend. |
 
-En VS Code, el perfil `ng serve` de [.vscode/launch.json](.vscode/launch.json) ejecuta la tarea `npm: start` y abre la aplicación en Chrome.
+<a id="inicio-local"></a>
 
-### 3. Probar el recorrido
+## 🚀 Inicio rápido y despliegue local
 
-En una base local nueva, usa las [cuentas de demostración de Seguridad](https://github.com/JorgeQ12/posta-backend#cuentas-de-demostración-local). Configura estos valores en el archivo privado del backend antes del primer arranque. Son ejemplos públicos para desarrollo.
+### 1. Preparar las dependencias
 
-| Usuario | Contraseña de ejemplo | Recorrido |
+Desde una copia del [repositorio](https://github.com/JorgeQ12/posta-frontend), ejecuta en la raíz de `posta-frontend` con Node y npm instalados.
+
+```bash
+node compilar.mjs instalar
+```
+
+El [script](compilar.mjs) instala y compila el contrato primero. Las cinco aplicaciones lo consumen mediante `file:../posta-mf-contrato`. Cada una instala sus dependencias con `npm ci`. Para producir los archivos estáticos basta con ejecutar [la compilación](#despliegue). Las API solo son necesarias para usar las pantallas con datos.
+
+### 2. Preparar las API para el uso local
+
+Sigue [las instrucciones del backend](https://github.com/JorgeQ12/posta-backend#readme) para inicializar PostgreSQL, configurar cada `appsettings.Local.json` y disponer de una cuenta local autorizada. Comprueba el certificado mediante `dotnet dev-certs https --check --trust`. Abre las soluciones en Visual Studio y ejecuta los proyectos `.Api` con los perfiles HTTPS.
+
+| Servicio | Swagger local | Contrato OpenAPI |
 |---|---|---|
-| `operador` | `PostaLocal!Operador7` | Venta completa y edición de tarifas. |
-| `consulta` | `PostaLocal!Consulta7` | Cotización, historial y reimpresión. |
+| Seguridad | [62347](https://localhost:62347/swagger/index.html) | [Sesión](https://github.com/JorgeQ12/posta-backend/blob/main/DOTNET_Seguridad_MS/DOTNET_Seguridad.Api/wwwroot/openapi.yaml) |
+| Tarifas | [62369](https://localhost:62369/swagger/index.html) | [Tarifas y cotización](https://github.com/JorgeQ12/posta-backend/blob/main/DOTNET_Tarifas_Envios_MS/DOTNET_Tarifas_Envios.Api/wwwroot/openapi.yaml) |
+| Admisión | [62192](https://localhost:62192/swagger/index.html) | [Envíos y ventas](https://github.com/JorgeQ12/posta-backend/blob/main/DOTNET_Admision_Envios_MS/DOTNET_Admision_Envios.Api/wwwroot/openapi.yaml) |
 
-Si la cuenta ya existía, conserva su contraseña anterior. Entra como `operador` y abre **Nuevo envío**.
+### 3. Abrir Posta en desarrollo
 
-1. Ingresa el peso en kg y el valor declarado en pesos enteros. Escribe las dimensiones en centímetros o selecciona metros. Revisa el total y continúa.
-2. Para cada persona, elige el tipo de documento y escribe el número. Si tiene envíos anteriores, revisa los datos de su última guía. Usa **Editar datos** para corregirlos en este envío. Si es un cliente nuevo, completa sus datos.
-3. Confirma el teléfono y la dirección. Si necesitas elegir otra ciudad, abre el selector y busca por nombre. Puedes escribirlo sin tildes.
-4. Revisa el remitente, el destinatario y el paquete. Corrige los datos que hagan falta y confirma el importe de la venta.
-5. En **Venta confirmada**, selecciona **Imprimir guía** o **Generar factura**. El visor permite cambiar de documento e imprimirlo. La guía incluye el volumen registrado en la venta. Cuando termines, pulsa **Nuevo envío**. Puedes reimprimir ambos documentos desde **Ventas**.
+Ejecuta cada comando en una terminal distinta desde `posta-frontend`.
 
-Para descartar un borrador, pulsa **Limpiar datos** y confirma. Las ventas registradas se conservan.
+```bash
+npm --prefix posta-login-mf start
+npm --prefix posta-admision-mf start
+npm --prefix posta-ventas-mf start
+npm --prefix posta-tarifas-mf start
+npm --prefix posta-shell start
+```
+
+Entra por [el Shell](https://localhost:4200). Su proxy sirve los remotos bajo `/mf/<dominio>/` y dirige las llamadas de negocio a `/api/v1`. Para trabajar en una pantalla aislada puedes abrir el puerto de su MF. El ingreso, los enlaces entre módulos, las confirmaciones, el indicador global, la impresión de documentos y los avisos entre pestañas requieren el Shell. Las consultas y escrituras de dominio siguen sujetas a los permisos de la API.
+
+<a id="configuracion"></a>
+
+## 🔐 Configuración, secretos y conexiones
+
+| Ajuste | Uso |
+|---|---|
+| [Configuración de Angular](posta-shell/angular.json) | `npm start` usa el perfil de desarrollo con HTTPS. `npm run build` usa producción. Los puertos del resto de aplicaciones figuran en su propio `angular.json`. |
+| [Entorno](posta-shell/src/environments/environment.ts) | El Shell, Admisión, Ventas y Tarifas usan `apiUrl` con el valor público `/api/v1`. Login obtiene el servicio de ingreso durante el montaje. |
+| [Proxy del Shell](posta-shell/proxy.conf.mjs) | Sirve los cuatro remotos de los puertos 4201 a 4204 y enruta las tres API. Es el único proxy local que reenvía `/api/v1/sesion`. |
+| Proxies de los MF | [Admisión](posta-admision-mf/proxy.conf.mjs), [Ventas](posta-ventas-mf/proxy.conf.mjs) y [Tarifas](posta-tarifas-mf/proxy.conf.mjs) reenvían solo las rutas de su dominio en el arranque independiente. Los cuatro proxies usan [la configuración HTTPS de desarrollo](proxy-api.mjs) para adaptar el origen local al de la API y seleccionar el certificado de localhost del almacén del sistema. |
+| [Sesión](posta-shell/src/app/core/autenticacion/services/sesion.service.ts) | El navegador gestiona la cookie `__Host-sesion`. El Shell conserva usuario y vencimiento en memoria. El canal de sesión avisa a otras pestañas sin enviar datos de la cuenta. |
+| Backend | En desarrollo, configura el `OrigenPermitido` de cada API para su perfil HTTPS. `ConnectionStrings:Lectura`, `ConnectionStrings:Escritura`, credenciales y claves JWT permanecen en el servidor. |
+| [Vercel](vercel.json) | Sirve la salida del Shell. Redirige las peticiones API a destinos fijos y mantiene las rutas de Angular. |
 
 <a id="flujos"></a>
 
@@ -98,7 +900,7 @@ En los diagramas, cada ruta de la API lleva el prefijo `/api/v1`. El navegador s
 
 ### 1. Iniciar y recuperar la sesión
 
-La cuenta `consulta` permite cotizar y reimprimir. La cuenta `operador` permite además buscar clientes por documento, registrar ventas y actualizar las tarifas. Al recargar, Posta recupera la sesión si la cookie sigue vigente y descarta el borrador. Si el usuario cambia o cierra sesión en otra pestaña, Posta limpia los datos del envío y vuelve a Ingreso en las pestañas conectadas mediante `BroadcastChannel`. El canal no transporta credenciales.
+Las API aplican los permisos de la cuenta a cada consulta y escritura. Al recargar, Posta recupera la sesión si la cookie sigue vigente y descarta el borrador. Si el usuario cambia o cierra sesión en otra pestaña, Posta limpia los datos del envío y vuelve a Ingreso en las pestañas conectadas mediante `BroadcastChannel`. El canal no transporta credenciales.
 
 ```mermaid
 sequenceDiagram
@@ -136,7 +938,7 @@ sequenceDiagram
     participant P as Posta
     participant T as Tarifas
     participant A as Admisión
-    P->>T: TarifasService.vigente · GET /tarifas/vigente
+    P->>T: AdmisionService.consultarTarifa · GET /tarifas/vigente
     T-->>P: Precios, rangos y límites
     O->>P: Ingresa peso, valor y medidas
     P->>T: AdmisionService.cotizar · POST /envios/cotizacion
@@ -193,7 +995,7 @@ sequenceDiagram
     actor U as Usuario
     participant P as Ventas
     participant A as Admisión
-    participant D as Vista de impresión
+    participant D as Visor del Shell
     U->>P: Abre Ventas
     P->>A: GET /reportes/ventas con página y tamaño
     A-->>P: 200 · Filas y total de registros
@@ -203,146 +1005,37 @@ sequenceDiagram
         A-->>P: 200 · Ventas coincidentes y total
     end
     U->>P: Solicita guía o factura
-    P->>A: GET /envios/{numeroGuia}
-    A-->>P: 200 · Datos originales
-    P->>D: Entrega el detalle y el tipo de documento
+    opt El detalle de la guía aún no está disponible
+        P->>A: GET /envios/{numeroGuia}
+        A-->>P: 200 · Datos originales
+    end
+    P->>D: documentos.abrir con la hoja elegida y el envío
     D-->>U: Vista previa
     U->>D: Imprimir
     D-->>U: Diálogo del navegador en A4
 ```
 
-[FormatoDocumentoComponent](src/app/shared/components/vista-documento/formato-documento/formato-documento.component.ts) reúne el encabezado, el total, el pie y el aviso de ambos documentos. La [plantilla de la guía](src/app/shared/components/vista-documento/guia/guia.component.html) presenta el número en código de barras Code 39. La [plantilla de la factura](src/app/shared/components/vista-documento/factura/factura.component.html) muestra al remitente como titular y contiene el QR de muestra. El QR se genera localmente con la marca, el número de guía y el total en pesos colombianos, sin datos personales.
-
-<a id="arquitectura"></a>
-
-## Arquitectura
-
-El [enrutador principal](src/app/app.routes.ts) separa Ingreso del [layout](src/app/layout/layout.component.html) de la aplicación. El layout mantiene la barra de navegación superior y carga cada página en el `router-outlet` de `main`. Sus [rutas hijas](src/app/layout/layout.routes.ts) comparten un solo guard de sesión. Cada carpeta de `features` contiene su archivo `*.routes.ts` y una única página en `page/`. Los componentes independientes separan plantilla, estilos y lógica en archivos HTML, CSS y TypeScript.
-
-```mermaid
-graph TD
-    R["Router"] --> I["Ingreso"]
-    R --> L["Layout · Navegación superior y contenido"]
-    L --> G["Guard de sesión"]
-    G --> N["Nuevo envío"]
-    G --> V["Ventas"]
-    G --> T["Tarifas"]
-    N --> D["Guía y factura"]
-    V --> D
-    I & N & V & T --> H["HttpClient e interceptores"]
-    H --> P["Proxy · /api/v1"]
-    P --> S["Seguridad"]
-    P --> A["Admisión"]
-    P --> C["Tarifas"]
-    A -->|Valida el precio| C
-    S & A & C --> B[("PostgreSQL")]
-```
-
-| Ruta | Página | Función y acceso |
-|---|---|---|
-| `/ingreso` | [Ingreso](src/app/features/ingreso/page/ingreso.page.ts) | Permite iniciar sesión sin autenticación previa. |
-| `/nuevo-envio` | [Nuevo envío](src/app/features/nuevo-envio/page/nuevo-envio.page.ts) | Permite cotizar y completar los datos del envío. Admisión autoriza la venta al confirmarla. |
-| `/ventas` | [Ventas](src/app/features/ventas/page/ventas.page.ts) | Con sesión activa abre el historial, la búsqueda por guía y la reimpresión. |
-| `/tarifas` | [Tarifas](src/app/features/tarifas/page/tarifas.page.ts) | Permite consultar y editar los valores que se aplicarán al cotizar en Nuevo envío. |
-
-### Editar los precios
-
-En **Tarifas → Editar tarifa**, modifica el flete, los kilos incluidos, el precio por kilo adicional, los topes, el IVA y los tramos de recargo. Escribe `19` para indicar un IVA del 19 %. El último tramo termina en el valor máximo declarado.
-
-En los precios, el punto separa grupos de tres cifras y la coma indica decimales. Por ejemplo, `45.000,25` representa 45 mil pesos y 25 centavos. El valor declarado se ingresa en pesos enteros.
-
-Al guardar, Posta comunica la tarifa vigente a las pestañas del mismo navegador. Con una cotización visible, **Nuevo envío** revisa la tarifa cada cinco segundos para detectar cambios hechos desde otro equipo o directamente en la base. También consulta al recuperar el foco. Admisión recalcula el precio antes de asignar una guía. Las ventas anteriores conservan sus importes.
-
-```mermaid
-sequenceDiagram
-    participant P as Pantalla de Tarifas
-    participant C as TarifasService
-    participant T as API de Tarifas
-    participant N as Nuevo envío en otra pestaña
-    P->>C: vigente()
-    C->>T: GET /tarifas/vigente
-    T-->>C: 200 · Tarifa e idTarifa
-    C-->>P: Valores para editar
-    P->>C: guardar(tarifa)
-    C->>T: PUT /tarifas/vigente
-    alt Se publicó la tarifa
-        T-->>C: 200 · Nueva versión
-        C->>C: Publica la tarifa localmente en cambios$
-        C-->>N: Envía la nueva tarifa mediante BroadcastChannel
-        C-->>P: Tarifa guardada
-    else Otro operador publicó primero
-        T-->>C: 409 · Versión desactualizada
-        C-->>P: Revisar la tarifa vigente
-    end
-```
-
-### Responsabilidades
-
-| Carpeta | Qué contiene |
-|---|---|
-| [core](src/app/core/) | Gestión de la sesión, guard, indicador de carga e interceptores HTTP. |
-| [features](src/app/features/) | Una página por funcionalidad y los componentes, servicios y validadores propios de cada flujo. |
-| [layout](src/app/layout/) | Navegación superior, cuenta, salida y contenido de las páginas con sesión. |
-| [shared](src/app/shared/) | Modal, visor de documentos, validación de campos, estados vacíos, formatos y modelos comunes. |
-| [styles](src/styles/) | Tokens visuales, estilos de base y reglas para imprimir en A4. |
-
-En **Nuevo envío**, la [estimación local](src/app/features/nuevo-envio/utils/cotizacion.utils.ts) usa los parámetros recibidos del backend. El mismo [formulario de persona](src/app/features/nuevo-envio/components/datos-persona/datos-persona.component.ts) captura remitente y destinatario. El [borrador](src/app/features/nuevo-envio/services/borrador-envio.service.ts) mantiene el paso y los campos al navegar a otra página. Nuevo envío y Ventas comparten la [vista de documentos](src/app/shared/components/vista-documento/vista-documento.component.ts).
-
-En **Tarifas**, [FormularioTarifaComponent](src/app/features/tarifas/components/formulario-tarifa/formulario-tarifa.component.ts) muestra los valores vigentes y permite editar los campos y los rangos de recargo en el mismo formulario. [TarifasPage](src/app/features/tarifas/page/tarifas.page.ts) controla el modo de edición y gestiona los conflictos.
-
-**Tarifas** y **Nuevo envío** inyectan [TarifasService](src/app/features/tarifas/services/tarifas.service.ts), registrado con `providedIn: 'root'`. Comparten una instancia por aplicación para consultar la versión vigente con `vigente()` y recibir cambios mediante `cambios$`. La pantalla de Tarifas usa `guardar()` para publicar cada versión. Nuevo envío solicita la cotización mediante `AdmisionService.cotizar()`.
-
-Las confirmaciones de venta, limpieza del formulario y cierre de sesión comparten [ModalService](src/app/shared/components/modal/services/modal.service.ts) y [ModalComponent](src/app/shared/components/modal/modal.component.ts). Cada pantalla define el texto y el icono en su plantilla HTML. El servicio muestra una confirmación a la vez y el componente bloquea los botones mientras responde el servidor. La venta confirmada y el visor de documentos conservan sus propias acciones.
-
-El [interceptor de carga](src/app/core/interceptors/carga.interceptor.ts) registra las solicitudes interactivas en [CargaService](src/app/core/services/carga.service.ts). Mientras haya peticiones pendientes, un indicador centrado sobre un fondo semitransparente bloquea la interacción, incluso durante las búsquedas y cotizaciones automáticas. Al terminar, fallar o cancelarse la última petición, el diálogo se cierra y devuelve el foco al control anterior si sigue disponible. La comprobación periódica de la tarifa transcurre en segundo plano para que el operador pueda seguir escribiendo.
-
-Los fallos de red y los errores de servidor usan el modal compartido.
-
-[ValidacionCampoDirective](src/app/shared/directives/validacion-campo/validacion-campo.directive.ts) se aplica a `[formControl]` y `[formControlName]`. Lee el estado de `NgControl` y coloca [ErrorCampoComponent](src/app/shared/directives/validacion-campo/components/error-campo/error-campo.component.ts) después de `.entrada`. En controles compuestos, el atributo opcional `data-control` identifica el botón que recibe los atributos de accesibilidad. Cada formulario define sus reglas en TypeScript y los mensajes específicos en HTML. El aviso aparece al salir del campo o enviar el formulario, se actualiza al escribir y desaparece al corregir el dato. Si se supera un límite, aparece de inmediato.
-
-[NumeroDirective](src/app/shared/directives/numero/numero.directive.ts) controla la entrada de números según el [tipo de dato](src/app/shared/directives/numero/enums/tipo-numero.enum.ts) de cada campo.
-
-Las carpetas técnicas se crean junto al componente, la directiva o la funcionalidad responsable cuando hay archivos que agrupar. Usan nombres en inglés y en plural, como `models/`, `enums/`, `services/`, `constants/` y `utils/`. Los nombres de negocio van en español y mantienen sufijos como `.page.ts`, `.component.ts` y `.service.ts`. `constants/` reúne valores de negocio y formatos, y `config/` define las rutas de las API. Los errores de [Ingreso](src/app/features/ingreso/enums/error-ingreso.enum.ts), [Ventas](src/app/features/ventas/enums/error-ventas.enum.ts) y [Tarifas](src/app/features/tarifas/enums/error-tarifa.enum.ts) se definen en la carpeta `enums/` de cada funcionalidad.
-
-Cada componente usa los [tokens CSS](src/styles/tokens.css) e importa de `@lucide/angular` solo los iconos que necesita. [iconos.config.ts](src/app/shared/config/iconos.config.ts) centraliza las excepciones y los valores predeterminados de 16 px de tamaño y 2 de grosor de trazo. [app.config.ts](src/app/app.config.ts) aplica estos valores mediante `provideLucideConfig`.
-
-[Ver árbol de archivos y dependencias](#referencia)
-
-<a id="configuracion"></a>
-
-## Configuración
-
-| Archivo o ajuste | Comportamiento |
-|---|---|
-| [angular.json](angular.json) | `npm start` sirve el perfil `development` por HTTPS en `localhost:4200`. `npm run build` usa `production`. |
-| [environment.ts](src/environments/environment.ts) | Desarrollo y producción comparten `apiUrl` con valor `/api/v1`. El proxy local y las reglas de Vercel dirigen cada solicitud al servicio correspondiente. El contenido de este archivo es público. |
-| [proxy.conf.mjs](proxy.conf.mjs) | Reenvía las once operaciones de `/api/v1` al puerto HTTPS de cada servicio. Solo adapta `Origin` cuando llega desde `https://localhost:4200`. Conserva las cookies, la ruta y los parámetros de consulta. |
-| Certificado local | El agente HTTPS de Node.js consulta el [almacén de confianza del sistema](https://nodejs.org/en/learn/http/enterprise-network-configuration). Si hay varios certificados vigentes para `localhost`, usa el más reciente. Reinicia `npm start` si cambias el certificado. |
-| [vercel.json](vercel.json) | Publica la compilación estática y reenvía las rutas de la API a los tres servicios de Render. El proxy de `ng serve` solo se utiliza en desarrollo. |
-| Perfil de Visual Studio | En cada API, `OrigenPermitido` debe coincidir con la URL HTTPS de `Properties/launchSettings.json`, sin barra final. Si cambias un puerto actualiza también el proxy de Angular. |
-| Conexiones del backend | Configura `ConnectionStrings:Lectura` y `ConnectionStrings:Escritura` en el `appsettings.Local.json` privado de cada API. |
-
-El navegador recibe el JWT mediante la cookie `__Host-sesion` con `HttpOnly`, `Secure`, `SameSite=Strict` y `Path=/`. [SesionService](src/app/core/services/sesion.service.ts) conserva en una señal únicamente el usuario y el vencimiento. El [guard](src/app/core/guards/sesion.guard.ts) comprueba únicamente que la sesión esté activa. Si recargas la página, la recupera desde Seguridad. Cada API autoriza sus operaciones. El [interceptor](src/app/core/interceptors/sesion.interceptor.ts) descarta una sesión vencida ante un `401` de una solicitud protegida de ese usuario.
+[FormatoDocumentoComponent](posta-shell/src/app/shared/components/documentos/components/formato-documento/formato-documento.component.ts) reúne el encabezado, el total, el pie y el aviso de ambos documentos. La [plantilla de la guía](posta-shell/src/app/shared/components/documentos/components/guia/guia.component.html) presenta el número en código de barras Code 39. La [plantilla de la factura](posta-shell/src/app/shared/components/documentos/components/factura/factura.component.html) muestra al remitente como titular y contiene el QR de muestra. El QR se genera localmente con la marca, el número de guía y el total en pesos colombianos, sin datos personales.
 
 <a id="api"></a>
 
-## Contrato HTTP
+## 📡 Contrato HTTP y servicios consumidos
 
 El cliente consume **once operaciones** de las API de Seguridad, Tarifas y Admisión. El backend las expone con Carter y Minimal API. Los enlaces de cada operación conducen al archivo de configuración que usa Angular.
 
 | Método | Ruta | API y módulo Carter | Operación | Autorización | Entrada | Respuesta |
 |---|---|---|---|---|---|---|
-| `POST` | `/api/v1/sesion` | Seguridad · `SesionEndpoints` | [Iniciar sesión](src/app/core/config/sesion.endpoints.ts) | Público | Usuario y clave | `200 · Sesion` |
-| `GET` | `/api/v1/sesion` | Seguridad · `SesionEndpoints` | [Recuperar sesión](src/app/core/config/sesion.endpoints.ts) | Sesión válida | Sin cuerpo | `200 · Sesion` |
-| `GET` | `/api/v1/ciudades` | Admisión · `CiudadEndpoints` | [Listar ciudades](src/app/features/nuevo-envio/config/admision.endpoints.ts) | envios.leer | Sin cuerpo | `200 · Ciudad[]` |
-| `GET` | `/api/v1/clientes` | Admisión · `ClienteEndpoints` | [Consultar cliente](src/app/features/nuevo-envio/config/admision.endpoints.ts) | envios.registrar | Tipo y número de documento | `200 · PersonaRegistrada` o `404` |
-| `GET` | `/api/v1/tarifas/vigente` | Tarifas · `TarifaEndpoints` | [Consultar la tarifa](src/app/features/tarifas/config/tarifas.endpoints.ts) | tarifas.leer | Sin cuerpo | `200 · Tarifa` |
-| `PUT` | `/api/v1/tarifas/vigente` | Tarifas · `TarifaEndpoints` | [Actualizar tarifa](src/app/features/tarifas/config/tarifas.endpoints.ts) | tarifas.editar | Tarifa con su versión | `200 · Tarifa` |
-| `POST` | `/api/v1/envios/cotizacion` | Tarifas · `EnvioEndpoints` | [Cotizar el paquete](src/app/features/nuevo-envio/config/admision.endpoints.ts) | tarifas.leer | Paquete | `200 · Cotizacion` |
-| `POST` | `/api/v1/envios` | Admisión · `EnvioEndpoints` | [Confirmar la venta](src/app/features/nuevo-envio/config/admision.endpoints.ts) | envios.registrar | Personas, paquete y total | `201 · Envio` |
-| `GET` | `/api/v1/envios/{numeroGuia}` | Admisión · `EnvioEndpoints` | [Recuperar una guía](src/app/features/ventas/config/ventas.endpoints.ts) | envios.leer | Guía en la ruta (`string`) | `200 · Envio` |
-| `GET` | `/api/v1/reportes/ventas` | Admisión · `ReporteEndpoints` | [Consultar ventas](src/app/features/ventas/config/ventas.endpoints.ts) | ventas.leer | Página, tamaño y prefijo de guía opcional | `200 · PaginaVentas` |
-| `DELETE` | `/api/v1/sesion` | Seguridad · `SesionEndpoints` | [Cerrar sesión](src/app/core/config/sesion.endpoints.ts) | Sesión válida | Sin cuerpo | `204 · Sin cuerpo` |
+| `POST` | `/api/v1/sesion` | Seguridad · `SesionEndpoints` | [Iniciar sesión](posta-shell/src/app/core/autenticacion/config/endpoints-sesion.config.ts) | Público | Usuario y clave | `200 · Sesion` |
+| `GET` | `/api/v1/sesion` | Seguridad · `SesionEndpoints` | [Recuperar sesión](posta-shell/src/app/core/autenticacion/config/endpoints-sesion.config.ts) | Sesión válida | Sin cuerpo | `200 · Sesion` |
+| `GET` | `/api/v1/ciudades` | Admisión · `CiudadEndpoints` | [Listar ciudades](posta-admision-mf/src/app/features/nuevo-envio/config/endpoints-admision.config.ts) | envios.leer | Sin cuerpo | `200 · Ciudad[]` |
+| `GET` | `/api/v1/clientes` | Admisión · `ClienteEndpoints` | [Consultar cliente](posta-admision-mf/src/app/features/nuevo-envio/config/endpoints-admision.config.ts) | envios.registrar | Tipo y número de documento | `200 · PersonaRegistrada` o `404` |
+| `GET` | `/api/v1/tarifas/vigente` | Tarifas · `TarifaEndpoints` | [Consultar la tarifa](posta-tarifas-mf/src/app/features/tarifas/config/endpoints-tarifas.config.ts) | tarifas.leer | Sin cuerpo | `200 · Tarifa` |
+| `PUT` | `/api/v1/tarifas/vigente` | Tarifas · `TarifaEndpoints` | [Actualizar tarifa](posta-tarifas-mf/src/app/features/tarifas/config/endpoints-tarifas.config.ts) | tarifas.editar | Tarifa con su versión | `200 · Tarifa` |
+| `POST` | `/api/v1/envios/cotizacion` | Tarifas · `EnvioEndpoints` | [Cotizar el paquete](posta-admision-mf/src/app/features/nuevo-envio/config/endpoints-admision.config.ts) | tarifas.leer | Paquete | `200 · Cotizacion` |
+| `POST` | `/api/v1/envios` | Admisión · `EnvioEndpoints` | [Confirmar la venta](posta-admision-mf/src/app/features/nuevo-envio/config/endpoints-admision.config.ts) | envios.registrar | Personas, paquete y total | `201 · Envio` |
+| `GET` | `/api/v1/envios/{numeroGuia}` | Admisión · `EnvioEndpoints` | [Recuperar una guía](posta-ventas-mf/src/app/features/ventas/config/endpoints-ventas.config.ts) | envios.leer | Guía en la ruta (`string`) | `200 · Envio` |
+| `GET` | `/api/v1/reportes/ventas` | Admisión · `ReporteEndpoints` | [Consultar ventas](posta-ventas-mf/src/app/features/ventas/config/endpoints-ventas.config.ts) | ventas.leer | Página, tamaño y prefijo de guía opcional | `200 · PaginaVentas` |
+| `DELETE` | `/api/v1/sesion` | Seguridad · `SesionEndpoints` | [Cerrar sesión](posta-shell/src/app/core/autenticacion/config/endpoints-sesion.config.ts) | Sesión válida | Sin cuerpo | `204 · Sin cuerpo` |
 
 ### Ejemplos con cURL
 
@@ -361,10 +1054,12 @@ Los comandos llaman directamente a los perfiles HTTPS de Visual Studio. Usa una 
 > [!NOTE]
 > Ejecuta primero el inicio de sesión y deja el cierre para el final. El paso 6 registra una venta real en local. El ejemplo opcional de `PUT` modifica la tarifa y puede cambiar los importes esperados. Si sigues las cifras del ejemplo, modifica la tarifa después de registrar y consultar la venta.
 
+<a id="http-ingresar"></a>
+
 <details>
 <summary><strong>1. Iniciar sesión</strong> · <code>POST /api/v1/sesion</code></summary>
 
-Seguridad · `SesionEndpoints` · `SesionService.iniciar()` · Público.
+Seguridad · `SesionEndpoints` · `SesionService.ingresar()` · Público.
 
 Valida las credenciales y guarda la cookie de sesión en el archivo temporal. El valor de `clave` en el JSON es ilustrativo. El comando pide la contraseña por entrada oculta.
 
@@ -372,8 +1067,8 @@ Valida las credenciales y guarda la cookie de sesión en el archivo temporal. El
 
 ```json
 {
-  "usuario": "operador",
-  "clave": "contraseña de ejemplo"
+  "usuario": "cuenta-ejemplo",
+  "clave": "<contraseña-local>"
 }
 ```
 
@@ -381,7 +1076,7 @@ Valida las credenciales y guarda la cookie de sesión en el archivo temporal. El
 
 ```json
 {
-  "usuario": "operador",
+  "usuario": "cuenta-ejemplo",
   "expiraEnUtc": "2026-12-20T19:00:00Z",
   "rol": "Operador",
   "permisos": [
@@ -397,16 +1092,19 @@ Valida las credenciales y guarda la cookie de sesión en el archivo temporal. El
 **cURL**
 
 ```bash
-read -rs -p "Contraseña de operador: " clave
+read -r -p "Usuario local: " usuario
+read -rs -p "Contraseña: " clave
 printf "\n"
-printf "%s" "$clave" | node -e 'const clave = require("node:fs").readFileSync(0, "utf8"); process.stdout.write(JSON.stringify({usuario:"operador", clave}))' | \
+printf "%s" "$clave" | node -e 'const clave = require("node:fs").readFileSync(0, "utf8"); process.stdout.write(JSON.stringify({usuario:process.argv[1], clave}))' "$usuario" | \
   curl -sS --ca-native -X POST "$seguridad/api/v1/sesion" \
   -H "Accept: application/json" -c "$cookies" \
   -H "Origin: $seguridad" -H "Content-Type: application/json" --data-binary @-
-unset clave
+unset usuario clave
 ```
 
 </details>
+
+<a id="http-recuperar-sesion"></a>
 
 <details>
 <summary><strong>2. Recuperar sesión</strong> · <code>GET /api/v1/sesion</code></summary>
@@ -422,7 +1120,7 @@ Sin cuerpo ni parámetros de consulta.
 
 ```json
 {
-  "usuario": "operador",
+  "usuario": "cuenta-ejemplo",
   "expiraEnUtc": "2026-12-20T19:00:00Z",
   "rol": "Operador",
   "permisos": [
@@ -444,14 +1142,16 @@ curl -sS --ca-native -X GET "$seguridad/api/v1/sesion" \
 
 </details>
 
+<a id="http-ciudades"></a>
+
 <details>
 <summary><strong>3. Listar ciudades</strong> · <code>GET /api/v1/ciudades</code></summary>
 
 Admisión · `CiudadEndpoints` · `AdmisionService.consultarCiudades()` · Sesión válida y permiso `envios.leer`.
 
-En Nuevo envío, el [selector de opciones](src/app/features/nuevo-envio/components/selector-opciones/selector-opciones.component.ts) permite elegir el tipo de documento y las ciudades de origen y destino. Cada [opción](src/app/features/nuevo-envio/components/selector-opciones/models/opcion.model.ts) conserva su valor y el nombre que se muestra. El buscador de ciudades filtra el catálogo local desde la primera letra e ignora mayúsculas y tildes. Al seleccionar una ciudad se conserva su código como texto, incluidos los ceros iniciales.
+En Nuevo envío, el [selector de opciones](posta-admision-mf/src/app/features/nuevo-envio/components/selector-opciones/selector-opciones.component.ts) permite elegir el tipo de documento y las ciudades de origen y destino. Cada [opción](posta-admision-mf/src/app/features/nuevo-envio/components/selector-opciones/models/opcion.model.ts) conserva su valor y el nombre que se muestra. El buscador de ciudades filtra el catálogo local desde la primera letra e ignora mayúsculas y tildes. Al seleccionar una ciudad se conserva su código como texto, incluidos los ceros iniciales.
 
-[EstadoVacioComponent](src/app/shared/components/estado-vacio/estado-vacio.component.ts) presenta la ilustración, el título y el mensaje. La pantalla proporciona la acción. En Ventas se puede iniciar un envío si todavía no hay ventas o quitar el filtro si la búsqueda no devuelve guías. En Nuevo envío se puede volver a consultar un catálogo de ciudades vacío. Dentro del selector se usa una versión compacta con el mensaje de búsqueda. Los errores de consulta se muestran por separado.
+Si la consulta falla o el catálogo llega vacío, [EstadoVacioComponent](posta-admision-mf/src/app/shared/components/estado-vacio/estado-vacio.component.ts) distingue ambas situaciones y permite volver a consultar sin borrar el envío. Cuando el filtro local no encuentra coincidencias, el selector usa la versión compacta del componente.
 
 **Entrada**
 Sin cuerpo ni parámetros de consulta.
@@ -479,6 +1179,8 @@ curl -sS --ca-native -X GET "$admision/api/v1/ciudades" \
 ```
 
 </details>
+
+<a id="http-clientes"></a>
 
 <details>
 <summary><strong>Consultar un cliente por documento</strong> · <code>GET /api/v1/clientes</code></summary>
@@ -519,10 +1221,12 @@ Volver a este paso o intercambiar remitente y destinatario conserva las correcci
 
 </details>
 
+<a id="http-tarifa-vigente"></a>
+
 <details>
 <summary><strong>4. Consultar la tarifa</strong> · <code>GET /api/v1/tarifas/vigente</code></summary>
 
-Tarifas · `TarifaEndpoints` · `TarifasService.vigente()` · Sesión válida y permiso `tarifas.leer`.
+Tarifas · `TarifaEndpoints` · `TarifasService.recargar()` · Sesión válida y permiso `tarifas.leer`.
 
 Devuelve los límites y parámetros de la estimación. Los porcentajes se expresan como fracciones. El extremo superior de cada intervalo está incluido.
 
@@ -579,12 +1283,16 @@ curl -sS --ca-native -X GET "$tarifas/api/v1/tarifas/vigente" \
 
 </details>
 
+<a id="http-actualizar-tarifa"></a>
+
 <details>
 <summary><strong>Actualizar la tarifa</strong> · <code>PUT /api/v1/tarifas/vigente</code></summary>
 
 Tarifas · `TarifaEndpoints` · `TarifasService.guardar()` · Sesión válida y permiso `tarifas.editar`.
 
-La consulta y la edición comparten [ENDPOINTS_TARIFAS.vigente](src/app/features/tarifas/config/tarifas.endpoints.ts) y el modelo [Tarifa](src/app/features/tarifas/models/tarifa.model.ts). Cuando el servidor confirma el cambio, `TarifasService` publica la nueva versión en `cambios$` y la comunica a las demás pestañas del mismo origen.
+La consulta y la edición comparten [ENDPOINTS_TARIFAS.vigente](posta-tarifas-mf/src/app/features/tarifas/config/endpoints-tarifas.config.ts) y el modelo [Tarifa](posta-tarifas-mf/src/app/features/tarifas/models/tarifa.model.ts). Cuando el servidor confirma un cambio, [TarifasService](posta-tarifas-mf/src/app/features/tarifas/services/tarifas.service.ts) valida la respuesta y la publica mediante [cambiosTarifa](posta-mf-contrato/src/models/eventos/cambios-tarifa.model.ts).
+
+El [Shell](posta-shell/src/app/core/microfrontends/ciclo-de-vida/utils/cambios-tarifa.util.ts) conecta las pestañas del mismo origen mediante `BroadcastChannel` y cierra el canal al retirar la visita. Solo Tarifas puede publicar. Admisión y Tarifas comprueban la versión recibida y esperan una lectura autorizada de la API antes de aplicarla. Una edición local pendiente conserva sus datos y muestra el conflicto. En el [arranque independiente](posta-tarifas-mf/src/bootstrap.ts), Tarifas consulta y guarda mediante la API sin sincronizar pestañas.
 
 El operador envía el objeto completo del GET con el `idTarifa` que recibió. Los porcentajes viajan como fracciones. Los tramos cubren de cero a `valorMaximo` sin cruces ni vacíos. Se guarda una nueva versión con todos sus recargos en una sola transacción.
 
@@ -640,12 +1348,14 @@ curl -sS --ca-native -X PUT "$tarifas/api/v1/tarifas/vigente" \
 
 </details>
 
+<a id="http-cotizacion"></a>
+
 <details>
 <summary><strong>5. Cotizar el paquete</strong> · <code>POST /api/v1/envios/cotizacion</code></summary>
 
 Tarifas · `EnvioEndpoints` · `AdmisionService.cotizar()` · Sesión válida y permiso `tarifas.leer`.
 
-En Nuevo envío, [AdmisionService](src/app/features/nuevo-envio/services/admision.service.ts) usa [ENDPOINTS_ADMISION.cotizar](src/app/features/nuevo-envio/config/admision.endpoints.ts) para enviar los datos del paquete al microservicio de Tarifas. La respuesta [Cotizacion](src/app/features/nuevo-envio/models/cotizacion.model.ts) incluye el desglose del cobro y la tarifa aplicada.
+En Nuevo envío, [AdmisionService](posta-admision-mf/src/app/features/nuevo-envio/services/admision.service.ts) usa [ENDPOINTS_ADMISION.cotizar](posta-admision-mf/src/app/features/nuevo-envio/config/endpoints-admision.config.ts) para enviar los datos del paquete al microservicio de Tarifas. La respuesta [Cotizacion](posta-admision-mf/src/app/features/nuevo-envio/models/admision-api.model.ts) incluye el desglose del cobro y la tarifa aplicada.
 
 Calcula el desglose sin guardar el envío. Las dimensiones se expresan en metros, el peso en kg y el valor declarado en COP. Angular usa la cookie. La llamada de Admisión a Tarifas usa exclusivamente Bearer.
 
@@ -690,6 +1400,8 @@ curl -sS --ca-native -X POST "$tarifas/api/v1/envios/cotizacion" \
 ```
 
 </details>
+
+<a id="http-registrar-envio"></a>
 
 <details>
 <summary><strong>6. Confirmar la venta</strong> · <code>POST /api/v1/envios</code></summary>
@@ -820,10 +1532,12 @@ guia=$(printf "%s" "$venta" | node -e 'const v = JSON.parse(require("node:fs").r
 
 </details>
 
+<a id="http-consultar-envio"></a>
+
 <details>
 <summary><strong>7. Recuperar una guía</strong> · <code>GET /api/v1/envios/{numeroGuia}</code></summary>
 
-Admisión · `EnvioEndpoints` · `VentasService.consultarEnvio()` · Sesión válida y permiso `envios.leer`.
+Admisión · `EnvioEndpoints` · `VentasService.abrirDocumento()` · Sesión válida y permiso `envios.leer`.
 
 Devuelve el detalle histórico para reimprimir los documentos. Usa el número que recibió el paso anterior. Si pruebas este apartado por separado, establece `guia` con una guía existente.
 
@@ -885,10 +1599,12 @@ curl -sS --ca-native -X GET "$admision/api/v1/envios/$guia" \
 
 </details>
 
+<a id="http-reporte-ventas"></a>
+
 <details>
 <summary><strong>8. Consultar ventas</strong> · <code>GET /api/v1/reportes/ventas</code></summary>
 
-Admisión · `ReporteEndpoints` · `VentasService.consultar()` · Sesión válida y permiso `ventas.leer`.
+Admisión · `ReporteEndpoints` · `VentasService.consultarPagina()` · Sesión válida y permiso `ventas.leer`.
 
 Lista primero las guías más recientes. La página de Ventas solicita seis registros por vez. Si se omite el tamaño, el backend usa veinte. El filtro se activa desde el tercer dígito, cancela la consulta previa al cambiar el texto y vuelve al listado completo al borrar la búsqueda.
 
@@ -930,6 +1646,8 @@ curl -sS --ca-native -X GET "$admision/api/v1/reportes/ventas?pagina=1&tamano=6"
 
 </details>
 
+<a id="http-cerrar-sesion"></a>
+
 <details>
 <summary><strong>9. Cerrar sesión</strong> · <code>DELETE /api/v1/sesion</code></summary>
 
@@ -955,391 +1673,128 @@ curl -sS --ca-native -X DELETE "$seguridad/api/v1/sesion" \
 
 <a id="pruebas"></a>
 
-## Pruebas
+## 🧪 Pruebas
+
+El [contrato](posta-mf-contrato/docs/pruebas.md) separa las especificaciones de tipos de las pruebas de ejecución. Después de compilar el paquete, `npm --prefix posta-mf-contrato run build:specs` comprueba los tipos sin emitir archivos. `npm --prefix posta-mf-contrato test` añade las pruebas de Node y `npm --prefix posta-mf-contrato run test:cobertura` mide la cobertura del JavaScript compilado.
+
+Cada aplicación mantiene sus `*.spec.ts` junto al archivo que describen. Tras compilar el contrato, puedes compilar los tipos y plantillas de los specs desde la raíz sin ejecutar Vitest.
 
 ```bash
-npm test -- --watch=false
+npm --prefix posta-shell run build:specs
+npm --prefix posta-login-mf run build:specs
+npm --prefix posta-admision-mf run build:specs
+npm --prefix posta-ventas-mf run build:specs
+npm --prefix posta-tarifas-mf run build:specs
 ```
 
-Angular ejecuta las pruebas con Vitest y jsdom. Las peticiones HTTP se simulan en las pruebas, así que puedes ejecutarlas con las API apagadas. Para repetirlas al guardar cambios, usa `npm test`.
+Las guías de [Shell](posta-shell/docs/verificacion.md), [Login](posta-login-mf/docs/verificacion.md), [Admisión](posta-admision-mf/docs/verificacion.md), [Ventas](posta-ventas-mf/docs/verificacion.md) y [Tarifas](posta-tarifas-mf/docs/verificacion.md) relacionan cada caso con su archivo. Los datos de ejemplo reutilizables se ubican en carpetas `testing` y quedan fuera de la compilación de la aplicación.
 
-Para medir la cobertura de todo el TypeScript de `src/`, incluidos los archivos sin ejecutar y excluidos los propios `.spec.ts`, ejecuta el siguiente comando.
+### Ejecutar únicamente las pruebas unitarias y medir la cobertura
+
+Con las dependencias instaladas, usa estos comandos desde la raíz del frontend. El primero prepara el contrato y mide su JavaScript ejecutable.
 
 ```bash
-npm test -- --watch=false --coverage --coverage-include="src/**/*.ts" --coverage-exclude="src/**/*.spec.ts" --coverage-reporters=text-summary --coverage-reporters=html --coverage-reporters=json-summary --coverage-reporters=cobertura
+npm --prefix posta-mf-contrato run test:cobertura
+npm --prefix posta-shell run test:cobertura
+npm --prefix posta-login-mf run test:cobertura
+npm --prefix posta-admision-mf run test:cobertura
+npm --prefix posta-ventas-mf run test:cobertura
+npm --prefix posta-tarifas-mf run test:cobertura
 ```
 
-La terminal muestra el porcentaje de líneas, ramas, funciones y sentencias ejecutadas. Abre `coverage/posta-frontend/index.html` para revisar cada archivo. La misma carpeta contiene `coverage-summary.json` y `cobertura-coverage.xml` para automatizar el seguimiento.
+Cada aplicación mide sus archivos TypeScript de `src`, incluidos los puntos de entrada. Los archivos `*.spec.ts` y los auxiliares de `testing` quedan fuera del cálculo. Vitest deja el informe HTML y `coverage-summary.json` en `<proyecto>/coverage/<proyecto>/`. Para la cobertura conjunta de Angular, suma las líneas cubiertas y divídelas entre todas las líneas medibles. El contrato se presenta por separado.
 
-<details>
-<summary>Ver qué se prueba en cada flujo</summary>
-
-| Archivo | Qué comprueba |
-|---|---|
-| [Ingreso y navegación](src/app/app.component.spec.ts) | Validación de credenciales, doble envío del formulario, acceso con sesión activa y reintento al cerrar sesión. |
-| [Sesión y solicitudes HTTP](src/app/core/interceptors/sesion.interceptor.spec.ts) | Vencimiento, cambios entre pestañas, respuestas tardías, indicador de carga y avisos de conexión. |
-| [Nuevo envío](src/app/features/nuevo-envio/page/nuevo-envio.page.spec.ts) | Búsqueda y edición de clientes, selección de ciudades por teclado, borrador, cambios de tarifa y confirmación de la venta sin duplicados. |
-| [Cotización](src/app/features/nuevo-envio/utils/cotizacion.utils.spec.ts) | Precios para 4, 8 y 15 kg, fracciones de kilo, cambio de rango, topes y estimación con medidas incompletas. |
-| [Paquete](src/app/features/nuevo-envio/validators/paquete.validator.spec.ts) | Conversión de centímetros a metros y medidas positivas. |
-| [Personas](src/app/features/nuevo-envio/validators/persona.validator.spec.ts) | Número de documento, ceros iniciales, letras acentuadas y direcciones. |
-| [Importes y medidas](src/app/shared/directives/numero/numero.directive.spec.ts) | Separadores de miles, decimales, pegado de valores y mensajes al corregir un campo. |
-| [Tarifas](src/app/features/tarifas/page/tarifas.page.spec.ts) | Edición de precios e IVA, división y unión de rangos, límites inválidos, conflictos de versión y errores de acceso. |
-| [Ventas](src/app/features/ventas/page/ventas.page.spec.ts) | Paginación, filtros por prefijo, cancelación de búsquedas y conservación de todos los dígitos al consultar e imprimir. |
-| [QR](src/app/shared/components/vista-documento/factura/utils/codigo-qr.utils.spec.ts) | Estabilidad del código al reimprimir y cambios al modificar la guía o el importe. |
-
-</details>
-
-Para comprobar la impresión, abre una venta, genera la guía y la factura y revisa cada vista previa en A4. Al escanear la factura deben coincidir el número de guía y el total.
+Cada aplicación configura Vitest y jsdom en Angular CLI. Los seis proyectos habilitan tipado estricto y los diagnósticos de variables locales y parámetros sin uso. La compilación comprueba las fuentes y genera los artefactos. La navegación, la impresión y la integración con las API requieren comprobaciones de ejecución independientes.
 
 <a id="despliegue"></a>
 
-## Despliegue
+## 📦 Despliegue y CI/CD
 
 ### Compilación de producción
 
+Tras instalar las dependencias, ejecuta desde la raíz del repositorio.
+
 ```bash
-npm run build
+node compilar.mjs
 ```
 
-[Angular CLI](angular.json) genera los archivos estáticos con nombres versionados en `dist/posta-frontend/browser/`. Para recompilar con el perfil de desarrollo al guardar, usa `npm run watch`.
+El script compila el contrato con TypeScript, construye cada aplicación con su propia configuración de Angular y copia los cuatro remotos en `posta-shell/dist/posta-shell/browser/mf/<dominio>`. Los manifiestos y los chunks se publican juntos.
 
-| Presupuesto de compilación | Advertencia | Error |
-|---|---:|---:|
-| Carga inicial | 500 kB | 1 MB |
-| CSS de cada componente | 4 kB | 8 kB |
+Para iterar sobre una aplicación concreta, por ejemplo Ventas, puedes compilar solo el contrato y esa aplicación. Este procedimiento deja el resultado local en `posta-ventas-mf/dist/posta-ventas-mf/browser`.
+
+```bash
+npm --prefix posta-mf-contrato run build
+npm --prefix posta-ventas-mf run build
+```
+
+### Producción en AWS
+
+Cada push a `main` ejecuta [el flujo de publicación](.github/workflows/produccion.yml). GitHub Actions usa OpenID Connect para solicitar acceso temporal a AWS. Guarda el código del commit en una versión de un objeto privado de S3 e inicia `posta-frontend` en CodePipeline con esa versión.
+
+CodeBuild compila el contrato, el Shell y los cuatro microfrontends. La publicación copia primero los archivos de la aplicación, después los manifiestos y al final `index.html`. Tras invalidar la caché de CloudFront, compara el documento de ingreso y los cuatro manifiestos publicados con la compilación. El resultado vuelve a GitHub Actions.
+
+CloudFront sirve el [portal](https://d3efh9jvu0i9n4.cloudfront.net/ingreso) desde S3 y dirige `/api/*` al balanceador privado sin caché. El backend tiene su propio flujo de publicación.
 
 ### Vercel y Render
 
-El proyecto `posta` en Vercel publica [posta-envios.vercel.app](https://posta-envios.vercel.app). Para replicar el despliegue, importa el repositorio con `main` como rama de producción, la raíz del repositorio y Node.js 24.x. [vercel.json](vercel.json) selecciona el perfil estático **Other**, instala con `npm ci`, ejecuta `npm run build` y publica `dist/posta-frontend/browser`. Conserva esos ajustes al importar.
-
-Angular llama a `/api/v1` en el mismo dominio HTTPS. Las [reescrituras de Vercel](https://vercel.com/docs/routing/rewrites) conservan la ruta y los parámetros de consulta. Los destinos son fijos y solo el número de guía admite un segmento variable de dígitos.
+[vercel.json](vercel.json) configura una entrega estática desde la raíz de `posta-frontend` con `node compilar.mjs instalar`, `node compilar.mjs` y el directorio de salida `posta-shell/dist/posta-shell/browser`. Los manifiestos `remoteEntry.json` se revalidan. Las respuestas de las API usan `private, no-store`. La configuración conserva las siguientes rutas.
 
 | Ruta pública | Destino |
 |---|---|
 | `/api/v1/sesion` | `https://posta-seguridad.onrender.com` |
 | `/api/v1/tarifas/vigente` y `/api/v1/envios/cotizacion` | `https://posta-tarifas.onrender.com` |
 | `/api/v1/ciudades`, `/api/v1/clientes`, `/api/v1/envios`, `/api/v1/envios/{numeroGuia}` y `/api/v1/reportes/ventas` | `https://posta-admision.onrender.com` |
-| `/`, `/ingreso`, `/nuevo-envio`, `/ventas` y `/tarifas` | `index.html` |
+| `/`, `/ingreso`, `/nuevo-envio`, `/ventas` y `/tarifas` | `index.html` del Shell |
+| `/mf/login/`, `/mf/admision/`, `/mf/ventas/` y `/mf/tarifas/` | Salida de cada remoto |
 
-En las tres API de [posta-backend](https://github.com/JorgeQ12/posta-backend) configura `OrigenPermitido` con el origen HTTPS estable de producción, sin barra final. Los dominios de vista previa tienen otro origen y las API pueden rechazar sus escrituras con `403`. Las reglas dejan intactos `Origin` y la cookie `__Host-sesion`, desactivan la caché de la API y mantienen fuera del frontend las claves JWT y las credenciales de PostgreSQL.
-
-Tras desplegar, abre `/ventas` directamente, inicia sesión y recarga. Verifica que `GET /api/v1/sesion` devuelve `200` con la sesión y `401` después de cerrarla. Comprueba una cotización y la paginación de ventas desde el mismo dominio.
+Configura `OrigenPermitido` en las tres API con el origen HTTPS de producción. Una URL de vista previa tiene un origen diferente y puede recibir un 403 al escribir. La configuración de empaquetado no implica que la rama esté publicada.
 
 <a id="referencia"></a>
 
-## Referencia
+## 🛠️ Dependencias y librerías
 
-<details>
-<summary><strong>Estructura de directorios</strong></summary>
+Versiones directas resueltas por los lockfiles.
 
-El árbol incluye las fuentes, los recursos y la configuración del repositorio. Los archivos generados por la instalación, la compilación y las pruebas se excluyen conforme a [.gitignore](.gitignore).
-
-```text
-posta-frontend/
-├── .vscode/
-│   ├── extensions.json
-│   ├── launch.json
-│   └── tasks.json
-├── public/
-│   └── recursos/
-│       ├── archivo-latin-wght-normal.woff2
-│       ├── despacho.svg
-│       ├── fontsource-variable-archivo-LICENCIA.txt
-│       ├── fontsource-variable-instrument-sans-LICENCIA.txt
-│       ├── instrument-sans-latin-wght-normal.woff2
-│       ├── logo-posta.svg
-│       ├── paquete.svg
-│       ├── posta.svg
-│       ├── reparto.svg
-│       ├── sin-ciudades.svg
-│       ├── sin-coincidencias.svg
-│       └── sin-ventas.svg
-├── src/
-│   ├── app/
-│   │   ├── config/
-│   │   │   └── rutas.config.ts
-│   │   ├── core/
-│   │   │   ├── config/
-│   │   │   │   ├── http.config.ts
-│   │   │   │   └── sesion.endpoints.ts
-│   │   │   ├── guards/
-│   │   │   │   └── sesion.guard.ts
-│   │   │   ├── interceptors/
-│   │   │   │   ├── carga.interceptor.ts
-│   │   │   │   ├── errores.interceptor.ts
-│   │   │   │   ├── sesion.interceptor.spec.ts
-│   │   │   │   └── sesion.interceptor.ts
-│   │   │   ├── models/
-│   │   │   │   └── sesion.model.ts
-│   │   │   └── services/
-│   │   │       ├── carga.service.ts
-│   │   │       └── sesion.service.ts
-│   │   ├── features/
-│   │   │   ├── ingreso/
-│   │   │   │   ├── components/
-│   │   │   │   │   └── formulario-ingreso/
-│   │   │   │   │       ├── formulario-ingreso.component.css
-│   │   │   │   │       ├── formulario-ingreso.component.html
-│   │   │   │   │       └── formulario-ingreso.component.ts
-│   │   │   │   ├── enums/
-│   │   │   │   │   └── error-ingreso.enum.ts
-│   │   │   │   ├── page/
-│   │   │   │   │   ├── ingreso.page.css
-│   │   │   │   │   ├── ingreso.page.html
-│   │   │   │   │   └── ingreso.page.ts
-│   │   │   │   └── ingreso.routes.ts
-│   │   │   ├── nuevo-envio/
-│   │   │   │   ├── components/
-│   │   │   │   │   ├── datos-paquete/
-│   │   │   │   │   │   ├── datos-paquete.component.css
-│   │   │   │   │   │   ├── datos-paquete.component.html
-│   │   │   │   │   │   └── datos-paquete.component.ts
-│   │   │   │   │   ├── datos-persona/
-│   │   │   │   │   │   ├── enums/
-│   │   │   │   │   │   │   └── estado-cliente.enum.ts
-│   │   │   │   │   │   ├── datos-persona.component.css
-│   │   │   │   │   │   ├── datos-persona.component.html
-│   │   │   │   │   │   └── datos-persona.component.ts
-│   │   │   │   │   ├── desglose-cobro/
-│   │   │   │   │   │   ├── desglose-cobro.component.css
-│   │   │   │   │   │   ├── desglose-cobro.component.html
-│   │   │   │   │   │   └── desglose-cobro.component.ts
-│   │   │   │   │   ├── revision-envio/
-│   │   │   │   │   │   ├── revision-envio.component.css
-│   │   │   │   │   │   ├── revision-envio.component.html
-│   │   │   │   │   │   └── revision-envio.component.ts
-│   │   │   │   │   ├── selector-opciones/
-│   │   │   │   │   │   ├── models/
-│   │   │   │   │   │   │   └── opcion.model.ts
-│   │   │   │   │   │   ├── selector-opciones.component.css
-│   │   │   │   │   │   ├── selector-opciones.component.html
-│   │   │   │   │   │   └── selector-opciones.component.ts
-│   │   │   │   │   └── venta-confirmada/
-│   │   │   │   │       ├── venta-confirmada.component.css
-│   │   │   │   │       ├── venta-confirmada.component.html
-│   │   │   │   │       └── venta-confirmada.component.ts
-│   │   │   │   ├── config/
-│   │   │   │   │   └── admision.endpoints.ts
-│   │   │   │   ├── constants/
-│   │   │   │   │   └── nuevo-envio.constants.ts
-│   │   │   │   ├── models/
-│   │   │   │   │   ├── cotizacion.model.ts
-│   │   │   │   │   └── registro-envio.model.ts
-│   │   │   │   ├── page/
-│   │   │   │   │   ├── nuevo-envio.page.css
-│   │   │   │   │   ├── nuevo-envio.page.html
-│   │   │   │   │   ├── nuevo-envio.page.spec.ts
-│   │   │   │   │   └── nuevo-envio.page.ts
-│   │   │   │   ├── services/
-│   │   │   │   │   ├── admision.service.ts
-│   │   │   │   │   └── borrador-envio.service.ts
-│   │   │   │   ├── utils/
-│   │   │   │   │   ├── cotizacion.utils.spec.ts
-│   │   │   │   │   └── cotizacion.utils.ts
-│   │   │   │   ├── validators/
-│   │   │   │   │   ├── paquete.validator.spec.ts
-│   │   │   │   │   ├── paquete.validator.ts
-│   │   │   │   │   ├── persona.validator.spec.ts
-│   │   │   │   │   └── persona.validator.ts
-│   │   │   │   └── nuevo-envio.routes.ts
-│   │   │   ├── tarifas/
-│   │   │   │   ├── components/
-│   │   │   │   │   └── formulario-tarifa/
-│   │   │   │   │       ├── formulario-tarifa.component.css
-│   │   │   │   │       ├── formulario-tarifa.component.html
-│   │   │   │   │       └── formulario-tarifa.component.ts
-│   │   │   │   ├── config/
-│   │   │   │   │   └── tarifas.endpoints.ts
-│   │   │   │   ├── enums/
-│   │   │   │   │   └── error-tarifa.enum.ts
-│   │   │   │   ├── models/
-│   │   │   │   │   └── tarifa.model.ts
-│   │   │   │   ├── page/
-│   │   │   │   │   ├── tarifas.page.css
-│   │   │   │   │   ├── tarifas.page.html
-│   │   │   │   │   ├── tarifas.page.spec.ts
-│   │   │   │   │   └── tarifas.page.ts
-│   │   │   │   ├── services/
-│   │   │   │   │   └── tarifas.service.ts
-│   │   │   │   └── tarifas.routes.ts
-│   │   │   └── ventas/
-│   │   │       ├── components/
-│   │   │       │   └── listado-ventas/
-│   │   │       │       ├── listado-ventas.component.css
-│   │   │       │       ├── listado-ventas.component.html
-│   │   │       │       └── listado-ventas.component.ts
-│   │   │       ├── config/
-│   │   │       │   └── ventas.endpoints.ts
-│   │   │       ├── constants/
-│   │   │       │   └── ventas.constants.ts
-│   │   │       ├── enums/
-│   │   │       │   └── error-ventas.enum.ts
-│   │   │       ├── models/
-│   │   │       │   └── venta.model.ts
-│   │   │       ├── page/
-│   │   │       │   ├── ventas.page.css
-│   │   │       │   ├── ventas.page.html
-│   │   │       │   ├── ventas.page.spec.ts
-│   │   │       │   └── ventas.page.ts
-│   │   │       ├── services/
-│   │   │       │   └── ventas.service.ts
-│   │   │       └── ventas.routes.ts
-│   │   ├── layout/
-│   │   │   ├── components/
-│   │   │   │   └── barra-navegacion/
-│   │   │   │       ├── barra-navegacion.component.css
-│   │   │   │       ├── barra-navegacion.component.html
-│   │   │   │       └── barra-navegacion.component.ts
-│   │   │   ├── layout.component.css
-│   │   │   ├── layout.component.html
-│   │   │   ├── layout.component.ts
-│   │   │   └── layout.routes.ts
-│   │   ├── shared/
-│   │   │   ├── components/
-│   │   │   │   ├── estado-vacio/
-│   │   │   │   │   ├── estado-vacio.component.css
-│   │   │   │   │   ├── estado-vacio.component.html
-│   │   │   │   │   └── estado-vacio.component.ts
-│   │   │   │   ├── modal/
-│   │   │   │   │   ├── enums/
-│   │   │   │   │   │   └── error-modal.enum.ts
-│   │   │   │   │   ├── models/
-│   │   │   │   │   │   └── contenido-modal.model.ts
-│   │   │   │   │   ├── services/
-│   │   │   │   │   │   └── modal.service.ts
-│   │   │   │   │   ├── modal.component.css
-│   │   │   │   │   ├── modal.component.html
-│   │   │   │   │   └── modal.component.ts
-│   │   │   │   └── vista-documento/
-│   │   │   │       ├── constants/
-│   │   │   │       │   └── vista-documento.constants.ts
-│   │   │   │       ├── enums/
-│   │   │   │       │   └── tipo-documento-venta.enum.ts
-│   │   │   │       ├── factura/
-│   │   │   │       │   ├── utils/
-│   │   │   │       │   │   ├── codigo-qr.utils.spec.ts
-│   │   │   │       │   │   └── codigo-qr.utils.ts
-│   │   │   │       │   ├── factura.component.css
-│   │   │   │       │   ├── factura.component.html
-│   │   │   │       │   └── factura.component.ts
-│   │   │   │       ├── formato-documento/
-│   │   │   │       │   ├── formato-documento.component.css
-│   │   │   │       │   ├── formato-documento.component.html
-│   │   │   │       │   └── formato-documento.component.ts
-│   │   │   │       ├── guia/
-│   │   │   │       │   ├── utils/
-│   │   │   │       │   │   └── codigo-barras.utils.ts
-│   │   │   │       │   ├── guia.component.css
-│   │   │   │       │   ├── guia.component.html
-│   │   │   │       │   └── guia.component.ts
-│   │   │   │       ├── vista-documento.component.css
-│   │   │   │       ├── vista-documento.component.html
-│   │   │   │       └── vista-documento.component.ts
-│   │   │   ├── config/
-│   │   │   │   └── iconos.config.ts
-│   │   │   ├── constants/
-│   │   │   │   ├── documentos.constants.ts
-│   │   │   │   └── formato.constants.ts
-│   │   │   ├── directives/
-│   │   │   │   ├── numero/
-│   │   │   │   │   ├── enums/
-│   │   │   │   │   │   └── tipo-numero.enum.ts
-│   │   │   │   │   ├── numero.directive.spec.ts
-│   │   │   │   │   └── numero.directive.ts
-│   │   │   │   └── validacion-campo/
-│   │   │   │       ├── components/
-│   │   │   │       │   └── error-campo/
-│   │   │   │       │       ├── error-campo.component.css
-│   │   │   │       │       ├── error-campo.component.html
-│   │   │   │       │       └── error-campo.component.ts
-│   │   │   │       ├── enums/
-│   │   │   │       │   └── error-campo.enum.ts
-│   │   │   │       ├── models/
-│   │   │   │       │   └── aviso-campo.model.ts
-│   │   │   │       └── validacion-campo.directive.ts
-│   │   │   ├── models/
-│   │   │   │   └── detalle-envio.model.ts
-│   │   │   └── pipes/
-│   │   │       └── nombre-completo.pipe.ts
-│   │   ├── app.component.css
-│   │   ├── app.component.html
-│   │   ├── app.component.spec.ts
-│   │   ├── app.component.ts
-│   │   ├── app.config.ts
-│   │   └── app.routes.ts
-│   ├── environments/
-│   │   └── environment.ts
-│   ├── styles/
-│   │   ├── base.css
-│   │   ├── impresion.css
-│   │   └── tokens.css
-│   ├── index.html
-│   ├── main.ts
-│   └── styles.css
-├── testing/
-│   └── dialogo.ts
-├── .editorconfig
-├── .gitignore
-├── .prettierrc
-├── angular.json
-├── package-lock.json
-├── package.json
-├── proxy.conf.mjs
-├── README.md
-├── tsconfig.app.json
-├── tsconfig.json
-├── tsconfig.spec.json
-└── vercel.json
-```
-
-</details>
-
-<details>
-<summary><strong>Dependencias y librerías</strong> · 10 de aplicación y 8 de desarrollo y pruebas</summary>
-
-Las versiones corresponden a las 18 dependencias directas de [package.json](package.json) resueltas en [package-lock.json](package-lock.json). El archivo de bloqueo también registra sus dependencias transitivas.
-
-| Paquete | Versión instalada por `npm ci` | Uso | Propósito |
+| Dependencia | Versión | Proyectos | Uso |
 |---|---|---|---|
-| `@angular/common` | `22.3.4` | Aplicación | Cliente HTTP, formatos de moneda, fechas, números y configuración regional. |
-| `@angular/compiler` | `22.3.4` | Aplicación | Compilación de las plantillas de Angular. |
-| `@angular/core` | `22.3.4` | Aplicación | Componentes, inyección de dependencias, señales y ciclo de vida. |
-| `@angular/forms` | `22.3.4` | Aplicación | Formularios reactivos y validadores de captura. |
-| `@angular/platform-browser` | `22.3.4` | Aplicación | Inicio de la aplicación en el navegador. |
-| `@angular/router` | `22.3.4` | Aplicación | Navegación, carga por funcionalidad y protección de rutas. |
-| `@lucide/angular` | `1.94.0` | Aplicación | Iconos individuales de navegación y acciones. |
-| `qrcode-generator` | `2.0.4` | Aplicación | Matriz del QR de demostración que se dibuja en la factura. |
-| `rxjs` | `7.8.2` | Aplicación | Flujos de peticiones HTTP, cancelación y tratamiento de errores. |
-| `tslib` | `2.9.1` | Aplicación | Funciones auxiliares que utiliza el código compilado de TypeScript. |
-| `@angular/build` | `22.3.2` | Desarrollo | Compilación de la aplicación, servidor de desarrollo y ejecución de pruebas. |
-| `@angular/cli` | `22.3.2` | Desarrollo | Comandos locales de generación, desarrollo, pruebas y compilación. |
-| `@angular/compiler-cli` | `22.3.4` | Desarrollo | Compilación de Angular y comprobación de tipos de las plantillas. |
-| `@vitest/coverage-v8` | `5.1.2` | Pruebas | Medición de cobertura con V8 y generación de informes. |
-| `jsdom` | `31.3.0` | Pruebas | Entorno DOM de las pruebas sin navegador. |
-| `prettier` | `3.10.3` | Desarrollo | Formato de código y plantillas según [.prettierrc](.prettierrc). |
-| `typescript` | `6.0.3` | Desarrollo | Comprobación de tipos y compilación a JavaScript. |
-| `vitest` | `5.1.2` | Pruebas | Pruebas, aserciones y ejecución de casos parametrizados. |
+| `@angular-architects/native-federation` | `22.3.2` | Las cinco aplicaciones | Manifiestos y carga de módulos remotos |
+| `@angular/build` | `22.3.2` | Las cinco aplicaciones | Empaquetado de la aplicación |
+| `@angular/cli` | `22.3.2` | Las cinco aplicaciones | Comandos locales de Angular |
+| `@angular/common` | `22.3.4` | Las cinco aplicaciones | HTTP, pipes y formatos regionales |
+| `@angular/compiler-cli` | `22.3.4` | Las cinco aplicaciones | Compilación Angular y tipado de plantillas |
+| `@angular/compiler` | `22.3.4` | Las cinco aplicaciones | Plantillas Angular |
+| `@angular/core` | `22.3.4` | Las cinco aplicaciones | Componentes, señales e inyección |
+| `@angular/forms` | `22.3.4` | Login, Admisión, Ventas y Tarifas | Formularios reactivos |
+| `@angular/platform-browser` | `22.3.4` | Las cinco aplicaciones | Arranque y montaje Angular |
+| `@angular/router` | `22.3.4` | shell | Rutas, navegación y guards del Shell |
+| `@lucide/angular` | `1.94.0` | Las cinco aplicaciones | Iconos de Posta |
+| `@vitest/coverage-v8` | `5.1.2` | Las cinco aplicaciones | Cobertura configurada |
+| `es-module-shims` | `2.8.4` | Las cinco aplicaciones | Mapas de importaciones del navegador |
+| `jsdom` | `31.3.0` | Las cinco aplicaciones | DOM de pruebas |
+| `posta-mf-contrato` | `1.0.0` | Las cinco aplicaciones | Contrato local de federación |
+| `prettier` | `3.10.3` | Las cinco aplicaciones | Formato del código |
+| `qrcode-generator` | `2.0.4` | Shell | QR de factura |
+| `rxjs` | `7.8.2` | Las cinco aplicaciones | Flujos HTTP y cancelación |
+| `tslib` | `2.9.1` | Las cinco aplicaciones | Funciones auxiliares de TypeScript |
+| `typescript` | `6.0.3` | Los seis proyectos | Compilador y declaraciones |
+| `vitest` | `5.1.2` | Las cinco aplicaciones | Ejecución de pruebas configurada |
 
-Las fuentes Archivo e Instrument Sans se sirven desde [public/recursos](public/recursos/), junto con las licencias de [Archivo](public/recursos/fontsource-variable-archivo-LICENCIA.txt) e [Instrument Sans](public/recursos/fontsource-variable-instrument-sans-LICENCIA.txt).
-
-</details>
-
-### Solución de problemas
+## ⚠️ Solución de problemas
 
 | Síntoma | Qué revisar |
 |---|---|
-| `npm ci` rechaza la versión del entorno | Compara `node --version` y `npm --version` con los requisitos de este proyecto. Vuelve a ejecutar `npm ci` con una versión compatible. |
-| La página abre pero falla la conexión a la API | Revisa el [Swagger de cada servicio](#inicio-local) y sus puertos. Comprueba el certificado con `dotnet dev-certs https --check --trust` y reinicia `npm start` después de confiar en él. |
-| El inicio de sesión devuelve `401` | Usa las credenciales del entorno local de Seguridad. Si ocurrió al navegar, vuelve a iniciar sesión. |
-| Una solicitud devuelve `403` | Revisa los permisos del usuario y el origen HTTPS exacto, incluido el puerto. En desarrollo entra por `https://localhost:4200`. |
-| La consulta del cliente devuelve `404` | Revisa el tipo y número de documento. Si es su primer envío, completa los datos manualmente. |
-| La búsqueda de guía devuelve `404` | Comprueba el número asignado a la venta en el entorno actual. |
-| Llega un `409` al vender | Si incluye `cotizacion`, revisa el importe actualizado con el cliente. Si se trata de un conflicto entre registros, comprueba el estado de la venta antes de reintentar. |
-| El paquete recibe un `422` | Corrige el volumen o el valor declarado con los límites publicados en Tarifas. |
-| Tarifas no responde y llega un `503` al registrar | Comprueba la disponibilidad del servicio y vuelve a intentar la confirmación cuando se recupere. |
+| Angular no resuelve `posta-mf-contrato` | Compila el contrato y confirma que cada aplicación se instaló desde su propio lockfile. |
+| Falla la carga de un MF | Comprueba que el puerto del [proxy](posta-shell/proxy.conf.mjs) corresponda al proyecto activo. En una publicación usa los chunks y el manifiesto de la misma compilación. |
+| El proxy rechaza el certificado | Revisa los perfiles y el certificado HTTPS de .NET. Reinicia el proceso de Angular tras actualizar el certificado. |
+| La API devuelve 401 o 403 | Revisa vigencia de sesión, permisos de la cuenta y origen permitido. |
+| La consulta de un cliente devuelve 404 | Confirma el documento. Si el cliente es nuevo, completa sus datos en el formulario. |
+| Cambió la cotización al vender | Si la respuesta 409 incluye la nueva cotización, revisa el total y confirma el cambio antes de registrar. Comprueba el estado de la venta ante otros conflictos. |
+| El paquete recibe un 422 | Revisa los límites de peso, dimensiones y valor declarado. |
 
-### Contacto y soporte
+<a id="soporte"></a>
 
-Para informar un problema del frontend, usa el [repositorio de posta-frontend](https://github.com/JorgeQ12/posta-frontend). Incluye la ruta de la página, el perfil, los pasos para reproducir el problema y el estado HTTP si corresponde. Omite contraseñas, cookies y datos personales. Para errores del contrato o de persistencia, consulta [posta-backend](https://github.com/JorgeQ12/posta-backend).
+## 📞 Contacto y soporte
+
+Para informar un problema usa el [repositorio del frontend](https://github.com/JorgeQ12/posta-frontend). Indica el MF, la ruta, los pasos de reproducción y el estado HTTP. Omite contraseñas, cookies y datos personales. Para errores de las API o de persistencia consulta [posta-backend](https://github.com/JorgeQ12/posta-backend).
 
 [Volver al inicio rápido](#inicio-local) · [Flujos de usuario](#flujos) · [Contrato HTTP](#api)

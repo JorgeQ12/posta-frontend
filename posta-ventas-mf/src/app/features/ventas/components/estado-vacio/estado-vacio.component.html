@@ -1,0 +1,6 @@
+<div>
+  <img [src]="ilustracion()" alt="" width="160" height="120" />
+  <h2>{{ titulo() }}</h2>
+  <p><ng-content /></p>
+</div>
+<ng-content select="[accionVacio]" />

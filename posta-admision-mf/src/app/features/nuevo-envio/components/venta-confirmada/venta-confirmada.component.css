@@ -1,0 +1,125 @@
+:host {
+  display: contents;
+}
+dialog {
+  width: 442px;
+  max-width: calc(100% - 32px);
+  max-height: calc(100dvh - 2rem);
+  padding: 30px clamp(18px, 5vw, 32px);
+  color: var(--tinta);
+  background: var(--superficie);
+  border: 0;
+  border-radius: 18px;
+  box-shadow: 0 20px 70px #123a612e;
+}
+dialog::backdrop {
+  background: #091d3e75;
+  backdrop-filter: blur(3px);
+}
+header,
+.simbolo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+header {
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+}
+.simbolo {
+  width: 56px;
+  height: 56px;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--fondo-exito);
+  color: var(--exito);
+}
+h2 {
+  font-size: clamp(23px, 6vw, 26px);
+  color: var(--noche);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.cerrar {
+  position: absolute;
+  top: var(--espacio-3);
+  right: var(--espacio-3);
+  border: 0;
+  border-radius: 50%;
+  color: var(--gris);
+}
+p {
+  margin: 7px auto 0;
+  text-align: center;
+  text-wrap: pretty;
+  max-width: 36ch;
+  color: var(--gris);
+  line-height: 1.5;
+}
+dl {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  margin-top: var(--espacio-6);
+  padding: var(--espacio-4) 0;
+  background: var(--gris-claro);
+  border-radius: 11px;
+  text-align: center;
+}
+dl div {
+  min-width: 0;
+  padding: 0 6px;
+}
+dl div + div {
+  border-left: 1px solid var(--linea);
+}
+dt {
+  font-size: 14px;
+  color: var(--gris);
+}
+dd {
+  margin-top: var(--espacio-1);
+  font: 650 clamp(18px, 5vw, 22px)/1.2 var(--titulos);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.documentos {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espacio-3);
+}
+.documentos button {
+  min-height: 44px;
+  gap: var(--espacio-2);
+  padding: 0 4px;
+}
+.secundario {
+  color: var(--tinta);
+  border-color: var(--borde-control);
+}
+.secundario:hover {
+  background: var(--gris-claro);
+  color: var(--color-accion);
+  border-color: currentColor;
+}
+.principal {
+  grid-column: 1 / -1;
+}
+@media (max-width: 400px) {
+  .documentos {
+    grid-template-columns: 1fr;
+    gap: var(--espacio-2);
+  }
+  .documentos button {
+    font-size: 14px;
+    gap: 5px;
+  }
+  dt {
+    font-size: 13px;
+  }
+  dd {
+    font-size: 16px;
+  }
+}

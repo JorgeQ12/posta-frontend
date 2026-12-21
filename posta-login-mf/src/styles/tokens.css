@@ -1,0 +1,31 @@
+:root {
+  --tinta: #112443;
+  --azul: #2154d9;
+  --gris: #57677f;
+  --linea: #e0e6ef;
+  --fondo: #f3f6fb;
+  --error: #a43125;
+  --ancho-contenido: min(calc(100% - 96px), 1152px);
+  --titulos: Archivo, Arial, sans-serif;
+  --color-accion: var(--azul);
+  --color-texto: var(--tinta);
+  --superficie: #fff;
+  --fondo-pagina: var(--fondo);
+  --fuente-texto: 'Instrument Sans', Arial, sans-serif;
+  --borde-control: #cbd4e1;
+  --accion-hover: #143fac;
+  --anillo-foco: #2154d924;
+  --radio-control: 7px;
+  --radio-boton: 9px;
+  --espacio-3: 12px;
+}
+@media (max-width: 1020px) {
+  :root {
+    --ancho-contenido: calc(100% - 48px);
+  }
+}
+@media (max-width: 680px) {
+  :root {
+    --ancho-contenido: calc(100% - 32px);
+  }
+}

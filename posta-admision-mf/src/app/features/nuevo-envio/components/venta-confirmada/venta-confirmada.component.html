@@ -1,0 +1,55 @@
+<dialog appDialogoContenido #comprobante id="confirmacion" (close)="cerrar.emit()">
+  <header>
+    <span class="simbolo">
+      <svg
+        lucideCheck
+        [size]="iconos.tamano.ventaConfirmada"
+        [strokeWidth]="iconos.grosor.ventaConfirmada"
+      ></svg>
+    </span>
+    <h2>Venta confirmada</h2>
+    <button type="button" class="cerrar" (click)="comprobante.close()">
+      <svg lucideX [size]="iconos.tamano.regular"></svg>
+    </button>
+  </header>
+  <p>
+    <span>
+      <span>{{ envio().remitente.nombreCiudad }}</span>
+      <svg lucideArrowRight></svg>
+      <span>{{ envio().destinatario.nombreCiudad }}</span>
+    </span>
+  </p>
+  <dl>
+    <div>
+      <dt>Número de guía</dt>
+      <dd>{{ envio().numeroGuia }}</dd>
+    </div>
+    <div>
+      <dt>Total de la venta</dt>
+      <dd>{{ formato.simbolo }}{{ envio().cobro.total | number: formato.importe }}</dd>
+    </div>
+  </dl>
+  <footer class="documentos">
+    <button
+      type="button"
+      class="secundario"
+      [disabled]="!visor"
+      [attr.title]="avisoImpresion"
+      (click)="abrirDocumento(documentos.Guia)"
+    >
+      <svg lucidePackage></svg> Imprimir guía
+    </button>
+    <button
+      type="button"
+      class="secundario"
+      [disabled]="!visor"
+      [attr.title]="avisoImpresion"
+      (click)="abrirDocumento(documentos.Factura)"
+    >
+      <svg lucideFileText></svg> Generar factura
+    </button>
+    <button type="button" class="principal" (click)="comprobante.close()">
+      <svg lucidePlus></svg> Nuevo envío
+    </button>
+  </footer>
+</dialog>

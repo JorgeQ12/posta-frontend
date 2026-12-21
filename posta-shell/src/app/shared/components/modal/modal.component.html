@@ -1,0 +1,24 @@
+<dialog #dialogo (cancel)="alCancelar($event)" (close)="cerrado.emit()">
+  <header>
+    <span class="simbolo"><ng-content select="[iconoModal]" /></span>
+    <h2>
+      <ng-content select="[tituloModal]" />
+    </h2>
+    <button type="button" class="cerrar" [disabled]="bloqueado()" (click)="cerrar()">
+      <svg lucideX [size]="iconos.tamano.regular"></svg>
+    </button>
+  </header>
+  <p><ng-content select="[descripcionModal]" /></p>
+  <ng-content />
+  <footer>
+    @if (accion(); as texto) {
+      <button type="button" class="enlace" [disabled]="bloqueado()" (click)="cerrar()">
+        Cancelar
+      </button>
+      <button type="button" class="principal" [disabled]="bloqueado()" (click)="aceptar.emit()">
+        {{ texto }}
+      </button>
+    }
+    <ng-content select="[accionesModal]" />
+  </footer>
+</dialog>

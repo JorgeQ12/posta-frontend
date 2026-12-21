@@ -1,0 +1,42 @@
+<router-outlet (deactivate)="modales.cerrar()" />
+<ng-container [ngTemplateOutlet]="modales.plantilla()" />
+@if (!carga.activa()) {
+  @for (modal of modales.visibles(); track modal) {
+    @let solicitud = modal.solicitud;
+    @if (solicitud.tipo === tipos.Confirmacion) {
+      <app-modal
+        [accion]="solicitud.etiquetaConfirmar"
+        (aceptar)="modal.responder(true)"
+        (cerrado)="modal.responder()"
+      >
+        <ng-container iconoModal>
+          @if (solicitud.icono === 'paquete') {
+            <svg lucidePackage [size]="iconos.tamano.confirmacion"></svg>
+          } @else {
+            <svg lucideEraser [size]="iconos.tamano.confirmacion"></svg>
+          }
+        </ng-container>
+        <span tituloModal>{{ solicitud.titulo }}</span>
+        <span descripcionModal>{{ solicitud.texto }}</span>
+      </app-modal>
+    } @else {
+      @let error = solicitud.motivo;
+      <app-modal (cerrado)="modal.responder()">
+        <svg iconoModal lucideTriangleAlert [size]="iconos.tamano.alerta"></svg>
+        <span tituloModal>
+          {{ error === 'conexion' ? 'No hay conexión con el servidor' : 'Servicio no disponible' }}
+        </span>
+        <span descripcionModal>
+          @if (error === 'conexion') {
+            Revisa la conexión e inténtalo de nuevo.
+          } @else {
+            Vuelve a intentarlo en unos minutos.
+          }
+        </span>
+        <button accionesModal class="principal" type="button" (click)="modal.responder()">
+          Entendido
+        </button>
+      </app-modal>
+    }
+  }
+}

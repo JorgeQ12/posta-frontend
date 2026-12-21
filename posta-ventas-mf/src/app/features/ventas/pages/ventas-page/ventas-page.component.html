@@ -1,0 +1,134 @@
+@let pagina = ventas.resultado();
+@let fallo = ventas.error();
+@let estaConsultando = ventas.estaConsultando();
+@let guia = prefijo.value;
+@let aviso = mensajeGuia;
+@let sinVentas = !estaConsultando && !guia && pagina?.totalRegistros === 0;
+@let prefijoCorto = esPrefijoIncompleto;
+@let sinCoincidencias =
+  !estaConsultando &&
+  !!guia &&
+  (pagina?.totalRegistros === 0 || (!pagina && fallo?.tipo === errores.GuiaNoEncontrada));
+
+<ng-template #nuevoEnvio>
+  @if (rutaNuevoEnvio; as ruta) {
+    <a [href]="ruta" (click)="navegacion?.ir(ruta, $event)" class="principal">
+      <svg lucidePlus [size]="iconos.tamano.control"></svg>
+      Nuevo envío
+    </a>
+  }
+</ng-template>
+
+<header class="titulo">
+  <h1>Ventas</h1>
+  @if (!sinVentas) {
+    <ng-container [ngTemplateOutlet]="nuevoEnvio" />
+  }
+</header>
+
+<div class="historial tarjeta">
+  @if (sinVentas) {
+    <ventas-estado-vacio titulo="Aún no hay ventas" ilustracion="/recursos/sin-ventas.svg">
+      Cuando confirmes tu primer envío, aquí podrás consultar la guía y la factura.
+      <ng-container accionVacio [ngTemplateOutlet]="nuevoEnvio" />
+    </ventas-estado-vacio>
+  } @else {
+    <form class="filtros" (submit)="$event.preventDefault(); confirmar(busqueda.value)">
+      <div class="entrada">
+        <svg lucideSearch [size]="iconos.tamano.control"></svg>
+        <input
+          #busqueda
+          type="search"
+          inputmode="numeric"
+          placeholder="Buscar por número de guía"
+          autocomplete="off"
+          [class.invalido]="!!aviso"
+          [formControl]="prefijo"
+          (beforeinput)="validarEntrada($event)"
+          (paste)="validarEntrada($event)"
+        />
+      </div>
+      @if (aviso) {
+        <span class="error">{{ aviso }}</span>
+      }
+      @if (guia && !sinCoincidencias && !prefijoCorto) {
+        <button type="button" class="enlace" (click)="verTodas(busqueda)">Ver todas</button>
+      }
+      @if (sinCoincidencias) {
+        <span class="contador">0 resultados</span>
+      } @else if (pagina && !estaConsultando) {
+        <span class="contador">
+          {{ pagina.totalRegistros }} {{ pagina.totalRegistros === 1 ? 'venta' : 'ventas' }}
+        </span>
+      }
+    </form>
+
+    <section>
+      @if (sinCoincidencias || prefijoCorto) {
+        <ventas-estado-vacio
+          [titulo]="prefijoCorto ? 'Busca una guía' : 'No encontramos esa guía'"
+          ilustracion="/recursos/sin-coincidencias.svg"
+        >
+          @if (prefijoCorto) {
+            Escribe al menos {{ minimoPrefijo }} dígitos del número de guía.
+          } @else if (fallo?.tipo === errores.GuiaNoEncontrada) {
+            No hay una venta con el número de guía {{ guia }}. Revisa el número e inténtalo de
+            nuevo.
+          } @else {
+            Ninguna guía empieza por {{ guia }}.
+            @if (guia.length > minimoPrefijo) {
+              Revisa el número o prueba con menos dígitos.
+            } @else {
+              Revisa los primeros {{ minimoPrefijo }} dígitos de la guía.
+            }
+          }
+          <button accionVacio type="button" class="secundario" (click)="verTodas(busqueda)">
+            Ver todas las ventas
+          </button>
+        </ventas-estado-vacio>
+      } @else if (fallo?.tipo === errores.Reporte) {
+        <ventas-estado-vacio
+          titulo="No pudimos consultar las ventas"
+          ilustracion="/recursos/sin-ventas.svg"
+        >
+          Vuelve a consultar el historial de ventas en unos momentos.
+          <button
+            accionVacio
+            type="button"
+            class="principal"
+            (click)="ventas.consultarPagina(fallo.pagina, guia)"
+          >
+            Reintentar
+          </button>
+        </ventas-estado-vacio>
+      } @else if (fallo && !pagina) {
+        <ventas-estado-vacio
+          titulo="No pudimos consultar la guía"
+          ilustracion="/recursos/sin-coincidencias.svg"
+        >
+          Vuelve a consultar la guía {{ guia }} en unos momentos.
+          <button accionVacio type="button" class="principal" (click)="confirmar(busqueda.value)">
+            Reintentar
+          </button>
+        </ventas-estado-vacio>
+      } @else if (fallo) {
+        <p class="error-ventas">
+          @if (fallo.tipo === errores.GuiaNoEncontrada) {
+            No encontramos la guía {{ fallo.numeroGuia }}.
+          } @else {
+            No pudimos consultar la guía. Intenta de nuevo.
+          }
+        </p>
+      }
+      @if (pagina && pagina.ventas.length) {
+        <ventas-listado
+          [resultado]="pagina"
+          [estaConsultando]="estaConsultando"
+          [puedeImprimir]="!!documentos"
+          (cambiarPagina)="ventas.consultarPagina($event, guia)"
+          (abrir)="abrir($event)"
+        />
+      }
+    </section>
+  }
+</div>

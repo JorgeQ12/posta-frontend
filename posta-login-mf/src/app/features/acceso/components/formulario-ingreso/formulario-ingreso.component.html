@@ -1,0 +1,61 @@
+<h1>Iniciar sesión</h1>
+<form [formGroup]="formulario" (ngSubmit)="enviar()">
+  <div class="campo">
+    @let usuarioInvalido =
+      disponible() && formulario.controls.usuario.touched && formulario.controls.usuario.invalid;
+    <label for="usuario">Usuario</label>
+    <div class="entrada">
+      <input
+        id="usuario"
+        formControlName="usuario"
+        [readOnly]="!disponible()"
+        [class.invalido]="usuarioInvalido"
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
+        required
+      />
+    </div>
+    @if (usuarioInvalido) {
+      <span class="error">{{
+        formulario.controls.usuario.hasError('required')
+          ? 'Completa este campo.'
+          : 'Escribe tu usuario.'
+      }}</span>
+    }
+  </div>
+  <div class="campo">
+    @let claveInvalida =
+      disponible() && formulario.controls.clave.touched && formulario.controls.clave.invalid;
+    <label for="clave">Contraseña</label>
+    <div class="entrada">
+      <input
+        id="clave"
+        [type]="visible() ? 'text' : 'password'"
+        formControlName="clave"
+        [readOnly]="!disponible()"
+        [class.invalido]="claveInvalida"
+        autocomplete="current-password"
+        autocapitalize="none"
+        spellcheck="false"
+        required
+      />
+      <button type="button" [disabled]="!disponible()" (click)="visible.set(!visible())">
+        @if (visible()) {
+          <svg lucideEyeOff [size]="20" [strokeWidth]="1.8"></svg>
+        } @else {
+          <svg lucideEye [size]="20" [strokeWidth]="1.8"></svg>
+        }
+      </button>
+    </div>
+    @if (claveInvalida) {
+      <span class="error">Escribe tu contraseña.</span>
+    }
+  </div>
+  @if (!disponible()) {
+    <p class="error">Para iniciar sesión, abre el portal de Posta.</p>
+  } @else if (error(); as mensaje) {
+    <p class="error">{{ mensaje }}</p>
+  }
+  <button type="submit" class="principal" [disabled]="!disponible() || enviando()">Ingresar</button>
+</form>

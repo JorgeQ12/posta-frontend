@@ -1,0 +1,41 @@
+@let envio = vista().envio;
+<dialog #modal class="vista-documento" (close)="cerrar.emit()">
+  <header class="herramientas">
+    <h2>
+      Documentos <span>Guía {{ envio.numeroGuia }}</span>
+    </h2>
+    <div class="modos">
+      <button
+        type="button"
+        [class.seleccionado]="seleccionado() === documentos.Guia"
+        (click)="seleccionar(documentos.Guia, fondo)"
+      >
+        <svg lucidePackage [size]="iconos.tamano.compacto"></svg> Guía
+      </button>
+      <button
+        type="button"
+        [class.seleccionado]="seleccionado() === documentos.Factura"
+        (click)="seleccionar(documentos.Factura, fondo)"
+      >
+        <svg lucideFileText [size]="iconos.tamano.compacto"></svg> Factura
+      </button>
+    </div>
+    <div class="controles">
+      <button type="button" class="principal" title="Imprimir" (click)="imprimir()">
+        <svg lucidePrinter [size]="iconos.tamano.control"></svg><span>Imprimir</span>
+      </button>
+      <button type="button" class="cerrar" title="Cerrar documento" (click)="modal.close()">
+        <svg lucideX [size]="iconos.tamano.amplio"></svg>
+      </button>
+    </div>
+  </header>
+  <div #fondo class="fondo" (click)="$event.target === fondo && modal.close()">
+    <div class="hoja">
+      @if (seleccionado() === documentos.Guia) {
+        <app-guia [envio]="envio" />
+      } @else {
+        <app-factura [envio]="envio" />
+      }
+    </div>
+  </div>
+</dialog>

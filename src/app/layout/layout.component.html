@@ -1,7 +1,0 @@
-<a class="salto" href="#contenido" (click)="$event.preventDefault(); principal.focus()">
-  Ir al contenido
-</a>
-<app-barra-navegacion />
-<main #principal id="contenido" tabindex="-1">
-  <router-outlet (deactivate)="modales.cerrar()" />
-</main>
