@@ -107,6 +107,11 @@
             [id]="id"
             [formControl]="control"
             [attr.maxlength]="esDireccion ? longitudDireccion : null"
+            [mensajeLimite]="
+              esDireccion
+                ? 'La dirección admite hasta ' + longitudDireccion + ' caracteres.'
+                : undefined
+            "
             [required]="!opcional"
             [readOnly]="bloqueado"
             [attr.tabindex]="bloqueado ? -1 : null"

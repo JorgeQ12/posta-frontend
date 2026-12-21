@@ -1,6 +1,7 @@
-import { HttpClient, HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { catchError, of, throwError } from 'rxjs';
+import { EN_SEGUNDO_PLANO } from '../../../core/config/http.config';
 import type {
   Envio,
   Paquete,
@@ -32,8 +33,10 @@ export class AdmisionService {
   }
 
   /** Cotiza el paquete sin reservar un número de guía. */
-  cotizar(paquete: Paquete) {
-    return this.http.post<Cotizacion>(ENDPOINTS_ADMISION.cotizar, paquete);
+  cotizar(paquete: Paquete, segundoPlano = false) {
+    return this.http.post<Cotizacion>(ENDPOINTS_ADMISION.cotizar, paquete, {
+      context: new HttpContext().set(EN_SEGUNDO_PLANO, segundoPlano),
+    });
   }
 
   /** Solicita el registro de la venta con el importe aceptado y recibe la guía asignada. */

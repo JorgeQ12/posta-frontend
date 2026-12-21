@@ -1,4 +1,4 @@
-import { REMITENTE } from '../../constants/nuevo-envio.constants';
+import { LONGITUD_DIRECCION, REMITENTE } from '../../constants/nuevo-envio.constants';
 import { TIPOS_DOCUMENTO } from '../../../../shared/constants/documentos.constants';
 import {
   afterNextRender,
@@ -109,7 +109,7 @@ export class DatosPersonaComponent implements OnInit {
   readonly rol = input.required<RolPersona>();
   readonly ciudades = input.required<Ciudad[]>();
   readonly esOrigen = computed(() => this.rol() === REMITENTE);
-  protected readonly longitudDireccion = 150;
+  protected readonly longitudDireccion = LONGITUD_DIRECCION;
   protected readonly tiposDocumento = [
     { valor: TIPOS_DOCUMENTO.cc, nombre: 'Cédula de ciudadanía' },
     { valor: TIPOS_DOCUMENTO.ce, nombre: 'Cédula de extranjería' },

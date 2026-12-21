@@ -37,21 +37,21 @@
               type="button"
               class="enlace"
               [disabled]="ocupado()"
-              [attr.aria-label]="'Ver guía del envío ' + venta.numeroGuia"
+              [attr.aria-label]="'Imprimir guía del envío ' + venta.numeroGuia"
               (click)="abrir.emit({ numeroGuia: venta.numeroGuia, tipo: documentos.Guia })"
             >
               <svg lucidePackage [size]="iconos.tamano.indicador" aria-hidden="true"></svg>
-              Guía
+              Imprimir guía
             </button>
             <button
               type="button"
               class="enlace"
               [disabled]="ocupado()"
-              [attr.aria-label]="'Ver factura del envío ' + venta.numeroGuia"
+              [attr.aria-label]="'Imprimir factura del envío ' + venta.numeroGuia"
               (click)="abrir.emit({ numeroGuia: venta.numeroGuia, tipo: documentos.Factura })"
             >
               <svg lucideFileText [size]="iconos.tamano.indicador" aria-hidden="true"></svg>
-              Factura
+              Imprimir factura
             </button>
           </div>
         </td>

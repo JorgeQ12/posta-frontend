@@ -1,6 +1,6 @@
 import { TIPOS_DOCUMENTO } from '../../../shared/constants/documentos.constants';
 import { FORMATO } from '../../../shared/constants/formato.constants';
-import { PASO, UNIDAD, type Unidad } from '../constants/nuevo-envio.constants';
+import { LONGITUD_DIRECCION, PASO, UNIDAD, type Unidad } from '../constants/nuevo-envio.constants';
 import { inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ValidatorFn, Validators } from '@angular/forms';
@@ -64,7 +64,14 @@ export class BorradorEnvioService {
       segundoApellido: ['', opcional],
       telefono: ['', [Validators.required, Validators.pattern(/^\d+$/)]],
       idCiudad: ['', Validators.required],
-      direccion: ['', [Validators.required, Validators.pattern(direccionValida)]],
+      direccion: [
+        '',
+        [
+          Validators.required,
+          Validators.maxLength(LONGITUD_DIRECCION),
+          Validators.pattern(direccionValida),
+        ],
+      ],
     });
   }
 

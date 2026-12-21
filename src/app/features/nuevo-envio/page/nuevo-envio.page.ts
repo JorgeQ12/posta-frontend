@@ -5,17 +5,19 @@ import {
   Component,
   computed,
   DestroyRef,
+  DOCUMENT,
   effect,
   ElementRef,
   inject,
   Injector,
   signal,
   type TemplateRef,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { LucideArrowRight, LucideCheck, LucideEraser, LucidePackage } from '@lucide/angular';
 import { ICONOS } from '../../../shared/config/iconos.config';
-import { finalize, map, type Subscription, switchMap, timer } from 'rxjs';
+import { finalize, interval, map, type Subscription, switchMap, timer } from 'rxjs';
 import { ModalService } from '../../../shared/components/modal/services/modal.service';
 import { EstadoVacioComponent } from '../../../shared/components/estado-vacio/estado-vacio.component';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
@@ -29,7 +31,7 @@ import { DatosPersonaComponent } from '../components/datos-persona/datos-persona
 import { DesgloseCobroComponent } from '../components/desglose-cobro/desglose-cobro.component';
 import { RevisionEnvioComponent } from '../components/revision-envio/revision-envio.component';
 import { VentaConfirmadaComponent } from '../components/venta-confirmada/venta-confirmada.component';
-import { PASO, ROLES_PERSONA } from '../constants/nuevo-envio.constants';
+import { INTERVALO_TARIFA_MS, PASO, ROLES_PERSONA } from '../constants/nuevo-envio.constants';
 import type { Ciudad, RolPersona } from '../models/registro-envio.model';
 import { AdmisionService } from '../services/admision.service';
 import { BorradorEnvioService, leerPaquete } from '../services/borrador-envio.service';
@@ -60,6 +62,9 @@ export class NuevoEnvioPage {
   private readonly admision = inject(AdmisionService);
   private readonly tarifas = inject(TarifasService);
   private consultaTarifa?: Subscription;
+  private tarifaAutomatica?: Tarifa;
+  private readonly documento = inject(DOCUMENT);
+  private readonly confirmarVenta = viewChild.required<TemplateRef<unknown>>('confirmarVenta');
   private readonly destruir = inject(DestroyRef);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly inyector = inject(Injector);
@@ -120,19 +125,33 @@ export class NuevoEnvioPage {
   constructor() {
     this.tarifas.cambios$.pipe(takeUntilDestroyed(this.destruir)).subscribe((tarifa) => {
       this.consultaTarifa?.unsubscribe();
-      this.aplicarTarifa(tarifa);
+      this.aplicarTarifa(tarifa, true);
     });
     this.cargarTarifa();
     this.cargarCiudades();
+
+    // Los cambios directos en la base de datos no generan un aviso entre pestañas.
+    interval(INTERVALO_TARIFA_MS)
+      .pipe(takeUntilDestroyed(this.destruir))
+      .subscribe(() => {
+        if (
+          !this.documento.hidden &&
+          this.paqueteValido() &&
+          (this.cotizacion() || this.excedido())
+        ) {
+          this.actualizarTarifa();
+        }
+      });
 
     // Tanto al editar el paquete como al cambiar la tarifa se cancela la cotización anterior.
     let paqueteAnterior = this.paquete();
     effect((limpiar) => {
       const paquete = this.paquete();
       const tarifa = this.tarifa();
+      const cambioPaquete = paquete !== paqueteAnterior;
       this.cotizacion.set(null);
       this.errorPrecio.set(null);
-      if (paquete !== paqueteAnterior) {
+      if (cambioPaquete) {
         paqueteAnterior = paquete;
         this.precioAnterior.set(null);
       }
@@ -140,53 +159,61 @@ export class NuevoEnvioPage {
 
       // Un tope antiguo no debe impedir descubrir que otro operador lo aumentó.
       if (excedeLimites(paquete, tarifa)) {
+        if (!cambioPaquete) return;
         const espera = timer(250).subscribe(() => this.cargarTarifa(tarifa));
         limpiar(() => espera.unsubscribe());
         return;
       }
 
+      const segundoPlano = !cambioPaquete && tarifa === this.tarifaAutomatica;
       const consulta = timer(250)
-        .pipe(switchMap(() => this.admision.cotizar(paquete)))
+        .pipe(switchMap(() => this.admision.cotizar(paquete, segundoPlano)))
         .subscribe({
           next: (cotizacion) => {
             if (this.tarifa() !== tarifa || this.paquete() !== paquete) return;
             if (cotizacion.idTarifa !== tarifa.idTarifa) {
               if (cotizacion.idTarifa < tarifa.idTarifa) this.errorPrecio.set({});
-              else this.cargarTarifa(tarifa, cotizacion.idTarifa);
+              else this.cargarTarifa(tarifa, { idCotizado: cotizacion.idTarifa, segundoPlano });
               return;
             }
             this.errorTarifa.set(false);
             if (cotizacion.total === this.precioAnterior()) this.precioAnterior.set(null);
             this.cotizacion.set(cotizacion);
             if (estimarCobro(paquete, tarifa)?.total !== cotizacion.total) {
-              this.cargarTarifa(tarifa);
+              this.cargarTarifa(tarifa, { segundoPlano });
             }
           },
           error: (error: HttpErrorResponse) => {
             if (this.tarifa() !== tarifa || this.paquete() !== paquete) return;
             this.errorPrecio.set({ detalle: error.error?.detail });
-            if (error.status === HttpStatusCode.UnprocessableEntity) this.cargarTarifa(tarifa);
+            if (error.status === HttpStatusCode.UnprocessableEntity)
+              this.cargarTarifa(tarifa, { segundoPlano });
           },
         });
       limpiar(() => consulta.unsubscribe());
     });
   }
 
-  /** Al volver a la pestaña, recoge cambios hechos desde otros equipos. */
+  /** Evita solapar la revisión periódica con una consulta en curso o el registro de la venta. */
   protected actualizarTarifa() {
     const previa = this.tarifa();
-    if (previa && !this.guardando() && !this.venta()) this.cargarTarifa(previa);
+    if (!previa || this.guardando() || this.venta() || this.consultando()) return;
+    if (this.consultaTarifa && !this.consultaTarifa.closed) return;
+    this.cargarTarifa(previa, { segundoPlano: true });
   }
 
   /** Consulta la tarifa al abrir el borrador o cuando la cotización indica un cambio. */
-  cargarTarifa(anterior?: Tarifa, idCotizado?: number) {
+  cargarTarifa(
+    anterior?: Tarifa,
+    { idCotizado, segundoPlano = false }: { idCotizado?: number; segundoPlano?: boolean } = {},
+  ) {
     this.consultaTarifa?.unsubscribe();
-    this.errorTarifa.set(false);
+    if (!segundoPlano) this.errorTarifa.set(false);
     const paquete = this.paquete();
     const sigueVigente = () =>
       !anterior || (this.tarifa() === anterior && this.paquete() === paquete);
     this.consultaTarifa = this.tarifas
-      .vigente()
+      .vigente(segundoPlano)
       .pipe(takeUntilDestroyed(this.destruir))
       .subscribe({
         next: (tarifa) => {
@@ -197,18 +224,29 @@ export class NuevoEnvioPage {
             return;
           }
           if (anterior && mismaTarifa(anterior, tarifa)) return;
-          this.aplicarTarifa(tarifa);
+          this.aplicarTarifa(tarifa, segundoPlano);
         },
         error: () => {
-          if (sigueVigente()) this.errorTarifa.set(true);
+          if (!sigueVigente()) return;
+          if (!segundoPlano) this.errorTarifa.set(true);
+          else if (idCotizado != null) this.errorPrecio.set({});
         },
       });
   }
 
   /** Invalida el cobro anterior y conserva los datos si los nuevos topes exigen corregir el paquete. */
-  private aplicarTarifa(tarifa: Tarifa) {
+  private aplicarTarifa(tarifa: Tarifa, segundoPlano: boolean) {
     const version = this.tarifa()?.idTarifa;
     if (version != null && tarifa.idTarifa < version) return;
+    this.tarifaAutomatica = segundoPlano ? tarifa : undefined;
+    if (
+      version != null &&
+      !this.guardando() &&
+      this.modales.plantilla() === this.confirmarVenta()
+    ) {
+      this.modales.cerrar();
+      this.totalPorConfirmar.set(null);
+    }
     this.errorTarifa.set(false);
     if (this.paso() !== PASO.cotizacion && this.precioAnterior() === null) {
       this.precioAnterior.set(this.cotizacion()?.total ?? null);
@@ -297,7 +335,7 @@ export class NuevoEnvioPage {
   }
 
   /** Valida el paso activo antes de avanzar o solicitar el registro de la venta. */
-  avanzar(evento: Event, confirmacion: TemplateRef<unknown>) {
+  avanzar(evento: Event) {
     evento.preventDefault();
     if (this.avanceBloqueado() || this.venta()) return;
     if (this.paso() === PASO.personas) {
@@ -327,7 +365,7 @@ export class NuevoEnvioPage {
     }
     if (this.borrador.formulario.valid) {
       this.totalPorConfirmar.set(precio.total);
-      this.modales.abrir(confirmacion);
+      this.modales.abrir(this.confirmarVenta());
     }
   }
 
@@ -346,6 +384,7 @@ export class NuevoEnvioPage {
       return;
     }
     const tarifaAceptada = this.tarifa();
+    this.consultaTarifa?.unsubscribe();
     this.guardando.set(true);
     this.errorVenta.set(null);
     this.admision

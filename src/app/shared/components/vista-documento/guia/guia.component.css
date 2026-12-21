@@ -27,8 +27,8 @@
 }
 .paquete {
   display: grid;
-  grid-template-columns: 0.75fr 1.4fr 1fr;
-  gap: 18px;
+  grid-template-columns: 0.65fr 1.35fr 1fr 1fr;
+  gap: var(--espacio-3);
   border-block: 1px solid var(--papel-linea);
   padding-block: 18px;
 }
@@ -66,12 +66,11 @@ figcaption {
     width: var(--ancho-compacto);
   }
   .paquete {
-    grid-template-columns: 1fr 2fr;
+    grid-template-columns: 1fr 1.45fr;
     gap: 13px;
     padding-block: var(--espacio-4);
   }
   .paquete div:last-child {
-    grid-column: 1 / -1;
     text-align: left;
   }
   .paquete dd {

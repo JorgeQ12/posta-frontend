@@ -1,6 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { DestroyRef, inject, Injectable } from '@angular/core';
 import { Subject, tap } from 'rxjs';
+import { EN_SEGUNDO_PLANO } from '../../../core/config/http.config';
 import { ENDPOINTS_TARIFAS } from '../config/tarifas.endpoints';
 import type { Tarifa } from '../models/tarifa.model';
 
@@ -23,8 +24,10 @@ export class TarifasService {
   }
 
   /** Obtiene los parámetros actuales para estimar precios y comprobar topes. */
-  vigente() {
-    return this.http.get<Tarifa>(ENDPOINTS_TARIFAS.vigente);
+  vigente(segundoPlano = false) {
+    return this.http.get<Tarifa>(ENDPOINTS_TARIFAS.vigente, {
+      context: new HttpContext().set(EN_SEGUNDO_PLANO, segundoPlano),
+    });
   }
 
   /** Guarda la tarifa y comunica la versión confirmada a esta pestaña y a las demás. */

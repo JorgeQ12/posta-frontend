@@ -40,7 +40,7 @@
   width: 16%;
 }
 .ventas thead th:last-child {
-  width: 21%;
+  width: 11.5rem;
 }
 .ventas :is(td, th):nth-child(n + 4) {
   text-align: right;
@@ -74,11 +74,12 @@
   align-items: center;
 }
 .documentos {
-  justify-content: flex-end;
-  gap: 14px;
+  flex-direction: column;
+  align-items: flex-end;
 }
 .documentos .enlace {
   gap: 7px;
+  min-height: 2rem;
   font-size: 0.875rem;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
@@ -165,12 +166,22 @@
   .ventas td:last-child {
     grid-column: 1 / -1;
   }
+  .documentos {
+    flex-direction: row;
+    gap: var(--espacio-2);
+  }
   .documentos .enlace {
     min-height: 2.75rem;
     flex: 1;
     border: 1px solid var(--linea);
     border-radius: var(--radio-control);
     background: var(--superficie);
+  }
+}
+@media (max-width: 390px) {
+  .documentos {
+    flex-direction: column;
+    align-items: stretch;
   }
 }
 @media (max-width: 450px) {

@@ -46,7 +46,7 @@
     novalidate
     [class.personas]="paso() === pasos.personas"
     [attr.aria-busy]="guardando()"
-    (submit)="avanzar($event, confirmarVenta)"
+    (submit)="avanzar($event)"
   >
     @if (paso() === pasos.cotizacion) {
       <app-datos-paquete

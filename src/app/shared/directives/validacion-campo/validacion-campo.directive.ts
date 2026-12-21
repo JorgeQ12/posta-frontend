@@ -70,7 +70,7 @@ export class ValidacionCampoDirective implements AfterViewInit, OnChanges {
     const inmediato = this.mensajeInmediato();
     if (inmediato) return { tipo: ErrorCampo.Invalido, texto: inmediato };
     if (this.omitirValidacion()) return null;
-    if (this.limiteSuperado() || control.hasError('max')) {
+    if (this.limiteSuperado() || control.hasError('max') || control.hasError('maxlength')) {
       return { tipo: ErrorCampo.Limite, texto: this.mensajeLimite() ?? this.mensajeInvalido() };
     }
     if (!control.touched || !control.invalid) return null;

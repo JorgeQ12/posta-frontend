@@ -73,13 +73,20 @@ En VS Code, el perfil `ng serve` de [.vscode/launch.json](.vscode/launch.json) e
 
 ### 3. Probar el recorrido
 
-Obtén las credenciales de desarrollo siguiendo el [README del backend](https://github.com/JorgeQ12/posta-backend#readme). Entra como `operador` y abre **Nuevo envío**.
+En una base local nueva, usa las [cuentas de demostración de Seguridad](https://github.com/JorgeQ12/posta-backend#cuentas-de-demostración-local). Configura estos valores en el archivo privado del backend antes del primer arranque. Son ejemplos públicos para desarrollo.
+
+| Usuario | Contraseña de ejemplo | Recorrido |
+|---|---|---|
+| `operador` | `PostaLocal!Operador7` | Venta completa y edición de tarifas. |
+| `consulta` | `PostaLocal!Consulta7` | Cotización, historial y reimpresión. |
+
+Si la cuenta ya existía, conserva su contraseña anterior. Entra como `operador` y abre **Nuevo envío**.
 
 1. Ingresa el peso en kg y el valor declarado en pesos enteros. Escribe las dimensiones en centímetros o selecciona metros. Revisa el total y continúa.
 2. Para cada persona, elige el tipo de documento y escribe el número. Si tiene envíos anteriores, revisa los datos de su última guía. Usa **Editar datos** para corregirlos en este envío. Si es un cliente nuevo, completa sus datos.
 3. Confirma el teléfono y la dirección. Si necesitas elegir otra ciudad, abre el selector y busca por nombre. Puedes escribirlo sin tildes.
 4. Revisa el remitente, el destinatario y el paquete. Corrige los datos que hagan falta y confirma el importe de la venta.
-5. En **Venta confirmada** puedes ver la guía y la factura. El visor permite cambiar de documento e imprimirlo. Cuando termines, pulsa **Nuevo envío**. Ambos documentos quedan disponibles en **Ventas**.
+5. En **Venta confirmada**, selecciona **Imprimir guía** o **Generar factura**. El visor permite cambiar de documento e imprimirlo. La guía incluye el volumen registrado en la venta. Cuando termines, pulsa **Nuevo envío**. Puedes reimprimir ambos documentos desde **Ventas**.
 
 Para descartar un borrador, pulsa **Limpiar datos** y confirma. Las ventas registradas se conservan.
 
@@ -244,7 +251,7 @@ En **Tarifas → Editar tarifa**, modifica el flete, los kilos incluidos, el pre
 
 En los precios, el punto separa grupos de tres cifras y la coma indica decimales. Por ejemplo, `45.000,25` representa 45 mil pesos y 25 centavos. El valor declarado se ingresa en pesos enteros.
 
-Al guardar, Posta comunica la tarifa vigente a las pestañas del mismo navegador. Si el cambio viene de otro equipo, **Nuevo envío** consulta los parámetros al recuperar el foco y vuelve a comprobar los límites antes de descartar un paquete. Admisión recalcula el precio al registrar la venta. Las ventas anteriores conservan sus importes.
+Al guardar, Posta comunica la tarifa vigente a las pestañas del mismo navegador. Con una cotización visible, **Nuevo envío** revisa la tarifa cada cinco segundos para detectar cambios hechos desde otro equipo o directamente en la base. También consulta al recuperar el foco. Admisión recalcula el precio antes de asignar una guía. Las ventas anteriores conservan sus importes.
 
 ```mermaid
 sequenceDiagram
@@ -287,7 +294,7 @@ En **Tarifas**, [FormularioTarifaComponent](src/app/features/tarifas/components/
 
 Las confirmaciones de venta, limpieza del formulario y cierre de sesión comparten [ModalService](src/app/shared/components/modal/services/modal.service.ts) y [ModalComponent](src/app/shared/components/modal/modal.component.ts). Cada pantalla define el texto y el icono en su plantilla HTML. El servicio muestra una confirmación a la vez y el componente bloquea los botones mientras responde el servidor. La venta confirmada y el visor de documentos conservan sus propias acciones.
 
-El [interceptor de carga](src/app/core/interceptors/carga.interceptor.ts) registra cada solicitud de `HttpClient` en [CargaService](src/app/core/services/carga.service.ts). Mientras haya peticiones pendientes, un indicador centrado sobre un fondo semitransparente bloquea la interacción, incluso durante las búsquedas y cotizaciones automáticas. Al terminar, fallar o cancelarse la última petición, el diálogo se cierra y devuelve el foco al control anterior si sigue disponible.
+El [interceptor de carga](src/app/core/interceptors/carga.interceptor.ts) registra las solicitudes interactivas en [CargaService](src/app/core/services/carga.service.ts). Mientras haya peticiones pendientes, un indicador centrado sobre un fondo semitransparente bloquea la interacción, incluso durante las búsquedas y cotizaciones automáticas. Al terminar, fallar o cancelarse la última petición, el diálogo se cierra y devuelve el foco al control anterior si sigue disponible. La comprobación periódica de la tarifa transcurre en segundo plano para que el operador pueda seguir escribiendo.
 
 Los fallos de red y los errores de servidor usan el modal compartido.
 
@@ -954,9 +961,9 @@ curl -sS --ca-native -X DELETE "$seguridad/api/v1/sesion" \
 npm test -- --watch=false
 ```
 
-Angular ejecuta la suite una vez con `@angular/build:unit-test`, Vitest y jsdom. Para mantener las pruebas activas mientras editas, usa `npm test`.
+Angular ejecuta las pruebas con Vitest y jsdom. Las peticiones HTTP se simulan en las pruebas, así que puedes ejecutarlas con las API apagadas. Para repetirlas al guardar cambios, usa `npm test`.
 
-Para medir la cobertura de las fuentes TypeScript, incluidos los archivos sin ejecutar, usa el siguiente comando. El cálculo excluye los propios `.spec.ts`.
+Para medir la cobertura de todo el TypeScript de `src/`, incluidos los archivos sin ejecutar y excluidos los propios `.spec.ts`, ejecuta el siguiente comando.
 
 ```bash
 npm test -- --watch=false --coverage --coverage-include="src/**/*.ts" --coverage-exclude="src/**/*.spec.ts" --coverage-reporters=text-summary --coverage-reporters=html --coverage-reporters=json-summary --coverage-reporters=cobertura
@@ -965,17 +972,19 @@ npm test -- --watch=false --coverage --coverage-include="src/**/*.ts" --coverage
 La terminal muestra el porcentaje de líneas, ramas, funciones y sentencias ejecutadas. Abre `coverage/admision-envios/index.html` para revisar cada archivo. La misma carpeta contiene `coverage-summary.json` y `cobertura-coverage.xml` para automatizar el seguimiento.
 
 <details>
-<summary>Ver los ocho archivos de pruebas y los casos que cubren</summary>
+<summary>Ver qué se prueba en cada flujo</summary>
 
 | Archivo | Qué comprueba |
 |---|---|
-| [Navegación](src/app/app.component.spec.ts) | Acceso con sesión activa aunque falten los permisos, reutilización al cambiar de página y redirección a Ingreso ante una sesión vencida o un `401`. |
-| [Nuevo envío](src/app/features/nuevo-envio/page/nuevo-envio.page.spec.ts) | Cambio de unidad durante una cotización, actualización de la tarifa, prevención del doble registro y confirmación de un nuevo total. |
+| [Ingreso y navegación](src/app/app.component.spec.ts) | Validación de credenciales, doble envío del formulario, acceso con sesión activa y reintento al cerrar sesión. |
+| [Sesión y solicitudes HTTP](src/app/core/interceptors/sesion.interceptor.spec.ts) | Vencimiento, cambios entre pestañas, respuestas tardías, indicador de carga y avisos de conexión. |
+| [Nuevo envío](src/app/features/nuevo-envio/page/nuevo-envio.page.spec.ts) | Búsqueda y edición de clientes, selección de ciudades por teclado, borrador, cambios de tarifa y confirmación de la venta sin duplicados. |
 | [Cotización](src/app/features/nuevo-envio/utils/cotizacion.utils.spec.ts) | Precios para 4, 8 y 15 kg, fracciones de kilo, cambio de rango, topes y estimación con medidas incompletas. |
 | [Paquete](src/app/features/nuevo-envio/validators/paquete.validator.spec.ts) | Conversión de centímetros a metros y medidas positivas. |
 | [Personas](src/app/features/nuevo-envio/validators/persona.validator.spec.ts) | Número de documento, ceros iniciales, letras acentuadas y direcciones. |
-| [Tarifas](src/app/features/tarifas/page/tarifas.page.spec.ts) | Edición de precios, IVA y recargos, conflictos entre versiones y cancelación de lecturas pendientes. |
-| [Ventas](src/app/features/ventas/page/ventas.page.spec.ts) | Paginación, búsqueda histórica, validación del número de guía, errores y reintento de la consulta. |
+| [Importes y medidas](src/app/shared/directives/numero/numero.directive.spec.ts) | Separadores de miles, decimales, pegado de valores y mensajes al corregir un campo. |
+| [Tarifas](src/app/features/tarifas/page/tarifas.page.spec.ts) | Edición de precios e IVA, división y unión de rangos, límites inválidos, conflictos de versión y errores de acceso. |
+| [Ventas](src/app/features/ventas/page/ventas.page.spec.ts) | Paginación, filtros por prefijo, cancelación de búsquedas y conservación de todos los dígitos al consultar e imprimir. |
 | [QR](src/app/shared/components/vista-documento/factura/utils/codigo-qr.utils.spec.ts) | Estabilidad del código al reimprimir y cambios al modificar la guía o el importe. |
 
 </details>
@@ -1051,12 +1060,14 @@ Angular_Admision_Envios/
 │   │   │   └── rutas.config.ts
 │   │   ├── core/
 │   │   │   ├── config/
+│   │   │   │   ├── http.config.ts
 │   │   │   │   └── sesion.endpoints.ts
 │   │   │   ├── guards/
 │   │   │   │   └── sesion.guard.ts
 │   │   │   ├── interceptors/
 │   │   │   │   ├── carga.interceptor.ts
 │   │   │   │   ├── errores.interceptor.ts
+│   │   │   │   ├── sesion.interceptor.spec.ts
 │   │   │   │   └── sesion.interceptor.ts
 │   │   │   ├── models/
 │   │   │   │   └── sesion.model.ts
@@ -1233,6 +1244,7 @@ Angular_Admision_Envios/
 │   │   │   │   ├── numero/
 │   │   │   │   │   ├── enums/
 │   │   │   │   │   │   └── tipo-numero.enum.ts
+│   │   │   │   │   ├── numero.directive.spec.ts
 │   │   │   │   │   └── numero.directive.ts
 │   │   │   │   └── validacion-campo/
 │   │   │   │       ├── components/

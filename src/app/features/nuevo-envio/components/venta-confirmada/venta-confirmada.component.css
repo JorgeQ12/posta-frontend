@@ -65,8 +65,9 @@ dd {
 .principal {
   grid-column: 1 / -1;
 }
-@media (max-width: 360px) {
+@media (max-width: 400px) {
   .documentos {
+    grid-template-columns: 1fr;
     gap: var(--espacio-2);
   }
   .documentos button {
