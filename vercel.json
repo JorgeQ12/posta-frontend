@@ -1,0 +1,50 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/admision-envios/browser",
+  "headers": [
+    {
+      "source": "/api/:path*",
+      "headers": [
+        { "key": "Cache-Control", "value": "private, no-store" },
+        { "key": "x-vercel-enable-rewrite-caching", "value": "0" }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/v1/sesion",
+      "destination": "https://posta-seguridad.onrender.com/api/v1/sesion"
+    },
+    {
+      "source": "/api/v1/tarifas/vigente",
+      "destination": "https://posta-tarifas.onrender.com/api/v1/tarifas/vigente"
+    },
+    {
+      "source": "/api/v1/envios/cotizacion",
+      "destination": "https://posta-tarifas.onrender.com/api/v1/envios/cotizacion"
+    },
+    {
+      "source": "/api/v1/ciudades",
+      "destination": "https://posta-admision.onrender.com/api/v1/ciudades"
+    },
+    {
+      "source": "/api/v1/envios",
+      "destination": "https://posta-admision.onrender.com/api/v1/envios"
+    },
+    {
+      "source": "/api/v1/envios/:numeroGuia([0-9]+)",
+      "destination": "https://posta-admision.onrender.com/api/v1/envios/:numeroGuia"
+    },
+    {
+      "source": "/api/v1/reportes/ventas",
+      "destination": "https://posta-admision.onrender.com/api/v1/reportes/ventas"
+    },
+    { "source": "/ingreso", "destination": "/index.html" },
+    { "source": "/nuevo-envio", "destination": "/index.html" },
+    { "source": "/ventas", "destination": "/index.html" },
+    { "source": "/tarifas", "destination": "/index.html" }
+  ]
+}

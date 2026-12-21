@@ -254,7 +254,8 @@ Angular_Admision_Envios/
 ├── README.md
 ├── tsconfig.app.json
 ├── tsconfig.json
-└── tsconfig.spec.json
+├── tsconfig.spec.json
+└── vercel.json
 ```
 
 </details>
@@ -284,7 +285,11 @@ cd Angular_Admision_Envios
 npm ci
 ```
 
-En otra terminal, sigue el [README del backend](https://github.com/JorgeQ12/posta-backend#readme) para preparar los certificados, las cuentas de demostración y los servicios de Docker Compose. Comprueba que abre [Swagger local](https://localhost:7443/swagger/index.html).
+En otra terminal, desde la carpeta de [posta-backend](https://github.com/JorgeQ12/posta-backend#readme), inicia Docker Compose y espera a que abra [Swagger local](https://localhost:7443/swagger/index.html). Arranca Angular después de que el backend genere el certificado local.
+
+```bash
+docker compose up -d --build
+```
 
 Desde la carpeta del frontend inicia Angular.
 
@@ -305,6 +310,7 @@ Abre [Posta en desarrollo](https://localhost:4200). En VS Code, el perfil `ng se
 | [environment.ts](src/environments/environment.ts) y [environment.development.ts](src/environments/environment.development.ts) | `apiUrl` vale `/api/v1` en ambos entornos. El perfil de desarrollo sustituye el archivo de producción y establece `production: false`. Todo el contenido de los dos archivos es público. |
 | [proxy.conf.mjs](proxy.conf.mjs) | Reenvía `/api/**` desde `https://localhost:4200` a `https://localhost:7443`, verifica el certificado del destino y adapta el encabezado `Origin` del servidor local de Angular. |
 | `POSTA_CA` | Variable opcional del proceso de desarrollo. El proxy usa el primer certificado disponible entre esa ruta, `../.local/ca.crt` y `../posta-backend/.local/ca.crt`. Tras cambiarla, reinicia `npm start`. |
+| [vercel.json](vercel.json) | Publica la compilación estática y reenvía las rutas de la API a los tres servicios de Render. El proxy de `ng serve` solo se utiliza en desarrollo. |
 | Docker Compose del backend | La entrada HTTPS usa `127.0.0.1:7443` hacia el puerto `443` del proxy. PostgreSQL se publica en `127.0.0.1:5449` hacia el puerto `5432` del contenedor. |
 | Conexiones del backend | Las claves `ConnectionStrings:Lectura` y `ConnectionStrings:Escritura` corresponden a `ConnectionStrings__Lectura` y `ConnectionStrings__Escritura` en Compose. Las credenciales de `admision_envios` pertenecen a los servicios. |
 
@@ -838,16 +844,22 @@ npm run build
 
 La compilación de producción genera los archivos de `dist/admision-envios/browser/` con hash en los nombres. El presupuesto inicial advierte a partir de 500 kB y falla por encima de 1 MB. Cada hoja de estilos de componente tiene umbrales de 4 kB y 8 kB. Para recompilar con el perfil de desarrollo al guardar, usa `npm run watch`.
 
-Publica el contenido de `browser/` en un servidor estático con HTTPS. Las reglas de la API tienen prioridad sobre la regla de navegación de Angular. Conserva los parámetros de consulta y la ruta completa al reenviar las peticiones.
+### Vercel y Render
+
+Importa el repositorio en Vercel con `main` como rama de producción, la raíz del repositorio y Node.js 24.x. [vercel.json](vercel.json) selecciona el perfil estático **Other**, instala con `npm ci`, ejecuta `npm run build` y publica `dist/admision-envios/browser`. Conserva esos ajustes al importar.
+
+Angular llama a `/api/v1` en el mismo dominio HTTPS. Las [reescrituras de Vercel](https://vercel.com/docs/routing/rewrites) conservan la ruta y los parámetros de consulta. Los destinos son fijos y solo el número de guía admite un segmento variable de dígitos.
 
 | Ruta pública | Destino |
 |---|---|
-| `/api/v1/sesion` | Seguridad |
-| `/api/v1/tarifas/vigente` y `/api/v1/envios/cotizacion` | Tarifas |
-| Resto de `/api/v1/` | Admisión |
-| Rutas de la aplicación sin archivo físico | `index.html` |
+| `/api/v1/sesion` | `https://posta-seguridad.onrender.com` |
+| `/api/v1/tarifas/vigente` y `/api/v1/envios/cotizacion` | `https://posta-tarifas.onrender.com` |
+| `/api/v1/ciudades`, `/api/v1/envios`, `/api/v1/envios/{numeroGuia}` y `/api/v1/reportes/ventas` | `https://posta-admision.onrender.com` |
+| `/`, `/ingreso`, `/nuevo-envio`, `/ventas` y `/tarifas` | `index.html` |
 
-Configura en los tres servicios el origen HTTPS público de la aplicación. El proxy de desarrollo solo participa en `ng serve`. Este repositorio entrega el cliente estático y no incluye una canalización de CI/CD. El despliegue de las API se gestiona en [posta-backend](https://github.com/JorgeQ12/posta-backend).
+En las tres API de [posta-backend](https://github.com/JorgeQ12/posta-backend) configura `OrigenPermitido` con el origen HTTPS estable de producción, sin barra final. Los dominios de vista previa tienen otro origen y las API pueden rechazar sus escrituras con `403`. Las reglas dejan intactos `Origin` y la cookie `__Host-sesion`, desactivan la caché de la API y mantienen fuera del frontend las claves JWT y las credenciales de PostgreSQL.
+
+Tras desplegar, abre `/ventas` directamente, inicia sesión y recarga. Verifica que `GET /api/v1/sesion` devuelve `200` con la sesión y `401` después de cerrarla. Comprueba una cotización y la paginación de ventas desde el mismo dominio.
 
 ## 🛠️ Dependencias y librerías
 
