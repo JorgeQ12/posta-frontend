@@ -6,7 +6,7 @@
 
 **Aplicación web para cotizar paquetes, registrar ventas e imprimir documentos**
 
-[Abrir Posta](https://angular-admision-envios.vercel.app)
+[Abrir Posta](https://posta-envios.vercel.app)
 
 `Angular 22` &nbsp; `TypeScript 6` &nbsp; `Signals` &nbsp; `Vitest` &nbsp; `Vercel`
 
@@ -18,7 +18,7 @@ Posta permite al operador informar el precio de un envío antes de pedir los dat
 
 | Cliente web | Servicios | Contrato |
 |---|---|---|
-| [Angular_Admision_Envios](https://github.com/JorgeQ12/Angular_Admision_Envios) | [posta-backend](https://github.com/JorgeQ12/posta-backend) | [Seguridad](https://github.com/JorgeQ12/posta-backend/blob/main/DOTNET_Seguridad_MS/DOTNET_Seguridad.Api/wwwroot/openapi.yaml) · [Tarifas](https://github.com/JorgeQ12/posta-backend/blob/main/DOTNET_Tarifas_Envios_MS/DOTNET_Tarifas_Envios.Api/wwwroot/openapi.yaml) · [Admisión](https://github.com/JorgeQ12/posta-backend/blob/main/DOTNET_Admision_Envios_MS/DOTNET_Admision_Envios.Api/wwwroot/openapi.yaml) |
+| [posta-frontend](https://github.com/JorgeQ12/posta-frontend) | [posta-backend](https://github.com/JorgeQ12/posta-backend) | [Seguridad](https://github.com/JorgeQ12/posta-backend/blob/main/DOTNET_Seguridad_MS/DOTNET_Seguridad.Api/wwwroot/openapi.yaml) · [Tarifas](https://github.com/JorgeQ12/posta-backend/blob/main/DOTNET_Tarifas_Envios_MS/DOTNET_Tarifas_Envios.Api/wwwroot/openapi.yaml) · [Admisión](https://github.com/JorgeQ12/posta-backend/blob/main/DOTNET_Admision_Envios_MS/DOTNET_Admision_Envios.Api/wwwroot/openapi.yaml) |
 
 <a id="inicio-local"></a>
 
@@ -45,7 +45,7 @@ Si todavía no tienes el código, clona los dos repositorios.
 
 ```bash
 git clone https://github.com/JorgeQ12/posta-backend.git
-git clone https://github.com/JorgeQ12/Angular_Admision_Envios.git
+git clone https://github.com/JorgeQ12/posta-frontend.git
 ```
 
 1. Prepara PostgreSQL y completa manualmente el `appsettings.Local.json` de cada proyecto `.Api` siguiendo el [README del backend](https://github.com/JorgeQ12/posta-backend#readme). Mantén en el servidor las credenciales, las claves JWT y las cadenas de conexión.
@@ -57,7 +57,7 @@ git clone https://github.com/JorgeQ12/Angular_Admision_Envios.git
 Desde la carpeta en la que clonaste los repositorios, ejecuta lo siguiente.
 
 ```bash
-cd Angular_Admision_Envios
+cd posta-frontend
 npm ci
 npm start
 ```
@@ -969,7 +969,7 @@ Para medir la cobertura de todo el TypeScript de `src/`, incluidos los archivos 
 npm test -- --watch=false --coverage --coverage-include="src/**/*.ts" --coverage-exclude="src/**/*.spec.ts" --coverage-reporters=text-summary --coverage-reporters=html --coverage-reporters=json-summary --coverage-reporters=cobertura
 ```
 
-La terminal muestra el porcentaje de líneas, ramas, funciones y sentencias ejecutadas. Abre `coverage/admision-envios/index.html` para revisar cada archivo. La misma carpeta contiene `coverage-summary.json` y `cobertura-coverage.xml` para automatizar el seguimiento.
+La terminal muestra el porcentaje de líneas, ramas, funciones y sentencias ejecutadas. Abre `coverage/posta-frontend/index.html` para revisar cada archivo. La misma carpeta contiene `coverage-summary.json` y `cobertura-coverage.xml` para automatizar el seguimiento.
 
 <details>
 <summary>Ver qué se prueba en cada flujo</summary>
@@ -1001,7 +1001,7 @@ Para comprobar la impresión, abre una venta, genera la guía y la factura y rev
 npm run build
 ```
 
-[Angular CLI](angular.json) genera los archivos estáticos con nombres versionados en `dist/admision-envios/browser/`. Para recompilar con el perfil de desarrollo al guardar, usa `npm run watch`.
+[Angular CLI](angular.json) genera los archivos estáticos con nombres versionados en `dist/posta-frontend/browser/`. Para recompilar con el perfil de desarrollo al guardar, usa `npm run watch`.
 
 | Presupuesto de compilación | Advertencia | Error |
 |---|---:|---:|
@@ -1010,7 +1010,7 @@ npm run build
 
 ### Vercel y Render
 
-Importa el repositorio en Vercel con `main` como rama de producción, la raíz del repositorio y Node.js 24.x. [vercel.json](vercel.json) selecciona el perfil estático **Other**, instala con `npm ci`, ejecuta `npm run build` y publica `dist/admision-envios/browser`. Conserva esos ajustes al importar.
+El proyecto `posta` en Vercel publica [posta-envios.vercel.app](https://posta-envios.vercel.app). Para replicar el despliegue, importa el repositorio con `main` como rama de producción, la raíz del repositorio y Node.js 24.x. [vercel.json](vercel.json) selecciona el perfil estático **Other**, instala con `npm ci`, ejecuta `npm run build` y publica `dist/posta-frontend/browser`. Conserva esos ajustes al importar.
 
 Angular llama a `/api/v1` en el mismo dominio HTTPS. Las [reescrituras de Vercel](https://vercel.com/docs/routing/rewrites) conservan la ruta y los parámetros de consulta. Los destinos son fijos y solo el número de guía admite un segmento variable de dígitos.
 
@@ -1035,7 +1035,7 @@ Tras desplegar, abre `/ventas` directamente, inicia sesión y recarga. Verifica 
 El árbol incluye las fuentes, los recursos y la configuración del repositorio. Los archivos generados por la instalación, la compilación y las pruebas se excluyen conforme a [.gitignore](.gitignore).
 
 ```text
-Angular_Admision_Envios/
+posta-frontend/
 ├── .vscode/
 │   ├── extensions.json
 │   ├── launch.json
@@ -1276,6 +1276,8 @@ Angular_Admision_Envios/
 │   ├── index.html
 │   ├── main.ts
 │   └── styles.css
+├── testing/
+│   └── dialogo.ts
 ├── .editorconfig
 ├── .gitignore
 ├── .prettierrc
@@ -1338,6 +1340,6 @@ Las fuentes Archivo e Instrument Sans se sirven desde [public/recursos](public/r
 
 ### Contacto y soporte
 
-Para informar un problema del frontend, usa el [repositorio de Angular_Admision_Envios](https://github.com/JorgeQ12/Angular_Admision_Envios). Incluye la ruta de la página, el perfil, los pasos para reproducir el problema y el estado HTTP si corresponde. Omite contraseñas, cookies y datos personales. Para errores del contrato o de persistencia, consulta [posta-backend](https://github.com/JorgeQ12/posta-backend).
+Para informar un problema del frontend, usa el [repositorio de posta-frontend](https://github.com/JorgeQ12/posta-frontend). Incluye la ruta de la página, el perfil, los pasos para reproducir el problema y el estado HTTP si corresponde. Omite contraseñas, cookies y datos personales. Para errores del contrato o de persistencia, consulta [posta-backend](https://github.com/JorgeQ12/posta-backend).
 
 [Volver al inicio rápido](#inicio-local) · [Flujos de usuario](#flujos) · [Contrato HTTP](#api)

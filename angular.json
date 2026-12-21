@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "admision-envios": {
+    "posta-frontend": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -85,10 +85,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "admision-envios:build:production"
+              "buildTarget": "posta-frontend:build:production"
             },
             "development": {
-              "buildTarget": "admision-envios:build:development"
+              "buildTarget": "posta-frontend:build:development"
             }
           },
           "defaultConfiguration": "development",

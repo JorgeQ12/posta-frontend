@@ -3,7 +3,7 @@
   "framework": null,
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist/admision-envios/browser",
+  "outputDirectory": "dist/posta-frontend/browser",
   "headers": [
     {
       "source": "/api/:path*",
