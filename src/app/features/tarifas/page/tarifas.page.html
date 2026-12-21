@@ -1,6 +1,6 @@
 <header class="titulo">
   <h1>{{ editando() ? 'Editar tarifa' : 'Tarifas' }}</h1>
-  @if (tarifa() && !editando()) {
+  @if (tarifa()?.idTarifa && !editando()) {
     <button type="button" class="principal" (click)="editar()">
       <svg lucidePencil [size]="18" aria-hidden="true"></svg>
       Editar tarifa

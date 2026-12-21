@@ -1,77 +1,77 @@
 :host {
-  padding: clamp(22px, 2vw, 32px);
-}
-:host .grilla {
-  gap: 14px 16px;
-  margin-top: 14px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-:host .campo label {
-  margin-bottom: 5px;
-}
-:host .entrada {
-  height: 44px;
+  display: block;
+  container: persona / inline-size;
 }
 :host h2 {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 22px;
-  margin-bottom: 18px;
+  gap: var(--espacio-3);
+  font-size: clamp(1.25rem, 2.4cqi, 1.625rem);
+  margin-bottom: var(--espacio-6);
 }
-:host h2 i {
-  width: 14px;
-  height: 14px;
+h2 i {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
   border-radius: 50%;
-  border: 3px solid var(--azul);
+  border: 3px solid var(--color-accion);
 }
 :host(.destinatario) h2 i {
-  background: var(--azul);
-  border-radius: 3px;
+  background: var(--color-accion);
 }
-.direccion .campo:last-child {
-  grid-column: 1/-1;
+.direccion {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-4);
 }
-@media screen and (min-width: 981px) and (max-height: 820px) {
-  :host {
-    padding: 20px 25px;
-  }
+.campo:last-child {
+  grid-column: 1 / -1;
+}
+.campo label {
+  margin-bottom: 0.375rem;
+  font-size: 0.90625rem;
+}
+.entrada {
+  height: 2.875rem;
+  background: var(--superficie);
+  border-color: var(--borde-entrada);
+  border-radius: var(--radio-control);
+}
+.entrada:is(:hover, :focus-within) {
+  border-color: var(--color-accion);
+}
+:host .entrada:has([aria-invalid='true']) {
+  border-color: var(--error);
+}
+.entrada select {
+  padding-right: var(--espacio-6);
+}
+@container persona (max-width: 25rem) {
   :host h2 {
-    margin-bottom: 14px;
+    margin-bottom: var(--espacio-4);
   }
-  :host .grilla {
-    margin-top: 12px;
-    row-gap: 12px;
+  .direccion {
+    column-gap: var(--espacio-3);
   }
-  :host .entrada {
-    height: 42px;
+  .campo label {
+    font-size: 0.875rem;
   }
-}
-@media screen and (max-width: 1199px) {
-  :host {
-    padding: 20px;
-  }
-  :host .grilla {
-    gap: 13px 10px;
-  }
-  :host label span {
+  .campo:has(label span) label span {
     display: block;
   }
-  :host label {
+  .campo:nth-child(-n + 6) label {
+    min-height: 2.5rem;
     align-content: end;
-    min-height: 38px;
   }
 }
-@media screen and (max-width: 735px) {
-  :host h2 {
-    margin-bottom: 18px;
+@container persona (max-width: 20rem) {
+  .direccion {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espacio-3);
   }
-  :host .grilla {
-    gap: 14px 11px;
+  .campo:nth-child(-n + 6) label {
+    min-height: 0;
   }
-}
-@media screen and (max-width: 380px) {
-  :host .grilla {
-    grid-template-columns: 1fr;
+  .campo:has(label span) label span {
+    display: inline;
   }
 }

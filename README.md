@@ -184,14 +184,16 @@ La guía incluye el número en código de barras Code 39. La factura de muestra 
 
 ## Arquitectura
 
-En el proyecto `admision-envios`, [el enrutador](src/app/app.routes.ts) carga cada funcionalidad bajo demanda con `loadChildren`. Cada carpeta de `features` contiene su archivo `*.routes.ts` y una única página en `page/`. Los componentes independientes separan plantilla, estilos y lógica en archivos HTML, CSS y TypeScript.
+El [enrutador principal](src/app/app.routes.ts) separa Ingreso del [layout](src/app/layout/layout.component.html) de la aplicación. El layout mantiene la barra lateral y carga cada página en el `router-outlet` de `main`. Sus [rutas hijas](src/app/layout/layout.routes.ts) comparten un solo guard de sesión. Cada carpeta de `features` contiene su archivo `*.routes.ts` y una única página en `page/`. Los componentes independientes separan plantilla, estilos y lógica en archivos HTML, CSS y TypeScript.
 
 ```mermaid
 graph TD
-    R["Router y guard de sesión"] --> I["Ingreso"]
-    R --> N["Nuevo envío"]
-    R --> V["Ventas"]
-    R --> T["Tarifas"]
+    R["Router"] --> I["Ingreso"]
+    R --> L["Layout · Barra lateral y contenido"]
+    L --> G["Guard de sesión"]
+    G --> N["Nuevo envío"]
+    G --> V["Ventas"]
+    G --> T["Tarifas"]
     N --> D["Guía y factura"]
     V --> D
     I & N & V & T --> H["HttpClient e interceptores"]
@@ -222,7 +224,8 @@ Al guardar se actualizan los ejemplos y las cotizaciones abiertas en otras pesta
 |---|---|
 | [core](src/app/core/) | Gestión de la sesión, guard e interceptores HTTP. |
 | [features](src/app/features/) | Una página por funcionalidad y los componentes, servicios y validadores propios de cada flujo. |
-| [shared](src/app/shared/) | Navegación, vista previa de documentos, modelos comunes, cálculo local y cliente de tarifas. |
+| [layout](src/app/layout/) | Barra lateral, navegación, salida y contenido de las páginas con sesión. |
+| [shared](src/app/shared/) | Marca, vista previa de documentos, modelos comunes, cálculo local y cliente de tarifas. |
 | [styles](src/styles/) | Tokens visuales, estilos de base y reglas para imprimir en A4. |
 
 En **Nuevo envío**, la [estimación local](src/app/shared/utils/cotizacion.utils.ts) usa los parámetros recibidos del backend. El mismo [formulario de persona](src/app/features/nuevo-envio/components/datos-persona/datos-persona.component.ts) captura remitente y destinatario. El [borrador](src/app/features/nuevo-envio/services/borrador-envio.service.ts) mantiene el paso y los campos al navegar a otra página. Nuevo envío y Ventas comparten la [vista de documentos](src/app/shared/components/vista-documento/vista-documento.component.ts).
@@ -870,8 +873,7 @@ Angular_Admision_Envios/
 │       ├── fontsource-variable-archivo-LICENCIA.txt
 │       ├── fontsource-variable-instrument-sans-LICENCIA.txt
 │       ├── instrument-sans-latin-wght-normal.woff2
-│       ├── posta.svg
-│       └── relieve.svg
+│       └── posta.svg
 ├── src/
 │   ├── app/
 │   │   ├── config/
@@ -984,6 +986,16 @@ Angular_Admision_Envios/
 │   │   │       ├── services/
 │   │   │       │   └── ventas.service.ts
 │   │   │       └── ventas.routes.ts
+│   │   ├── layout/
+│   │   │   ├── components/
+│   │   │   │   └── barra-lateral/
+│   │   │   │       ├── barra-lateral.component.css
+│   │   │   │       ├── barra-lateral.component.html
+│   │   │   │       └── barra-lateral.component.ts
+│   │   │   ├── layout.component.css
+│   │   │   ├── layout.component.html
+│   │   │   ├── layout.component.ts
+│   │   │   └── layout.routes.ts
 │   │   ├── shared/
 │   │   │   ├── components/
 │   │   │   │   ├── factura/
@@ -1001,10 +1013,6 @@ Angular_Admision_Envios/
 │   │   │   │   │   ├── marca.component.css
 │   │   │   │   │   ├── marca.component.html
 │   │   │   │   │   └── marca.component.ts
-│   │   │   │   ├── navegacion/
-│   │   │   │   │   ├── navegacion.component.css
-│   │   │   │   │   ├── navegacion.component.html
-│   │   │   │   │   └── navegacion.component.ts
 │   │   │   │   └── vista-documento/
 │   │   │   │       ├── vista-documento.component.css
 │   │   │   │       ├── vista-documento.component.html

@@ -1,12 +1,4 @@
-<a class="salto" href="#contenido" (click)="$event.preventDefault(); principal.focus()"
-  >Ir al contenido</a
->
-<div [class.aplicacion]="!ingreso()">
-  @if (!ingreso() && sesiones.sesion()) {
-    <app-navegacion />
-  }
-  <main #principal id="contenido" tabindex="-1"><router-outlet /></main>
-</div>
+<router-outlet />
 @if (avisos.tipo(); as aviso) {
   <div class="aviso" role="alert">
     @switch (aviso) {
@@ -17,6 +9,8 @@
         El servicio no está disponible. Vuelve a intentarlo en unos minutos.
       }
     }
-    <button type="button" aria-label="Cerrar aviso" (click)="avisos.cerrar()">×</button>
+    <button type="button" aria-label="Cerrar aviso" (click)="avisos.cerrar()">
+      <svg lucideX [size]="18" aria-hidden="true"></svg>
+    </button>
   </div>
 }

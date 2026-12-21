@@ -5,10 +5,10 @@ import { finalize } from 'rxjs';
 
 import { RUTAS } from '../../../config/rutas.config';
 import { SesionService } from '../../../core/services/sesion.service';
-import { MarcaComponent } from '../marca/marca.component';
+import { MarcaComponent } from '../../../shared/components/marca/marca.component';
 
 @Component({
-  selector: 'app-navegacion',
+  selector: 'app-barra-lateral',
   imports: [
     RouterLink,
     RouterLinkActive,
@@ -18,15 +18,16 @@ import { MarcaComponent } from '../marca/marca.component';
     LucideLogOut,
     MarcaComponent,
   ],
-  templateUrl: './navegacion.component.html',
-  styleUrl: './navegacion.component.css',
+  templateUrl: './barra-lateral.component.html',
+  styleUrl: './barra-lateral.component.css',
 })
-export class NavegacionComponent {
+export class BarraLateralComponent {
   protected readonly rutas = RUTAS;
   protected readonly sesiones = inject(SesionService);
   protected readonly saliendo = signal(false);
   protected readonly error = signal(false);
   private readonly router = inject(Router);
+
   /** Obtiene las dos letras que identifican a la persona en la barra de navegación. */
   protected readonly iniciales = computed(() =>
     this.sesiones.sesion()?.usuario.slice(0, 2).toUpperCase(),

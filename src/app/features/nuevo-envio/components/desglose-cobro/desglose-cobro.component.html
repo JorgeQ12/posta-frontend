@@ -1,25 +1,5 @@
 @let datos = cobro();
 @let valores = tarifa();
-<div class="total">
-  <div class="linea-total">
-    <span>{{
-      excedido() ? 'Fuera de límites' : confirmado() ? 'Total a pagar' : 'Precio estimado'
-    }}</span>
-    <button
-      type="button"
-      [attr.aria-expanded]="abierto()"
-      aria-controls="detalle-precio"
-      (click)="abierto.set(!abierto())"
-    >
-      {{ abierto() ? 'Ocultar desglose' : 'Ver desglose' }}
-      <svg lucideChevronDown [size]="16" class="icono"></svg>
-    </button>
-  </div>
-  <strong aria-live="polite"
-    >{{ datos ? formato.simbolo + (datos.total | number: formato.importe) : '—' }}
-    <small>{{ formato.moneda }}</small></strong
-  >
-</div>
 <div class="detalle-precio" id="detalle-precio">
   <div class="titulo-precio">
     <h2>Desglose</h2>
@@ -88,8 +68,28 @@
     </div>
   </dl>
 </div>
-@if (!excedido() && !datos) {
-  <p class="pendiente">Ingresa el peso y el valor declarado para ver el precio.</p>
-} @else if (datos && !datos.volumen) {
-  <p class="pendiente">Completa las medidas para verificar el volumen.</p>
-}
+<div class="total" [class.confirmado]="confirmado()" [class.excede]="excedido()">
+  <div class="linea-total">
+    <span>{{
+      excedido() ? 'Fuera de límites' : confirmado() ? 'Total a pagar' : 'Precio estimado'
+    }}</span>
+    <button
+      type="button"
+      [attr.aria-expanded]="abierto()"
+      aria-controls="detalle-precio"
+      (click)="abierto.set(!abierto())"
+    >
+      {{ abierto() ? 'Ocultar desglose' : 'Ver desglose' }}
+      <svg lucideChevronDown [size]="16" class="icono"></svg>
+    </button>
+  </div>
+  <strong aria-live="polite" aria-atomic="true">
+    {{ datos ? formato.simbolo + (datos.total | number: formato.importe) : '—' }}
+    <small>{{ formato.moneda }}</small>
+  </strong>
+  @if (!excedido() && !datos) {
+    <p class="pendiente">Ingresa el peso y el valor declarado para ver el precio.</p>
+  } @else if (datos && !datos.volumen) {
+    <p class="pendiente">Completa las medidas para verificar el volumen.</p>
+  }
+</div>

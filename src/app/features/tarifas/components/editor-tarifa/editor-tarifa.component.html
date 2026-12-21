@@ -2,6 +2,7 @@
 @let conflicto = error() === ErrorTarifa.Conflicto;
 <form
   #edicion="ngForm"
+  class="tarjeta"
   [formGroup]="formulario"
   (ngSubmit)="enviar()"
   [attr.aria-busy]="guardando()"
@@ -10,8 +11,9 @@
     class="paneles"
     [disabled]="guardando() || conflicto || error() === ErrorTarifa.AccesoDenegado"
   >
-    <section class="tarjeta" aria-labelledby="titulo-flete">
+    <section aria-labelledby="titulo-flete">
       <h2 id="titulo-flete">Flete y límites</h2>
+      <p class="ayuda">Ingresa los importes en pesos colombianos y el IVA en porcentaje.</p>
       <div class="campos">
         <div class="campo">
           <label for="precio-base">Precio base</label>
@@ -124,13 +126,13 @@
       </div>
     </section>
 
-    <section class="tarjeta" aria-labelledby="titulo-recargos">
+    <section aria-labelledby="titulo-recargos">
       <h2 id="titulo-recargos">Recargo sobre el flete</h2>
       <p class="ayuda">
-        Cada tramo comienza al superar el límite anterior. El último llega al valor máximo declarado.
+        Cada tramo empieza al superar el límite anterior. El último se ajusta al valor máximo.
       </p>
       <div class="fila encabezado" aria-hidden="true">
-        <span>Hasta</span>
+        <span>Valor hasta</span>
         <span>Recargo</span>
       </div>
       <div class="tramos" formArrayName="recargos">
@@ -140,6 +142,7 @@
           <div class="fila" [formGroupName]="i">
             @if (ultimo) {
               <output for="valor-maximo" aria-label="Último límite">
+                <span>Valor máximo</span>
                 {{
                   campos.valorMaximo.value
                     | currency: formato.moneda : formato.simbolo : formato.precio

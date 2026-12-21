@@ -116,7 +116,7 @@ main:focus,
   background: var(--color-accion);
 }
 .principal:hover:not(:disabled) {
-  background: #173cad;
+  background: var(--accion-hover);
 }
 .principal:disabled {
   background: #e7ecf4;
@@ -217,8 +217,8 @@ main:focus,
   gap: 7px;
   height: 48px;
   background: #fff;
-  border: 1px solid #c8cfda;
-  border-radius: 9px;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-control);
   padding: 0 14px;
   transition:
     border-color 0.2s,
@@ -230,7 +230,7 @@ main:focus,
 }
 .entrada:focus-within {
   border-color: var(--azul);
-  box-shadow: 0 0 0 3px #2e58df19;
+  box-shadow: 0 0 0 3px var(--anillo-foco);
 }
 .entrada :is(input, select) {
   border: 0;
@@ -341,16 +341,6 @@ svg.lucide {
 }
 .entrada input {
   min-width: 0;
-}
-.relieve {
-  position: absolute;
-  inset: auto 0 65px;
-  height: min(44vh, 445px);
-  background: center 50% / cover url(/recursos/relieve.svg);
-  opacity: 0.53;
-  mask-image: linear-gradient(transparent, #000 34%, #000 72%, transparent);
-  z-index: -1;
-  pointer-events: none;
 }
 @media screen and (max-width: 1199px) {
   .grilla {

@@ -1,9 +1,36 @@
-.estado {
-  margin-top: var(--aire);
+:host {
+  display: block;
+  --margen-tarifa: clamp(1.125rem, 2.2vw, 2rem);
+  --espacio-tarifa: clamp(1.25rem, 2.3vw, 2rem);
+}
+.titulo h1 {
+  color: var(--noche);
+}
+.estado,
+.confirmacion {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
   color: var(--gris);
+  margin-top: var(--espacio-tarifa);
+}
+.estado {
+  flex-wrap: wrap;
+  padding: var(--margen-tarifa);
+  background: var(--superficie);
+  border-radius: var(--radio-tarjeta);
+  border: 1px solid var(--borde-tarjeta);
+}
+.estado[role='alert'] {
+  color: var(--error);
 }
 .confirmacion {
-  margin-top: var(--espacio-4);
+  font-size: 0.9375rem;
   color: var(--color-accion);
   font-weight: 600;
+}
+@media (max-width: 380px) {
+  :host {
+    --margen-tarifa: var(--espacio-4);
+  }
 }

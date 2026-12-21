@@ -1,5 +1,8 @@
 .vista-documento {
-  width: 740px;
+  width: 760px;
+  color: var(--noche);
+  background: var(--superficie);
+  border-radius: var(--radio-tarjeta);
 }
 .herramientas {
   display: flex;
@@ -9,7 +12,7 @@
   position: sticky;
   z-index: 2;
   top: 0;
-  background: var(--superficie);
+  background: var(--fondo-pagina);
   border-bottom: 1px solid var(--linea);
   padding: 16px 26px;
 }
@@ -19,7 +22,7 @@
   overflow-wrap: anywhere;
 }
 .herramientas .principal {
-  min-height: 38px;
+  min-height: 42px;
   font-size: 14px;
   gap: 8px;
   padding: 0 15px;
@@ -27,6 +30,15 @@
 }
 .cerrar {
   flex: none;
+  width: 42px;
+  height: 42px;
+  background: var(--superficie);
+  color: var(--gris);
+  border-color: var(--linea);
+}
+.cerrar:hover {
+  background: var(--fondo);
+  color: var(--color-accion);
 }
 @media screen and (max-width: 735px) {
   .herramientas {

@@ -8,17 +8,20 @@
   --fondo: #eff3fa;
   --error: #ae331d;
   --aire: clamp(28px, 2.45vw, 40px);
-  --lado: clamp(215px, 17vw, 268px);
-  --hueco: clamp(36px, 4.6vw, 88px);
+  --lado: clamp(232px, 18vw, 278px);
+  --hueco: clamp(24px, 3.8vw, 56px);
   --titulos: Archivo, Arial, sans-serif;
   --color-accion: var(--azul);
   --color-texto: var(--tinta);
   --superficie: #fff;
-  --fondo-pagina: #f6f6f3;
+  --fondo-pagina: #f4f7fb;
   --fuente-texto: 'Instrument Sans', Arial, sans-serif;
-  --borde-tarjeta: #e1e3e8;
+  --borde-tarjeta: var(--linea);
+  --borde-control: #b6c2d3;
+  --accion-hover: #173cad;
+  --anillo-foco: #2452dc24;
   --sombra: 0 3px 5px #27364f04, 0 1px 2px #27364f05;
-  --radio-tarjeta: 16px;
+  --radio-tarjeta: 14px;
   --radio-control: 8px;
   --espacio-1: 4px;
   --espacio-2: 8px;
@@ -33,20 +36,19 @@
 }
 @media screen and (max-width: 1199px) {
   :root {
-    --lado: 200px;
+    --lado: 210px;
     --hueco: 3.1vw;
     --aire: 23px;
   }
 }
 @media screen and (max-width: 735px) {
   :root {
-    --hueco: 4.5vw;
+    --hueco: clamp(16px, 4.5vw, 22px);
     --aire: 20px;
   }
 }
 @media screen and (max-width: 380px) {
   :root {
-    --hueco: 3.5vw;
     --aire: 15px;
   }
 }

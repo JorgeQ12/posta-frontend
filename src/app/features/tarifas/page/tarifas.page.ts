@@ -43,7 +43,20 @@ export class TarifasPage {
         ),
         takeUntilDestroyed(),
       )
-      .subscribe((tarifa) => this.tarifa.set(tarifa));
+      .subscribe((tarifa) => {
+        if (tarifa && (tarifa.idTarifa ?? 0) < (this.tarifa()?.idTarifa ?? 0)) return;
+        this.tarifa.set(tarifa);
+      });
+
+    this.servicio.cambios$.pipe(takeUntilDestroyed()).subscribe((vigente) => {
+      if (this.guardando() || (vigente.idTarifa ?? 0) <= (this.tarifa()?.idTarifa ?? 0)) return;
+      if (this.editando()) {
+        this.error.set(ErrorTarifa.Conflicto);
+        return;
+      }
+      this.actualizada.set(false);
+      this.tarifa.set(vigente);
+    });
   }
 
   /** Abre el editor con los valores vigentes y retira los avisos anteriores. */

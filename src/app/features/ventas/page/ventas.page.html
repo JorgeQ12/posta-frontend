@@ -6,74 +6,76 @@
   </a>
 </header>
 
-<form class="filtros" role="search" (submit)="$event.preventDefault(); buscar(busqueda.value)">
-  <div class="entrada">
-    <svg lucideSearch [size]="20" aria-hidden="true"></svg>
-    <input
-      #busqueda
-      type="search"
-      inputmode="numeric"
-      aria-label="Buscar por número de guía"
-      placeholder="Número de guía"
-      autocomplete="off"
-      [readOnly]="ocupada()"
-      (input)="!busqueda.value && filtrando() && consultar()"
-    />
-  </div>
-  <button type="submit" class="secundario" [disabled]="ocupada()">Buscar</button>
-  @if (filtrando()) {
-    <button
-      type="button"
-      class="enlace"
-      [disabled]="ocupada()"
-      (click)="busqueda.value = ''; consultar()"
-    >
-      Ver todas
-    </button>
-  }
-</form>
-
-<section id="resultados" aria-label="Resultados" [attr.aria-busy]="ocupada()">
-  @if (error(); as fallo) {
-    <div class="estado" role="alert">
-      @switch (fallo.tipo) {
-        @case ('reporte') {
-          <p>No pudimos consultar las ventas.</p>
-        }
-        @case ('guiaInvalida') {
-          <p>Escribe un número de guía válido a partir de {{ guiaInicial }}.</p>
-        }
-        @case ('guiaNoEncontrada') {
-          <p>No encontramos la guía {{ fallo.numeroGuia }}.</p>
-        }
-        @case ('consultaGuia') {
-          <p>No pudimos consultar la guía. Intenta de nuevo.</p>
-        }
-      }
-      @if (!resultado() && !filtrando()) {
-        <button type="button" class="enlace" (click)="consultar()">Reintentar</button>
-      }
-    </div>
-  }
-  @if (resultado(); as pagina) {
-    @if (pagina.ventas.length) {
-      <app-listado-ventas
-        [resultado]="pagina"
-        [ocupado]="ocupada()"
-        (cambiarPagina)="consultar($event)"
-        (abrir)="abrir($event.numeroGuia, $event.tipo)"
+<div class="historial">
+  <form class="filtros" role="search" (submit)="$event.preventDefault(); buscar(busqueda.value)">
+    <div class="entrada">
+      <svg lucideSearch [size]="20" aria-hidden="true"></svg>
+      <input
+        #busqueda
+        type="search"
+        inputmode="numeric"
+        aria-label="Buscar por número de guía"
+        placeholder="Número de guía"
+        autocomplete="off"
+        [readOnly]="ocupada()"
+        (input)="!busqueda.value && filtrando() && consultar()"
       />
-    } @else {
-      <div class="estado">
-        <h2>Todavía no hay ventas</h2>
-        <p>Cuando se confirme una venta, aparecerá aquí con su guía y factura.</p>
+    </div>
+    <button type="submit" class="secundario" [disabled]="ocupada()">Buscar</button>
+    @if (filtrando()) {
+      <button
+        type="button"
+        class="enlace"
+        [disabled]="ocupada()"
+        (click)="busqueda.value = ''; consultar()"
+      >
+        Ver todas
+      </button>
+    }
+  </form>
+
+  <section id="resultados" aria-label="Resultados" [attr.aria-busy]="ocupada()">
+    @if (error(); as fallo) {
+      <div class="estado" role="alert">
+        @switch (fallo.tipo) {
+          @case ('reporte') {
+            <p>No pudimos consultar las ventas.</p>
+          }
+          @case ('guiaInvalida') {
+            <p>Escribe un número de guía válido a partir de {{ guiaInicial }}.</p>
+          }
+          @case ('guiaNoEncontrada') {
+            <p>No encontramos la guía {{ fallo.numeroGuia }}.</p>
+          }
+          @case ('consultaGuia') {
+            <p>No pudimos consultar la guía. Intenta de nuevo.</p>
+          }
+        }
+        @if (!resultado() && !filtrando()) {
+          <button type="button" class="enlace" (click)="consultar()">Reintentar</button>
+        }
       </div>
     }
-  }
-  @if (ocupada()) {
-    <p class="estado" role="status">Consultando…</p>
-  }
-</section>
+    @if (resultado(); as pagina) {
+      @if (pagina.ventas.length) {
+        <app-listado-ventas
+          [resultado]="pagina"
+          [ocupado]="ocupada()"
+          (cambiarPagina)="consultar($event)"
+          (abrir)="abrir($event.numeroGuia, $event.tipo)"
+        />
+      } @else {
+        <div class="estado">
+          <h2>Todavía no hay ventas</h2>
+          <p>Cuando se confirme una venta, aparecerá aquí con su guía y factura.</p>
+        </div>
+      }
+    }
+    @if (ocupada()) {
+      <p class="estado" role="status">Consultando…</p>
+    }
+  </section>
+</div>
 
 @if (documento(); as vista) {
   <app-vista-documento [envio]="vista.envio" [tipo]="vista.tipo" (cerrar)="documento.set(null)" />

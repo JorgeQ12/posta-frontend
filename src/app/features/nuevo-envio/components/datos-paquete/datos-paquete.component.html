@@ -48,11 +48,11 @@
         >Ingresa el valor en pesos enteros, mayor que cero.</small
       >
     }
+    <p id="limite-valor" class="ayuda-valor">
+      Valor máximo declarado de {{ formato.simbolo }}{{ tarifa().valorMaximo | number }}.
+    </p>
   </div>
 </div>
-<p id="limite-valor" class="ayuda-valor">
-  Valor máximo declarado de {{ formato.simbolo }}{{ tarifa().valorMaximo | number }}.
-</p>
 <div class="tit-medidas">
   <h3>Dimensiones</h3>
   <div class="unidades" role="group" aria-label="Unidad de las medidas">
@@ -109,7 +109,9 @@
 <div class="volumen" [class.excede]="excedeVolumen()">
   <div>
     <span>Volumen</span>
-    <strong>{{ volumen() ? (volumen() | number: mascara.volumen) + ' m³' : '—' }}</strong>
+    <strong aria-live="polite">{{
+      volumen() ? (volumen() | number: mascara.volumen) + ' m³' : '—'
+    }}</strong>
     <span class="tope">Máximo {{ tarifa().volumenMaximo | number: mascara.volumen }} m³</span>
   </div>
   <div class="escala" aria-hidden="true">

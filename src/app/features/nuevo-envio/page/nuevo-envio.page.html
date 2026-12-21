@@ -155,9 +155,7 @@
           } @else if (consultando()) {
             Cotizando…
           } @else if (paso() === pasos.revision) {
-            {{
-              precioAnterior() === null ? 'Confirmar venta' : 'Aceptar nuevo total y confirmar'
-            }}
+            {{ precioAnterior() === null ? 'Confirmar venta' : 'Aceptar nuevo total y confirmar' }}
             <svg lucideCheck [size]="18"></svg>
           } @else {
             {{ borrador.editando() ? 'Volver a revisión' : 'Continuar' }}

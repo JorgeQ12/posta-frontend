@@ -1,0 +1,42 @@
+:host {
+  display: grid;
+  grid-template-columns: var(--lado) minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--fondo-pagina);
+}
+app-barra-lateral {
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+main {
+  width: 100%;
+  max-width: calc(1160px + 2 * var(--hueco));
+  margin-inline: auto;
+  padding: clamp(30px, 4.8vh, 56px) var(--hueco) 48px;
+}
+@media (max-width: 980px) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  app-barra-lateral {
+    position: static;
+  }
+  main {
+    padding-block: var(--espacio-6) 36px;
+  }
+}
+@media print {
+  :host {
+    display: block;
+  }
+  main {
+    max-width: none;
+    padding: 0;
+  }
+  app-barra-lateral,
+  .salto {
+    display: none;
+  }
+}

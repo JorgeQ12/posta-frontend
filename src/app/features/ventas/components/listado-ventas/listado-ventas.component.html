@@ -15,7 +15,9 @@
       <tr>
         <th scope="row">
           <strong data-titulo="Guía">{{ venta.numeroGuia }}</strong>
-          <span>{{ venta.fechaCreacion | date: reporte.fecha : reporte.desfaseColombia }}</span>
+          <time [attr.datetime]="venta.fechaCreacion">
+            {{ venta.fechaCreacion | date: reporte.fecha : reporte.desfaseColombia }}
+          </time>
         </th>
         <td data-titulo="Origen">
           <strong>{{ venta.origen.ciudad }}</strong>
@@ -25,7 +27,7 @@
           <strong>{{ venta.destino.ciudad }}</strong>
           <span>{{ venta.destino.direccion }}</span>
         </td>
-        <td data-titulo="Peso">{{ venta.peso | number: reporte.peso }} kg</td>
+        <td data-titulo="Peso">{{ venta.peso | number: reporte.peso }}&nbsp;kg</td>
         <td data-titulo="Valor declarado">
           {{ venta.valorDeclarado | currency: formato.moneda : formato.simbolo : formato.precio }}
         </td>
@@ -61,21 +63,24 @@
     {{ datos.totalRegistros === 1 ? 'venta' : 'ventas' }}</span
   >
   @if (datos.totalRegistros > datos.tamano) {
-    <button
-      type="button"
-      aria-label="Página anterior"
-      [disabled]="ocupado() || datos.pagina === 1"
-      (click)="cambiarPagina.emit(datos.pagina - 1)"
-    >
-      <svg lucideChevronLeft [size]="18" aria-hidden="true"></svg>
-    </button>
-    <button
-      type="button"
-      aria-label="Página siguiente"
-      [disabled]="ocupado() || hasta() >= datos.totalRegistros"
-      (click)="cambiarPagina.emit(datos.pagina + 1)"
-    >
-      <svg lucideChevronRight [size]="18" aria-hidden="true"></svg>
-    </button>
+    <div class="controles">
+      <button
+        type="button"
+        aria-label="Página anterior"
+        [disabled]="ocupado() || datos.pagina === 1"
+        (click)="cambiarPagina.emit(datos.pagina - 1)"
+      >
+        <svg lucideChevronLeft [size]="18" aria-hidden="true"></svg>
+      </button>
+      <span>Página {{ datos.pagina }}</span>
+      <button
+        type="button"
+        aria-label="Página siguiente"
+        [disabled]="ocupado() || hasta() >= datos.totalRegistros"
+        (click)="cambiarPagina.emit(datos.pagina + 1)"
+      >
+        <svg lucideChevronRight [size]="18" aria-hidden="true"></svg>
+      </button>
+    </div>
   }
 </footer>

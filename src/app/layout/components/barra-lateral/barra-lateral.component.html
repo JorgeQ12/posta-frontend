@@ -1,20 +1,28 @@
-<aside class="lateral">
-  <div class="identidad"><app-marca /></div>
+<aside>
+  <div class="identidad">
+    <app-marca />
+    <span>Admisión de envíos</span>
+  </div>
+
   <nav aria-label="Principal">
-    <a [routerLink]="rutas.nuevoEnvio" routerLinkActive="actual" ariaCurrentWhenActive="page"
-      ><svg lucidePackage [size]="21"></svg> Nuevo envío</a
-    >
-    <a [routerLink]="rutas.ventas" routerLinkActive="actual" ariaCurrentWhenActive="page"
-      ><svg lucideReceiptText [size]="21"></svg>Ventas</a
-    >
-    <a [routerLink]="rutas.tarifas" routerLinkActive="actual" ariaCurrentWhenActive="page"
-      ><svg lucideTag [size]="21"></svg>Tarifas</a
-    >
+    <a [routerLink]="rutas.nuevoEnvio" routerLinkActive="actual" ariaCurrentWhenActive="page">
+      <svg lucidePackage [size]="21" aria-hidden="true"></svg>
+      Nuevo envío
+    </a>
+    <a [routerLink]="rutas.ventas" routerLinkActive="actual" ariaCurrentWhenActive="page">
+      <svg lucideReceiptText [size]="21" aria-hidden="true"></svg>
+      Ventas
+    </a>
+    <a [routerLink]="rutas.tarifas" routerLinkActive="actual" ariaCurrentWhenActive="page">
+      <svg lucideTag [size]="21" aria-hidden="true"></svg>
+      Tarifas
+    </a>
   </nav>
-  <div class="relieve" aria-hidden="true"></div>
+
+  <div class="paisaje" aria-hidden="true"></div>
   @if (sesiones.sesion(); as sesion) {
-    <div class="operador">
-      <span class="iniciales" aria-hidden="true">{{ iniciales() }}</span>
+    <div class="cuenta">
+      <span aria-hidden="true">{{ iniciales() }}</span>
       <strong>{{ sesion.usuario }}</strong>
       <button
         type="button"
@@ -22,11 +30,12 @@
         title="Cerrar sesión"
         (click)="error.set(false); confirmacion.showModal()"
       >
-        <svg lucideLogOut [size]="19"></svg>
+        <svg lucideLogOut [size]="19" aria-hidden="true"></svg>
       </button>
     </div>
   }
 </aside>
+
 <dialog #confirmacion class="pregunta" aria-labelledby="titulo-salida">
   <h2 id="titulo-salida">¿Cerrar sesión?</h2>
   <p>Al salir se descartará el envío en curso.</p>

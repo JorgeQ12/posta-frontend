@@ -8,8 +8,10 @@
   <button type="button" class="cerrar" aria-label="Cerrar confirmación" (click)="dialogo.close()">
     <svg lucideX [size]="19"></svg>
   </button>
-  <div class="sellado"><svg lucideCheck [size]="27"></svg></div>
-  <h2 id="titulo-venta" tabindex="-1" autofocus>Venta confirmada</h2>
+  <header class="sellado">
+    <svg lucideCheck [size]="28" aria-hidden="true"></svg>
+    <h2 id="titulo-venta" tabindex="-1" autofocus>Venta confirmada</h2>
+  </header>
   <p id="importe-venta">
     El envío se registró por {{ formato.simbolo
     }}{{ envio().cobro.total | number: formato.importe }}.
@@ -38,10 +40,12 @@
       <svg lucideReceiptText [size]="18"></svg>Generar factura
     </button>
   </div>
-  <button type="button" class="principal" (click)="dialogo.close()">
-    <svg lucidePlus [size]="20"></svg> Nuevo envío
-  </button>
-  <a class="enlace" [routerLink]="rutas.ventas">Ver ventas</a>
+  <footer class="siguiente">
+    <a class="enlace" [routerLink]="rutas.ventas">Ver ventas</a>
+    <button type="button" class="principal" (click)="dialogo.close()">
+      <svg lucidePlus [size]="20"></svg> Nuevo envío
+    </button>
+  </footer>
 </dialog>
 @if (documento(); as tipo) {
   <app-vista-documento [tipo]="tipo" [envio]="envio()" (cerrar)="documento.set(null)" />

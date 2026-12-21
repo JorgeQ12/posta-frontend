@@ -1,0 +1,156 @@
+aside {
+  --tamano-marca: clamp(32px, 2.6vw, 39px);
+  --color-marca: var(--color-accion);
+  --margen: clamp(16px, 1.5vw, 24px);
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow-y: auto;
+  background: var(--superficie);
+  border-right: 1px solid var(--linea);
+  color: var(--noche);
+}
+.identidad {
+  padding: clamp(28px, 4.8vh, 56px) calc(var(--margen) + 14px) clamp(38px, 6.5vh, 74px);
+}
+.identidad span {
+  display: block;
+  margin-top: var(--espacio-2);
+  color: var(--gris);
+  letter-spacing: -0.01em;
+  font-size: 14px;
+}
+nav {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0 var(--margen) var(--espacio-6);
+}
+nav a {
+  min-height: 48px;
+  justify-content: flex-start;
+  padding: 0 14px;
+  gap: 13px;
+  border-radius: var(--radio-control);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -0.015em;
+}
+nav a:not(.actual) svg {
+  color: var(--gris);
+}
+nav a:hover,
+.cuenta button:hover {
+  background: var(--fondo);
+}
+.actual {
+  background: var(--color-accion);
+  color: var(--superficie);
+}
+.paisaje {
+  margin-top: auto;
+  height: clamp(135px, 31dvh, calc(var(--lado) * 1.1));
+  background: url('/recursos/cordillera.webp') 47% 62% / cover;
+}
+.cuenta {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: 18px var(--margen);
+  background: var(--superficie);
+}
+.cuenta span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--fondo);
+  color: var(--azul);
+  border-radius: 50%;
+  font: 660 14px/1 var(--titulos);
+}
+.cuenta strong {
+  font-weight: 610;
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cuenta button {
+  color: var(--gris);
+  margin-left: auto;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radio-control);
+}
+@media (max-width: 980px) {
+  aside {
+    --tamano-marca: 29px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    padding: 12px var(--hueco);
+    border: none;
+    border-bottom: 1px solid var(--linea);
+    height: auto;
+    overflow: visible;
+  }
+  .identidad,
+  .cuenta {
+    padding: 0;
+  }
+  .identidad span,
+  .paisaje,
+  .cuenta strong {
+    display: none;
+  }
+  nav {
+    margin: 0 auto;
+    display: flex;
+    gap: var(--espacio-1);
+  }
+  nav a {
+    justify-content: center;
+    font-size: 15px;
+    min-height: 44px;
+    gap: 8px;
+  }
+}
+@media (max-width: 735px) {
+  aside {
+    padding-block: 8px 0;
+    grid-template-columns: 1fr auto;
+  }
+  nav {
+    grid-area: 2 / 1 / 3 / -1;
+    margin: 8px 0 0;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 0;
+  }
+  nav a {
+    border-radius: 0;
+    font-size: 14px;
+    gap: 6px;
+    padding: 0;
+    border-bottom: 3px solid transparent;
+  }
+  nav a.actual {
+    background: transparent;
+    color: var(--color-accion);
+    border-color: currentColor;
+  }
+  .cuenta strong {
+    display: block;
+    max-width: 30vw;
+  }
+  .cuenta span {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  nav svg {
+    display: none;
+  }
+}

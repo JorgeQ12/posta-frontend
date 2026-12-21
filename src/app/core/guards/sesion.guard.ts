@@ -1,11 +1,11 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { CanActivateChildFn, Router } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 import { RUTAS } from '../../config/rutas.config';
 import { SesionService } from '../services/sesion.service';
 
 /** Permite navegar con una sesión vigente y vuelve a Ingreso si no se puede recuperar. */
-export const sesionGuard: CanActivateFn = () => {
+export const sesionGuard: CanActivateChildFn = () => {
   const sesiones = inject(SesionService);
   const router = inject(Router);
 

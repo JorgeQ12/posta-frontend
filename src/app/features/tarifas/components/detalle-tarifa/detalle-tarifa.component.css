@@ -1,77 +1,180 @@
-.tarifas {
-  margin: 36px 0 22px;
+:host {
+  display: block;
+  margin-top: var(--espacio-tarifa);
+  container-type: inline-size;
 }
-.tarifas {
-  align-items: start;
-  grid-template-columns: 1fr 1.16fr;
-}
-.tarifas h2,
-.ejemplos h2 {
-  margin-bottom: 18px;
-}
-.tarifas dl div {
-  border-bottom: 1px solid var(--linea);
-  padding: 16px 0;
-}
-.tarifas dt {
-  color: var(--gris);
-}
-.tarifas dd,
-.ejemplos strong {
-  font-weight: 650;
-  white-space: nowrap;
+.condiciones,
+.casos {
+  display: grid;
+  padding: 0;
   font-variant-numeric: tabular-nums;
 }
-.ejemplos {
-  margin-top: 25px;
+.condiciones {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
 }
-.ejemplos > div {
-  padding: 8px 0;
-  display: grid;
-  grid-template-columns: 1fr 3fr 1fr auto;
+.condiciones section {
+  padding: var(--margen-tarifa);
+  min-width: 0;
 }
-.ejemplos .enlace {
-  margin-left: 32px;
+h2 {
+  font-size: clamp(1.25rem, 2.25cqi, 1.5rem);
+  color: var(--noche);
 }
-.ejemplos > div + div {
+.precio {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--espacio-1) var(--espacio-3);
+  margin: var(--espacio-6) 0 var(--espacio-4);
+  color: var(--gris);
+}
+.precio strong {
+  color: var(--noche);
+  font: 680 clamp(2rem, 4cqi, 2.625rem) / 1.15 var(--titulos);
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.flete dl div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  padding-block: 0.875rem;
   border-top: 1px solid var(--linea);
+  font-size: 0.9375rem;
 }
-@media screen and (max-width: 1199px) {
-  .tarifas dt {
-    font-size: 14px;
+.flete dl div:last-child {
+  padding-bottom: 0;
+}
+dt,
+.ayuda,
+.casos p {
+  color: var(--gris);
+}
+dd {
+  text-align: right;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.recargos {
+  border-left: 1px solid var(--linea);
+}
+.ayuda {
+  margin: var(--espacio-2) 0 var(--espacio-4);
+  font-size: 0.875rem;
+}
+table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: right;
+  font-size: 0.9375rem;
+}
+th {
+  font-size: 0.8125rem;
+  color: var(--gris);
+  font-weight: 600;
+  padding-bottom: var(--espacio-2);
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+th:last-child {
+  width: 26%;
+}
+td {
+  padding-block: var(--espacio-3);
+  border-top: 1px solid var(--linea);
+  overflow-wrap: anywhere;
+}
+td:last-child {
+  font-weight: 650;
+  color: var(--noche);
+}
+tbody tr:last-child td {
+  padding-bottom: 0;
+}
+.simulaciones {
+  margin-top: var(--espacio-tarifa);
+}
+.casos {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr));
+  margin-top: var(--espacio-4);
+}
+.casos article {
+  padding: var(--espacio-6) var(--margen-tarifa);
+  min-width: 0;
+}
+.casos article + article {
+  border-left: 1px solid var(--linea);
+}
+.casos h3 {
+  font-size: 1.125rem;
+  color: var(--noche);
+}
+.casos p {
+  margin-top: var(--espacio-1);
+  font-size: 0.875rem;
+}
+.total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  margin-top: var(--espacio-4);
+}
+.total strong {
+  font: 665 clamp(1.125rem, 2.2cqi, 1.5rem) / 1.25 var(--titulos);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.total .enlace {
+  gap: var(--espacio-1);
+}
+@container (max-width: 720px) {
+  .condiciones,
+  .casos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .recargos,
+  .casos article + article {
+    border-left: 0;
+    border-top: 1px solid var(--linea);
+  }
+  .flete dl div {
+    padding-block: var(--espacio-3);
+  }
+  .precio {
+    margin-top: var(--espacio-4);
+  }
+  .casos article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--espacio-1) var(--espacio-3);
+    align-items: center;
+    padding: var(--espacio-4) var(--margen-tarifa);
+  }
+  .casos p,
+  .total {
+    margin: 0;
+  }
+  .total {
+    display: grid;
+    grid-column: 2;
+    grid-row: 1 / 3;
+    justify-items: end;
+    gap: 0;
   }
 }
-@media screen and (max-width: 980px) {
-  .tarifas {
-    grid-template-columns: 1fr 1.2fr;
+@container (max-width: 410px) {
+  .flete dl div,
+  table {
+    font-size: 0.875rem;
   }
-}
-@media screen and (max-width: 735px) {
-  .tarifas {
-    grid-template-columns: 100%;
-  }
-  .tarifas {
-    margin: 28px 0;
-    gap: 34px;
-  }
-  .tarifas dl div {
-    padding: 12px 0;
-  }
-  .ejemplos {
-    margin: 26px 0 0;
-    padding: 22px;
-  }
-  .ejemplos > div {
-    grid-template-columns: 1fr auto;
-    gap: 7px;
-    font-size: 15px;
-  }
-  .ejemplos span {
-    grid-column: 1;
-    grid-row: 2;
-    font-size: 13px;
-  }
-  .ejemplos .enlace {
-    margin-left: auto;
+  .casos p {
+    font-size: 0.8125rem;
+    max-width: 9rem;
   }
 }

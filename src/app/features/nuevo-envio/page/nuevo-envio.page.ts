@@ -93,6 +93,7 @@ export class NuevoEnvioPage {
   readonly consultando = computed(
     () =>
       !!this.tarifa() &&
+      !this.errorTarifa() &&
       !this.excedido() &&
       this.paqueteValido() &&
       !this.cotizacion() &&
@@ -115,12 +116,16 @@ export class NuevoEnvioPage {
     this.cargarCiudades();
 
     // Tanto al editar el paquete como al cambiar la tarifa se cancela la cotización anterior.
+    let paqueteAnterior = this.paquete();
     effect((limpiar) => {
       const paquete = this.paquete();
       const tarifa = this.tarifa();
       this.cotizacion.set(null);
       this.errorPrecio.set(null);
-      this.precioAnterior.set(null);
+      if (paquete !== paqueteAnterior) {
+        paqueteAnterior = paquete;
+        this.precioAnterior.set(null);
+      }
       if (!tarifa || this.campos.paquete.invalid || excedeLimites(paquete, tarifa)) return;
 
       const consulta = timer(250)
@@ -132,6 +137,8 @@ export class NuevoEnvioPage {
               this.cargarTarifa(tarifa);
               return;
             }
+            this.errorTarifa.set(false);
+            if (cotizacion.total === this.precioAnterior()) this.precioAnterior.set(null);
             this.cotizacion.set(cotizacion);
             if (estimarCobro(paquete, tarifa)?.total !== cotizacion.total) {
               this.cargarTarifa(tarifa);
@@ -150,18 +157,24 @@ export class NuevoEnvioPage {
   cargarTarifa(anterior?: Tarifa) {
     this.consultaTarifa?.unsubscribe();
     this.errorTarifa.set(false);
+    const paquete = this.paquete();
+    const sigueVigente = () =>
+      !anterior || (this.tarifa() === anterior && this.paquete() === paquete);
     this.consultaTarifa = this.tarifas
       .vigente()
       .pipe(takeUntilDestroyed(this.destruir))
       .subscribe({
         next: (tarifa) => {
+          if (!sigueVigente()) return;
           if (anterior && anterior.idTarifa === tarifa.idTarifa) {
             if (!this.cotizacion()) this.errorPrecio.set({});
             return;
           }
           this.aplicarTarifa(tarifa);
         },
-        error: () => this.errorTarifa.set(true),
+        error: () => {
+          if (sigueVigente()) this.errorTarifa.set(true);
+        },
       });
   }
 
@@ -170,8 +183,16 @@ export class NuevoEnvioPage {
     const version = this.tarifa()?.idTarifa;
     if (version != null && tarifa.idTarifa != null && tarifa.idTarifa < version) return;
     this.errorTarifa.set(false);
+    if (this.paso() !== PASO.cotizacion && this.precioAnterior() === null) {
+      this.precioAnterior.set(this.cotizacion()?.total ?? null);
+    }
     this.cotizacion.set(null);
     this.tarifa.set(tarifa);
+    this.revisarLimites();
+  }
+
+  /** Vuelve al paquete si una tarifa nueva deja el envío fuera de los límites admitidos. */
+  private revisarLimites() {
     if (this.excedido() && this.paso() !== PASO.cotizacion) this.cambiarPaso(PASO.cotizacion);
   }
 
@@ -268,7 +289,10 @@ export class NuevoEnvioPage {
       .registrar({ ...this.datos(), totalAceptado })
       .pipe(
         takeUntilDestroyed(this.destruir),
-        finalize(() => this.guardando.set(false)),
+        finalize(() => {
+          this.guardando.set(false);
+          if (!this.destruir.destroyed && !this.venta()) this.revisarLimites();
+        }),
       )
       .subscribe({
         next: (envio) => {

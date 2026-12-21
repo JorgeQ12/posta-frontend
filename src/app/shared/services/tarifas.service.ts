@@ -11,7 +11,9 @@ export class TarifasService {
   private readonly cambios = new Subject<Tarifa>();
   readonly cambios$ = this.cambios.asObservable();
   private readonly canal =
-    typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(ENDPOINTS_TARIFAS.vigente);
+    typeof BroadcastChannel === 'undefined'
+      ? null
+      : new BroadcastChannel(ENDPOINTS_TARIFAS.vigente);
 
   /** Recibe las tarifas guardadas en otras pestañas del mismo navegador. */
   constructor() {
