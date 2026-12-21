@@ -3,23 +3,64 @@
   clase="vista-documento"
   etiquetadoPor="titulo-documento"
   [personalizado]="true"
-  [abrirAlIniciar]="true"
   (cerrado)="cerrar.emit()"
 >
   <header class="herramientas">
-    <h2 id="titulo-documento">
-      {{ tipo() === documentos.guia ? 'Guía' : 'Factura' }} {{ envio().numeroGuia }}
+    <h2 id="titulo-documento" tabindex="-1" autofocus>
+      Documentos <span>Guía {{ envio().numeroGuia }}</span>
     </h2>
-    <button type="button" class="principal" (click)="imprimir()">
-      <svg lucidePrinter [size]="17" aria-hidden="true"></svg> Imprimir
-    </button>
-    <button type="button" class="cerrar" aria-label="Cerrar documento" (click)="modal.cerrar()">
-      <svg lucideX [size]="20" aria-hidden="true"></svg>
-    </button>
+    <div class="modos" role="group" aria-label="Tipo de documento">
+      <button
+        type="button"
+        [attr.aria-pressed]="seleccionado() === documentos.Guia"
+        (click)="seleccionar(documentos.Guia, fondo)"
+      >
+        <svg lucidePackage [size]="iconos.tamano.compacto" aria-hidden="true"></svg> Guía
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="seleccionado() === documentos.Factura"
+        (click)="seleccionar(documentos.Factura, fondo)"
+      >
+        <svg lucideFileText [size]="iconos.tamano.compacto" aria-hidden="true"></svg> Factura
+      </button>
+    </div>
+    <div class="controles">
+      <button
+        type="button"
+        class="principal"
+        aria-label="Imprimir"
+        title="Imprimir"
+        (click)="imprimir()"
+      >
+        <svg lucidePrinter [size]="iconos.tamano.control" aria-hidden="true"></svg
+        ><span>Imprimir</span>
+      </button>
+      <button
+        type="button"
+        class="cerrar"
+        aria-label="Cerrar documento"
+        title="Cerrar documento"
+        (click)="modal.cerrar()"
+      >
+        <svg lucideX [size]="iconos.tamano.amplio" aria-hidden="true"></svg>
+      </button>
+    </div>
   </header>
-  @if (tipo() === documentos.guia) {
-    <app-guia [envio]="envio()" />
-  } @else {
-    <app-factura [envio]="envio()" />
-  }
+  <div
+    #fondo
+    class="fondo"
+    tabindex="0"
+    role="region"
+    aria-label="Vista previa"
+    (click)="$event.target === fondo && modal.cerrar()"
+  >
+    <div class="hoja" aria-live="polite">
+      @if (seleccionado() === documentos.Guia) {
+        <app-guia [envio]="envio()" />
+      } @else {
+        <app-factura [envio]="envio()" />
+      }
+    </div>
+  </div>
 </app-modal>

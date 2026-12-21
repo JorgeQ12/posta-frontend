@@ -10,13 +10,18 @@ import type { PaginaVentas } from '../models/venta.model';
 export class VentasService {
   private readonly http = inject(HttpClient);
 
-  /** Consulta una página del reporte de ventas con el tamaño indicado. */
-  consultar(pagina: number, tamano: number = REPORTE_VENTAS.tamanoPagina) {
-    return this.http.get<PaginaVentas>(ENDPOINTS_VENTAS.ventas, { params: { pagina, tamano } });
+  /** Consulta las ventas que empiezan por el prefijo indicado, con paginación en el servidor. */
+  consultar(pagina: number, prefijoGuia: string) {
+    const params = {
+      pagina,
+      tamano: REPORTE_VENTAS.tamanoPagina,
+      ...(prefijoGuia ? { prefijoGuia } : {}),
+    };
+    return this.http.get<PaginaVentas>(ENDPOINTS_VENTAS.ventas, { params });
   }
 
   /** Recupera el envío y el cobro originales por número de guía. */
-  consultarEnvio(numeroGuia: number) {
+  consultarEnvio(numeroGuia: string) {
     return this.http.get<Envio>(ENDPOINTS_VENTAS.detalleEnvio(numeroGuia));
   }
 }

@@ -1,54 +1,44 @@
 <app-modal
   #modal
   idDialogo="confirmacion"
-  etiquetadoPor="titulo-venta"
-  descritoPor="importe-venta"
-  [personalizado]="true"
-  [abrirAlIniciar]="true"
+  descritoPor="ruta-venta resumen-venta"
   (cerrado)="cerrar.emit()"
 >
-  <button type="button" class="cerrar" aria-label="Cerrar confirmación" (click)="modal.cerrar()">
-    <svg lucideX [size]="19"></svg>
-  </button>
-  <header class="sellado">
-    <svg lucideCheck [size]="28" aria-hidden="true"></svg>
-    <h2 id="titulo-venta" tabindex="-1" autofocus>Venta confirmada</h2>
-  </header>
-  <p id="importe-venta">
-    El envío se registró por {{ formato.simbolo
-    }}{{ envio().cobro.total | number: formato.importe }}.
-  </p>
-  <div class="boleto">
-    Número de guía
-    <strong>{{ envio().numeroGuia }}</strong>
-    <div class="trayecto">
-      <div>
-        Origen<b>{{ envio().remitente.nombreCiudad }}</b>
-      </div>
-      <span class="recorrido" aria-hidden="true">
-        <i></i><svg lucideChevronsRight [size]="17"></svg
-        ><svg lucideMapPin [size]="16" class="icono"></svg>
-      </span>
-      <div>
-        Destino<b>{{ envio().destinatario.nombreCiudad }}</b>
-      </div>
+  <svg
+    iconoModal
+    lucideCheck
+    [size]="iconos.tamano.ventaConfirmada"
+    [strokeWidth]="iconos.grosor.ventaConfirmada"
+  ></svg>
+  <span tituloModal>Venta confirmada</span>
+  <span descripcionModal id="ruta-venta">
+    <span>{{ envio().remitente.nombreCiudad }}</span>
+    <svg lucideArrowRight aria-hidden="true"></svg>
+    <span>{{ envio().destinatario.nombreCiudad }}</span>
+  </span>
+  <dl id="resumen-venta">
+    <div>
+      <dt>Número de guía</dt>
+      <dd>{{ envio().numeroGuia }}</dd>
     </div>
-  </div>
-  <div class="documentos">
-    <button type="button" class="secundario" (click)="documento.set(documentos.guia)">
-      <svg lucidePrinter [size]="18"></svg>Imprimir guía
+    <div>
+      <dt>Total de la venta</dt>
+      <dd>{{ formato.simbolo }}{{ envio().cobro.total | number: formato.importe }}</dd>
+    </div>
+  </dl>
+  <div accionesModal class="documentos">
+    <button type="button" class="secundario" (click)="documento.set(documentos.Guia)">
+      <svg lucidePackage aria-hidden="true"></svg> Ver guía
     </button>
-    <button type="button" class="secundario" (click)="documento.set(documentos.factura)">
-      <svg lucideReceiptText [size]="18"></svg>Generar factura
+    <button type="button" class="secundario" (click)="documento.set(documentos.Factura)">
+      <svg lucideFileText aria-hidden="true"></svg> Ver factura
     </button>
-  </div>
-  <footer class="siguiente">
-    <a class="enlace" [routerLink]="rutas.ventas">Ver ventas</a>
     <button type="button" class="principal" (click)="modal.cerrar()">
-      <svg lucidePlus [size]="20"></svg> Nuevo envío
+      <svg lucidePlus aria-hidden="true"></svg> Nuevo envío
     </button>
-  </footer>
+  </div>
 </app-modal>
-@if (documento(); as tipo) {
+@let tipo = documento();
+@if (tipo !== null) {
   <app-vista-documento [tipo]="tipo" [envio]="envio()" (cerrar)="documento.set(null)" />
 }

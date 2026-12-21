@@ -1,0 +1,73 @@
+@let venta = envio();
+@let remitente = venta.remitente;
+@let destino = venta.destinatario;
+@let paquete = venta.paquete;
+@let cm = formato.centimetrosPorMetro;
+<app-formato-documento [envio]="venta" [tipo]="tipo">
+  <div class="trayecto">
+    <div>
+      <h3>Origen</h3>
+      <strong>{{ remitente.nombreCiudad }}</strong>
+    </div>
+    <svg
+      lucideArrowRight
+      [style.--ancho-compacto.px]="iconos.tamano.amplio"
+      [size]="iconos.tamano.trayectoGuia"
+      [strokeWidth]="iconos.grosor.documento"
+      aria-hidden="true"
+    ></svg>
+    <div>
+      <h3>Destino</h3>
+      <strong>{{ destino.nombreCiudad }}</strong>
+    </div>
+  </div>
+
+  <div class="partes">
+    <section>
+      <h3>Remitente</h3>
+      <strong>{{ remitente | nombreCompleto }}</strong>
+      <p>{{ remitente.tipoDocumento }} {{ remitente.documento }}</p>
+      <p>{{ remitente.direccion }}</p>
+      <p>Tel. {{ remitente.telefono }}</p>
+    </section>
+    <section>
+      <h3>Destinatario</h3>
+      <strong>{{ destino | nombreCompleto }}</strong>
+      <p>{{ destino.tipoDocumento }} {{ destino.documento }}</p>
+      <p>{{ destino.direccion }}</p>
+      <p>Tel. {{ destino.telefono }}</p>
+    </section>
+  </div>
+
+  <dl class="paquete">
+    <div>
+      <dt>Peso</dt>
+      <dd>{{ paquete.peso | number: formato.medida }}&nbsp;kg</dd>
+    </div>
+    <div>
+      <dt>Largo × ancho × alto</dt>
+      <dd>
+        {{ paquete.largo * cm | number: formato.medida }} ×
+        {{ paquete.ancho * cm | number: formato.medida }} ×
+        {{ paquete.alto * cm | number: formato.medida }}&nbsp;cm
+      </dd>
+    </div>
+    <div>
+      <dt>Valor declarado</dt>
+      <dd>{{ formato.simbolo }}{{ paquete.valorDeclarado | number: formato.importe }}</dd>
+    </div>
+  </dl>
+
+  <figure codigoDocumento class="barras">
+    <svg
+      role="img"
+      [attr.aria-label]="'Código de barras de la guía ' + venta.numeroGuia"
+      [attr.viewBox]="barras().vista"
+      preserveAspectRatio="none"
+      shape-rendering="crispEdges"
+    >
+      <path [attr.d]="barras().trazado" fill="black" />
+    </svg>
+    <figcaption>Guía {{ venta.numeroGuia }}</figcaption>
+  </figure>
+</app-formato-documento>

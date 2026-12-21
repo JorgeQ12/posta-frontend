@@ -37,7 +37,7 @@ export interface Cobro {
 }
 
 export interface Envio {
-  numeroGuia: number;
+  numeroGuia: string;
   fechaCreacion: string;
   remitente: PersonaRegistrada;
   destinatario: PersonaRegistrada;

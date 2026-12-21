@@ -1,0 +1,83 @@
+@let visible = abierto() && !deshabilitado();
+<button
+  #boton
+  data-control
+  type="button"
+  [id]="idCampo()"
+  [disabled]="deshabilitado()"
+  [attr.aria-labelledby]="'etiqueta-' + idCampo() + ' valor-' + idCampo()"
+  [attr.aria-expanded]="visible"
+  [attr.aria-controls]="visible ? 'lista-' + idCampo() : null"
+  aria-haspopup="listbox"
+  (click)="abierto() ? cerrar() : abrir()"
+  (keydown.arrowdown)="$event.preventDefault(); abrir()"
+  (keydown.arrowup)="$event.preventDefault(); abrir()"
+>
+  <span [id]="'valor-' + idCampo()" [class.vacio]="!seleccionada()">{{
+    seleccionada()?.nombre ?? marcador()
+  }}</span>
+  <svg lucideChevronDown aria-hidden="true"></svg>
+</button>
+@if (visible) {
+  <div
+    class="panel"
+    [class.arriba]="arriba()"
+    (keydown.arrowdown)="$event.preventDefault(); mover(1)"
+    (keydown.arrowup)="$event.preventDefault(); mover(-1)"
+    (keydown.home)="$event.preventDefault(); irA(0)"
+    (keydown.end)="$event.preventDefault(); irA(resultados().length - 1)"
+    (keydown.enter)="$event.preventDefault(); elegir(resultados()[indice()])"
+    (keydown.escape)="$event.preventDefault(); cerrar()"
+    (keydown.tab)="cerrar()"
+  >
+    @if (textoBusqueda(); as texto) {
+      <div class="busqueda">
+        <svg lucideSearch aria-hidden="true"></svg>
+        <input
+          #buscador
+          role="combobox"
+          [attr.aria-label]="texto"
+          aria-autocomplete="list"
+          aria-expanded="true"
+          autocomplete="off"
+          spellcheck="false"
+          [placeholder]="texto"
+          [attr.aria-controls]="'lista-' + idCampo()"
+          [attr.aria-activedescendant]="opcionActiva()"
+          (input)="buscar(buscador.value)"
+        />
+      </div>
+    }
+    <ul
+      #lista
+      [id]="'lista-' + idCampo()"
+      tabindex="-1"
+      role="listbox"
+      [attr.aria-labelledby]="'etiqueta-' + idCampo()"
+      [attr.aria-activedescendant]="textoBusqueda() ? null : opcionActiva()"
+      (keydown.space)="$event.preventDefault(); elegir(resultados()[indice()])"
+    >
+      @for (item of resultados(); track item.valor) {
+        <li
+          #opcion
+          [id]="idCampo() + '-' + $index"
+          role="option"
+          [attr.aria-selected]="item.valor === valor()"
+          [class.activa]="$index === indice()"
+          (mousedown)="$event.preventDefault()"
+          (click)="elegir(item)"
+        >
+          {{ item.nombre }}
+          @if (item.valor === valor()) {
+            <svg lucideCheck aria-hidden="true"></svg>
+          }
+        </li>
+      }
+    </ul>
+    @if (!resultados().length) {
+      <app-estado-vacio class="compacto">{{
+        mensajeSinResultados() ?? 'Sin resultados.'
+      }}</app-estado-vacio>
+    }
+  </div>
+}

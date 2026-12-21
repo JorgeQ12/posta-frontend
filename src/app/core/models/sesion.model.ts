@@ -1,3 +1,8 @@
+export interface Credenciales {
+  usuario: string;
+  clave: string;
+}
+
 export interface Sesion {
   usuario: string;
   expiraEnUtc: string;

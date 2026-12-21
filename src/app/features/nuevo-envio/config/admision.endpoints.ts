@@ -1,6 +1,10 @@
 import { environment } from '../../../../environments/environment';
 
+const envios = `${environment.apiUrl}/envios`;
+
 export const ENDPOINTS_ADMISION = {
   ciudades: `${environment.apiUrl}/ciudades`,
-  envios: `${environment.apiUrl}/envios`,
+  clientes: `${environment.apiUrl}/clientes`,
+  envios,
+  cotizar: `${envios}/cotizacion`,
 } as const;

@@ -1,19 +1,22 @@
-import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import {
+  type HttpErrorResponse,
+  type HttpInterceptorFn,
+  HttpStatusCode,
+} from '@angular/common/http';
 import { inject } from '@angular/core';
 import { tap } from 'rxjs';
+import { ErrorModal } from '../../shared/components/modal/enums/error-modal.enum';
+import { ModalService } from '../../shared/components/modal/services/modal.service';
 
-import { TIPOS_AVISO } from '../constants/avisos.constants';
-import { AvisosService } from '../services/avisos.service';
-
-/** Muestra un aviso común para fallos de red y del servidor sin ocultar el error original. */
+/** Informa de un fallo de conexión o del servidor y deja las validaciones a cada formulario. */
 export const erroresInterceptor: HttpInterceptorFn = (solicitud, siguiente) => {
-  const avisos = inject(AvisosService);
+  const modales = inject(ModalService);
   return siguiente(solicitud).pipe(
     tap({
       error: (error: HttpErrorResponse) => {
-        if (error.status === 0 || error.status >= 500) {
-          avisos.mostrar(error.status === 0 ? TIPOS_AVISO.conexion : TIPOS_AVISO.servicio);
-        }
+        if (error.status === 0) modales.abrir(ErrorModal.Conexion);
+        else if (error.status >= HttpStatusCode.InternalServerError)
+          modales.abrir(ErrorModal.Servicio);
       },
     }),
   );

@@ -1,43 +1,52 @@
 import { DecimalPipe } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, DestroyRef, effect, ElementRef, inject, signal } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import {
-  LucideArrowLeftRight,
-  LucideArrowRight,
-  LucideCheck,
-  LucideChevronLeft,
-  LucideRotateCcw,
-} from '@lucide/angular';
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  type TemplateRef,
+} from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { LucideArrowRight, LucideCheck, LucideEraser, LucidePackage } from '@lucide/angular';
+import { ICONOS } from '../../../shared/config/iconos.config';
 import { finalize, map, type Subscription, switchMap, timer } from 'rxjs';
+import { ModalService } from '../../../shared/components/modal/services/modal.service';
+import { EstadoVacioComponent } from '../../../shared/components/estado-vacio/estado-vacio.component';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
 import { FORMATO } from '../../../shared/constants/formato.constants';
-import { estimarCobro, excedeLimites } from '../../../shared/utils/cotizacion.utils';
+import { estimarCobro, excedeLimites, mismaTarifa } from '../utils/cotizacion.utils';
 import type { Cobro, Envio, Persona } from '../../../shared/models/detalle-envio.model';
-import type { Tarifa } from '../../../shared/models/tarifa.model';
-import { TarifasService } from '../../../shared/services/tarifas.service';
+import type { Tarifa } from '../../tarifas/models/tarifa.model';
+import { TarifasService } from '../../tarifas/services/tarifas.service';
 import { DatosPaqueteComponent } from '../components/datos-paquete/datos-paquete.component';
 import { DatosPersonaComponent } from '../components/datos-persona/datos-persona.component';
 import { DesgloseCobroComponent } from '../components/desglose-cobro/desglose-cobro.component';
 import { RevisionEnvioComponent } from '../components/revision-envio/revision-envio.component';
 import { VentaConfirmadaComponent } from '../components/venta-confirmada/venta-confirmada.component';
-import { PASO, CAMPO, ROL } from '../constants/nuevo-envio.constants';
+import { PASO, ROLES_PERSONA } from '../constants/nuevo-envio.constants';
 import type { Ciudad, RolPersona } from '../models/registro-envio.model';
 import { AdmisionService } from '../services/admision.service';
 import { BorradorEnvioService, leerPaquete } from '../services/borrador-envio.service';
+import { ciudadDisponible } from '../validators/persona.validator';
 
 @Component({
   selector: 'app-nuevo-envio',
+  host: { '(window:focus)': 'actualizarTarifa()' },
   templateUrl: './nuevo-envio.page.html',
   styleUrl: './nuevo-envio.page.css',
   imports: [
     DecimalPipe,
-    LucideArrowLeftRight,
     LucideArrowRight,
     LucideCheck,
-    LucideChevronLeft,
-    LucideRotateCcw,
+    LucideEraser,
+    LucidePackage,
+    EstadoVacioComponent,
     ModalComponent,
     DatosPaqueteComponent,
     DatosPersonaComponent,
@@ -47,27 +56,31 @@ import { BorradorEnvioService, leerPaquete } from '../services/borrador-envio.se
   ],
 })
 export class NuevoEnvioPage {
+  protected readonly iconos = ICONOS;
   private readonly admision = inject(AdmisionService);
   private readonly tarifas = inject(TarifasService);
   private consultaTarifa?: Subscription;
   private readonly destruir = inject(DestroyRef);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly inyector = inject(Injector);
   readonly borrador = inject(BorradorEnvioService);
   readonly campos = this.borrador.formulario.controls;
   readonly paso = this.borrador.paso;
   readonly pasos = PASO;
-  readonly campo = CAMPO;
-  readonly roles = ROL;
+  protected readonly etapas = Object.values(PASO);
+  readonly roles = ROLES_PERSONA;
   readonly formato = FORMATO;
 
   readonly tarifa = signal<Tarifa | null>(null);
-  readonly ciudades = signal<Ciudad[]>([]);
+  readonly ciudades = signal<Ciudad[] | null>(null);
   readonly errorTarifa = signal(false);
   readonly errorCiudades = signal(false);
   readonly errorPrecio = signal<{ detalle?: string; fueraDeLimites?: boolean } | null>(null);
   readonly errorVenta = signal<{ detalle?: string; rechazada?: boolean } | null>(null);
   readonly guardando = signal(false);
   readonly venta = signal<Envio | null>(null);
+  protected readonly modales = inject(ModalService);
+  readonly totalPorConfirmar = signal<number | null>(null);
   readonly precioAnterior = signal<number | null>(null);
   readonly cotizacion = signal<Cobro | null>(null);
 
@@ -84,7 +97,8 @@ export class NuevoEnvioPage {
   });
   readonly cobro = computed(() => {
     const tarifa = this.tarifa();
-    return this.cotizacion() ?? (tarifa ? estimarCobro(this.paquete(), tarifa) : null);
+    if (!tarifa || !this.paqueteValido() || this.errorPrecio() || this.excedido()) return null;
+    return this.cotizacion() ?? estimarCobro(this.paquete(), tarifa);
   });
   private readonly paqueteValido = toSignal(
     this.campos.paquete.statusChanges.pipe(map(() => this.campos.paquete.valid)),
@@ -104,12 +118,6 @@ export class NuevoEnvioPage {
 
   /** Carga los catálogos y sustituye la cotización pendiente al cambiar los datos del paquete. */
   constructor() {
-    const ejemplo = inject(Router).currentNavigation()?.extras.state?.[CAMPO.paquete];
-    if (ejemplo) {
-      this.borrador.editando.set(this.paso() === PASO.revision);
-      this.paso.set(PASO.cotizacion);
-      this.borrador.cargarPaquete(ejemplo);
-    }
     this.tarifas.cambios$.pipe(takeUntilDestroyed(this.destruir)).subscribe((tarifa) => {
       this.consultaTarifa?.unsubscribe();
       this.aplicarTarifa(tarifa);
@@ -128,15 +136,23 @@ export class NuevoEnvioPage {
         paqueteAnterior = paquete;
         this.precioAnterior.set(null);
       }
-      if (!tarifa || this.campos.paquete.invalid || excedeLimites(paquete, tarifa)) return;
+      if (!tarifa || this.campos.paquete.invalid) return;
+
+      // Un tope antiguo no debe impedir descubrir que otro operador lo aumentó.
+      if (excedeLimites(paquete, tarifa)) {
+        const espera = timer(250).subscribe(() => this.cargarTarifa(tarifa));
+        limpiar(() => espera.unsubscribe());
+        return;
+      }
 
       const consulta = timer(250)
-        .pipe(switchMap(() => this.tarifas.cotizar(paquete)))
+        .pipe(switchMap(() => this.admision.cotizar(paquete)))
         .subscribe({
           next: (cotizacion) => {
             if (this.tarifa() !== tarifa || this.paquete() !== paquete) return;
-            if (tarifa.idTarifa != null && cotizacion.idTarifa !== tarifa.idTarifa) {
-              this.cargarTarifa(tarifa);
+            if (cotizacion.idTarifa !== tarifa.idTarifa) {
+              if (cotizacion.idTarifa < tarifa.idTarifa) this.errorPrecio.set({});
+              else this.cargarTarifa(tarifa, cotizacion.idTarifa);
               return;
             }
             this.errorTarifa.set(false);
@@ -149,14 +165,21 @@ export class NuevoEnvioPage {
           error: (error: HttpErrorResponse) => {
             if (this.tarifa() !== tarifa || this.paquete() !== paquete) return;
             this.errorPrecio.set({ detalle: error.error?.detail });
+            if (error.status === HttpStatusCode.UnprocessableEntity) this.cargarTarifa(tarifa);
           },
         });
       limpiar(() => consulta.unsubscribe());
     });
   }
 
+  /** Al volver a la pestaña, recoge cambios hechos desde otros equipos. */
+  protected actualizarTarifa() {
+    const previa = this.tarifa();
+    if (previa && !this.guardando() && !this.venta()) this.cargarTarifa(previa);
+  }
+
   /** Consulta la tarifa al abrir el borrador o cuando la cotización indica un cambio. */
-  cargarTarifa(anterior?: Tarifa) {
+  cargarTarifa(anterior?: Tarifa, idCotizado?: number) {
     this.consultaTarifa?.unsubscribe();
     this.errorTarifa.set(false);
     const paquete = this.paquete();
@@ -168,10 +191,12 @@ export class NuevoEnvioPage {
       .subscribe({
         next: (tarifa) => {
           if (!sigueVigente()) return;
-          if (anterior && anterior.idTarifa === tarifa.idTarifa) {
-            if (!this.cotizacion()) this.errorPrecio.set({});
+          // Si el catálogo aún no refleja la versión cotizada, permite volver a intentarlo.
+          if (idCotizado != null && tarifa.idTarifa < idCotizado) {
+            this.errorPrecio.set({});
             return;
           }
+          if (anterior && mismaTarifa(anterior, tarifa)) return;
           this.aplicarTarifa(tarifa);
         },
         error: () => {
@@ -183,7 +208,7 @@ export class NuevoEnvioPage {
   /** Invalida el cobro anterior y conserva los datos si los nuevos topes exigen corregir el paquete. */
   private aplicarTarifa(tarifa: Tarifa) {
     const version = this.tarifa()?.idTarifa;
-    if (version != null && tarifa.idTarifa != null && tarifa.idTarifa < version) return;
+    if (version != null && tarifa.idTarifa < version) return;
     this.errorTarifa.set(false);
     if (this.paso() !== PASO.cotizacion && this.precioAnterior() === null) {
       this.precioAnterior.set(this.cotizacion()?.total ?? null);
@@ -198,19 +223,27 @@ export class NuevoEnvioPage {
     if (this.excedido() && this.paso() !== PASO.cotizacion) this.cambiarPaso(PASO.cotizacion);
   }
 
-  /** Carga la lista de ciudades y permite reintentar si falta el catálogo. */
+  /** Distingue un catálogo vacío de una consulta pendiente o fallida. */
   cargarCiudades() {
+    this.ciudades.set(null);
     this.errorCiudades.set(false);
     this.admision
       .consultarCiudades()
       .pipe(takeUntilDestroyed(this.destruir))
       .subscribe({
-        next: (ciudades) => {
-          this.ciudades.set(ciudades);
-          this.errorCiudades.set(!ciudades.length);
-        },
+        next: (ciudades) => this.ciudades.set(ciudades),
         error: () => this.errorCiudades.set(true),
       });
+  }
+
+  /** Comprueba que ambas ciudades puedan identificarse antes de registrar la venta. */
+  protected ciudadesValidas() {
+    const ciudades = this.ciudades();
+    if (!ciudades?.length) return false;
+    const { remitente, destinatario } = this.campos;
+    return [remitente, destinatario].every((persona) =>
+      ciudadDisponible(ciudades, persona.controls.idCiudad.value),
+    );
   }
 
   /** Prepara los datos del borrador para la revisión y el registro. */
@@ -231,46 +264,59 @@ export class NuevoEnvioPage {
   }
 
   /** Cambia de paso y recuerda si la edición debe regresar directamente a revisión. */
-  cambiarPaso(destino: number, enfocar?: RolPersona | typeof CAMPO.paquete) {
+  cambiarPaso(destino: number, persona?: RolPersona) {
     if (this.guardando()) return;
     this.errorVenta.set(null);
     this.borrador.editando.set(this.paso() === PASO.revision && destino !== PASO.revision);
     this.paso.set(destino);
-    const selector = !enfocar
-      ? 'h1'
-      : enfocar === CAMPO.paquete
-        ? '#peso'
-        : '#' + enfocar + '-tipoDocumento';
-    this.enfocar(selector);
+    if (persona) this.enfocar('#' + persona + '-documento');
+    else if (this.borrador.editando() && destino === PASO.cotizacion) this.enfocar('#peso');
+    else this.enfocar('h1');
   }
 
   /** Lleva el foco al primer campo pertinente después de actualizar la vista. */
-  private enfocar(selector: string) {
-    requestAnimationFrame(() => {
-      const destino = this.elemento.nativeElement.querySelector<HTMLElement>(selector);
-      destino?.focus({ preventScroll: true });
-      destino?.scrollIntoView({ block: 'nearest' });
-    });
+  private enfocar(selector = ':is(input, button, select)[aria-invalid="true"]:not(:disabled)') {
+    afterNextRender(
+      () => {
+        const destino = this.elemento.nativeElement.querySelector<HTMLElement>(selector);
+        destino?.focus({ preventScroll: true });
+        destino?.scrollIntoView({ block: destino.ariaInvalid === 'true' ? 'center' : 'nearest' });
+      },
+      { injector: this.inyector },
+    );
+  }
+
+  /** Mantiene habilitado el avance para mostrar errores de los campos al enviar el formulario. */
+  protected avanceBloqueado() {
+    if (this.guardando() || this.consultando() || this.errorPrecio() || this.errorTarifa()) {
+      return true;
+    }
+    if (this.paso() === PASO.cotizacion) return false;
+    if (!this.ciudades()?.length) return true;
+    return this.paso() === PASO.revision && (!this.cotizacion() || !this.ciudadesValidas());
   }
 
   /** Valida el paso activo antes de avanzar o solicitar el registro de la venta. */
-  avanzar(evento: Event) {
+  avanzar(evento: Event, confirmacion: TemplateRef<unknown>) {
     evento.preventDefault();
-    if (this.guardando() || this.venta()) return;
+    if (this.avanceBloqueado() || this.venta()) return;
     if (this.paso() === PASO.personas) {
       this.campos.remitente.markAllAsTouched();
       this.campos.destinatario.markAllAsTouched();
-      if (this.campos.remitente.invalid || this.campos.destinatario.invalid) {
-        this.enfocar('[aria-invalid="true"]');
+      if (
+        !this.campos.remitente.valid ||
+        !this.campos.destinatario.valid ||
+        !this.ciudadesValidas()
+      ) {
+        this.enfocar();
         return;
       }
-      if (!this.ciudades().length) return;
       this.cambiarPaso(PASO.revision);
       return;
     }
     this.campos.paquete.markAllAsTouched();
     if (this.campos.paquete.invalid || this.excedido()) {
-      this.enfocar('[aria-invalid="true"]');
+      this.enfocar();
       return;
     }
     const precio = this.cotizacion();
@@ -279,11 +325,26 @@ export class NuevoEnvioPage {
       this.cambiarPaso(this.borrador.editando() ? PASO.revision : PASO.personas);
       return;
     }
-    if (this.borrador.formulario.valid) this.confirmar(precio.total);
+    if (this.borrador.formulario.valid) {
+      this.totalPorConfirmar.set(precio.total);
+      this.modales.abrir(confirmacion);
+    }
   }
 
   /** Envía una sola solicitud de registro y pide una nueva aceptación si cambia el precio. */
-  private confirmar(totalAceptado: number) {
+  confirmar() {
+    const totalAceptado = this.totalPorConfirmar();
+    if (this.guardando()) return;
+    if (
+      totalAceptado === null ||
+      this.paso() !== PASO.revision ||
+      this.avanceBloqueado() ||
+      this.cotizacion()?.total !== totalAceptado ||
+      !this.borrador.formulario.valid
+    ) {
+      this.modales.cerrar();
+      return;
+    }
     const tarifaAceptada = this.tarifa();
     this.guardando.set(true);
     this.errorVenta.set(null);
@@ -293,30 +354,34 @@ export class NuevoEnvioPage {
         takeUntilDestroyed(this.destruir),
         finalize(() => {
           this.guardando.set(false);
-          if (!this.destruir.destroyed && !this.venta()) this.revisarLimites();
+          if (this.destruir.destroyed) return;
+          this.modales.cerrar();
+          if (!this.venta()) this.revisarLimites();
         }),
       )
       .subscribe({
         next: (envio) => {
           this.borrador.limpiar();
+          this.precioAnterior.set(null);
           this.venta.set(envio);
         },
         error: (error: HttpErrorResponse) => {
-          if (error.status === 403) {
+          if (error.status === HttpStatusCode.Forbidden) {
             this.errorVenta.set({ rechazada: true });
             return;
           }
-          if (error.status === 409 && error.error?.cotizacion) {
+          if (error.status === HttpStatusCode.Conflict && error.error?.cotizacion) {
             this.precioAnterior.set(totalAceptado);
             if (this.tarifa() === tarifaAceptada) this.cotizacion.set(error.error.cotizacion);
             return;
           }
-          if (error.status === 422) {
+          if (error.status === HttpStatusCode.UnprocessableEntity) {
             this.guardando.set(false);
             this.cambiarPaso(PASO.cotizacion);
             if (this.tarifa() !== tarifaAceptada) return;
             this.cotizacion.set(null);
             this.errorPrecio.set({ detalle: error.error?.detail, fueraDeLimites: true });
+            if (tarifaAceptada) this.cargarTarifa(tarifaAceptada);
             return;
           }
           const errores = Object.values(error.error?.errors ?? {}).flat();
@@ -325,10 +390,11 @@ export class NuevoEnvioPage {
       });
   }
 
-  /** Cierra la confirmación y deja listo un nuevo envío con el foco en el peso. */
-  reiniciar() {
-    this.borrador.limpiar();
+  /** Descarta el borrador si el operador lo solicita y devuelve el foco al peso. */
+  prepararEnvio() {
+    if (!this.venta()) this.borrador.limpiar();
     this.venta.set(null);
+    this.precioAnterior.set(null);
     this.errorVenta.set(null);
     this.enfocar('#peso');
   }

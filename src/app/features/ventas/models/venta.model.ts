@@ -6,7 +6,7 @@ interface Ubicacion {
 }
 
 export interface Venta {
-  numeroGuia: number;
+  numeroGuia: string;
   fechaCreacion: string;
   origen: Ubicacion;
   destino: Ubicacion;

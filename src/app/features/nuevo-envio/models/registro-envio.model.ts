@@ -1,4 +1,3 @@
-import { ROL, UNIDAD } from '../constants/nuevo-envio.constants';
 import type { Paquete, Persona } from '../../../shared/models/detalle-envio.model';
 
 export interface Ciudad {
@@ -6,12 +5,14 @@ export interface Ciudad {
   nombre: string;
 }
 
-export type RolPersona = (typeof ROL)[keyof typeof ROL];
-export type Unidad = (typeof UNIDAD)[keyof typeof UNIDAD];
-
-export interface RegistroEnvio {
-  paquete: Paquete;
+interface PersonasEnvio {
   remitente: Persona;
   destinatario: Persona;
+}
+
+export type RolPersona = keyof PersonasEnvio;
+
+export interface RegistroEnvio extends PersonasEnvio {
+  paquete: Paquete;
   totalAceptado: number;
 }

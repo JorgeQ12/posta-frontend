@@ -23,6 +23,27 @@ describe('Ventas', () => {
 
   afterEach(() => http.verify());
 
+  const venta = {
+    numeroGuia: '1000007',
+    fechaCreacion: '2026-12-20T12:00:00Z',
+    origen: { ciudad: 'Bogotá', direccion: 'Calle 11' },
+    destino: { ciudad: 'Tunja', direccion: 'Calle 12' },
+    peso: 4,
+    valorDeclarado: 80000,
+  };
+
+  /** Muestra el buscador con al menos una venta registrada en el historial. */
+  function cargarHistorial() {
+    http.expectOne(ENDPOINTS_VENTAS.ventas + '?pagina=1&tamano=6').flush({
+      pagina: 1,
+      tamano: 6,
+      totalRegistros: 1,
+      ventas: [venta],
+    });
+    pagina.detectChanges();
+  }
+
+  /** Confirma el número completo de la guía desde el formulario. */
   function buscar(guia: string) {
     vista.querySelector('input')!.value = guia;
     vista.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
@@ -30,18 +51,9 @@ describe('Ventas', () => {
   }
 
   it('consulta cada página en el servidor y limita la navegación al último registro', () => {
-    const venta = {
-      numeroGuia: 1000007,
-      fechaCreacion: '2026-12-20T12:00:00Z',
-      origen: { ciudad: 'Bogotá', direccion: 'Calle 11' },
-      destino: { ciudad: 'Tunja', direccion: 'Calle 12' },
-      peso: 4,
-      valorDeclarado: 80000,
-    };
-    const ventas = Array.from({ length: 6 }, (_, indice) => ({
-      ...venta,
-      numeroGuia: 1000007 - indice,
-    }));
+    const ventas = ['1000007', '1000006', '1000005', '1000004', '1000003', '1000002'].map(
+      (numeroGuia) => ({ ...venta, numeroGuia }),
+    );
     http.expectOne(ENDPOINTS_VENTAS.ventas + '?pagina=1&tamano=6').flush({
       pagina: 1,
       tamano: 6,
@@ -55,23 +67,19 @@ describe('Ventas', () => {
       pagina: 2,
       tamano: 6,
       totalRegistros: 7,
-      ventas: [{ ...venta, numeroGuia: 1000001 }],
+      ventas: [{ ...venta, numeroGuia: '1000001' }],
     });
     pagina.detectChanges();
     expect(vista.querySelector('tbody')?.textContent).toContain('1000001');
     expect(siguiente.disabled).toBe(true);
   });
 
-  it('busca una guía fuera de la página y usa las direcciones originales sin recotizar', () => {
-    http.expectOne(ENDPOINTS_VENTAS.ventas + '?pagina=1&tamano=6').flush({
-      pagina: 1,
-      tamano: 6,
-      totalRegistros: 0,
-      ventas: [],
-    });
-    buscar('1000001');
-    http.expectOne(ENDPOINTS_VENTAS.detalleEnvio(1000001)).flush({
-      numeroGuia: 1000001,
+  it('conserva todos los dígitos y las direcciones originales al consultar una guía', () => {
+    cargarHistorial();
+    const numeroGuia = '9007199254740993';
+    buscar(numeroGuia);
+    http.expectOne(ENDPOINTS_VENTAS.detalleEnvio(numeroGuia)).flush({
+      numeroGuia,
       fechaCreacion: '2026-12-20T12:00:00Z',
       remitente: { nombreCiudad: 'Bogotá', direccion: 'Calle 15' },
       destinatario: { nombreCiudad: 'Cali', direccion: 'Carrera 33' },
@@ -81,29 +89,26 @@ describe('Ventas', () => {
     const fila = vista.querySelector('tbody')!.textContent;
     expect(fila).toContain('Calle 15');
     expect(fila).toContain('Carrera 33');
-    expect(vista.querySelector('[aria-label="Ver guía del envío 1000001"]')).not.toBeNull();
-    expect(vista.querySelector('[aria-label="Ver factura del envío 1000001"]')).not.toBeNull();
+    expect(vista.querySelector(`[aria-label="Ver guía del envío ${numeroGuia}"]`)).not.toBeNull();
+    expect(
+      vista.querySelector(`[aria-label="Ver factura del envío ${numeroGuia}"]`),
+    ).not.toBeNull();
   });
 
   it('distingue una guía ausente de un fallo de consulta y conserva el número buscado', () => {
-    http.expectOne(ENDPOINTS_VENTAS.ventas + '?pagina=1&tamano=6').flush({
-      pagina: 1,
-      tamano: 6,
-      totalRegistros: 0,
-      ventas: [],
-    });
+    cargarHistorial();
     buscar('1000042');
-    http.expectOne(ENDPOINTS_VENTAS.detalleEnvio(1000042)).flush(null, {
+    http.expectOne(ENDPOINTS_VENTAS.detalleEnvio('1000042')).flush(null, {
       status: 404,
       statusText: 'Not Found',
     });
     pagina.detectChanges();
-    expect(vista.querySelector('[role="alert"]')?.textContent).toContain(
-      'No encontramos la guía 1000042.',
+    expect(vista.querySelector('app-estado-vacio')?.textContent).toContain(
+      'No hay una venta con el número de guía 1000042.',
     );
 
     buscar('1000043');
-    http.expectOne(ENDPOINTS_VENTAS.detalleEnvio(1000043)).flush(null, {
+    http.expectOne(ENDPOINTS_VENTAS.detalleEnvio('1000043')).flush(null, {
       status: 500,
       statusText: 'Internal Server Error',
     });
@@ -123,16 +128,11 @@ describe('Ventas', () => {
     http.expectOne(url).flush({ pagina: 1, tamano: 6, totalRegistros: 0, ventas: [] });
     pagina.detectChanges();
     expect(vista.querySelector('[role="alert"]')).toBeNull();
-    expect(vista.textContent).toContain('Todavía no hay ventas');
+    expect(vista.textContent).toContain('Aún no hay ventas');
   });
 
   it('rechaza los caracteres inválidos antes de consultar la API', () => {
-    http.expectOne(ENDPOINTS_VENTAS.ventas + '?pagina=1&tamano=6').flush({
-      pagina: 1,
-      tamano: 6,
-      totalRegistros: 0,
-      ventas: [],
-    });
+    cargarHistorial();
     buscar('100000X');
     expect(vista.querySelector('[role="alert"]')?.textContent).toContain('número de guía válido');
   });

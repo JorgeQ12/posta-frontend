@@ -6,7 +6,7 @@ import { Router, provideRouter } from '@angular/router';
 import { AppComponent } from './app.component';
 import { ENDPOINTS_SESION } from './core/config/sesion.endpoints';
 import { ENDPOINTS_VENTAS } from './features/ventas/config/ventas.endpoints';
-import { ENDPOINTS_TARIFAS } from './shared/config/tarifas.endpoints';
+import { ENDPOINTS_TARIFAS } from './features/tarifas/config/tarifas.endpoints';
 import { routes } from './app.routes';
 import { RUTAS } from './config/rutas.config';
 
@@ -66,6 +66,7 @@ describe('Navegación de Posta', () => {
     pagina.detectChanges();
     http.expectNone(ENDPOINTS_SESION.sesion);
     http.expectOne({ method: 'GET', url: ENDPOINTS_TARIFAS.vigente }).flush({
+      idTarifa: 1,
       precioBase: 45000,
       kilosBase: 5,
       precioKiloExtra: 1000,

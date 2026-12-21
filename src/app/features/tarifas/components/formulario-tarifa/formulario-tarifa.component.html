@@ -1,0 +1,316 @@
+@let campos = formulario.controls;
+
+<form
+  id="formulario-tarifa"
+  autocomplete="off"
+  (focusin)="seleccionar($event)"
+  novalidate
+  [formGroup]="formulario"
+  (ngSubmit)="enviar()"
+  [attr.aria-busy]="guardando()"
+>
+  <fieldset class="paneles" [disabled]="bloqueado" [class.lectura]="!editando()">
+    <section class="tarjeta" aria-labelledby="titulo-flete">
+      <h2 id="titulo-flete">Flete e IVA</h2>
+      <p class="ayuda">El flete base cubre el peso incluido. Cada kilo extra se cobra aparte.</p>
+      <div class="campos">
+        <div class="dato">
+          <label [attr.for]="editando() ? 'precio-base' : null">Flete base</label>
+          @if (editando()) {
+            <div class="entrada">
+              <span>{{ formato.simbolo }}</span>
+              <input
+                id="precio-base"
+                type="text"
+                [appNumero]="numero.Importe"
+                inputmode="decimal"
+                [formControl]="campos.precioBase"
+                mensajeRequerido="Ingresa el precio base en pesos."
+                mensajeFormato="Usa puntos para los miles y coma para los decimales."
+                mensajeInvalido="El precio base debe ser mayor que cero."
+                required
+              />
+            </div>
+          } @else {
+            <span class="valor"
+              >{{ formato.simbolo }}{{ campos.precioBase.value | number: formato.precio }}</span
+            >
+          }
+        </div>
+        <div class="dato">
+          <label [attr.for]="editando() ? 'kilos-base' : null">Peso incluido en el flete</label>
+          @if (editando()) {
+            <div class="entrada">
+              <input
+                id="kilos-base"
+                type="text"
+                [appNumero]="numero.Decimal"
+                inputmode="decimal"
+                [formControl]="campos.kilosBase"
+                mensajeRequerido="Indica cuántos kilos incluye el precio base."
+                mensajeFormato="Usa solo números y una coma o un punto decimal."
+                mensajeInvalido="Los kilos incluidos deben ser mayores que cero."
+                required
+              />
+              <span>kg</span>
+            </div>
+          } @else {
+            <span class="valor">{{ campos.kilosBase.value | number: formato.porcentaje }} kg</span>
+          }
+        </div>
+        <div class="dato">
+          <label [attr.for]="editando() ? 'kilo-adicional' : null">Cada kilo adicional</label>
+          @if (editando()) {
+            <div class="entrada">
+              <span>{{ formato.simbolo }}</span>
+              <input
+                id="kilo-adicional"
+                type="text"
+                [appNumero]="numero.Importe"
+                inputmode="decimal"
+                [formControl]="campos.precioKiloExtra"
+                mensajeRequerido="Ingresa el precio de cada kilo adicional."
+                mensajeFormato="Usa puntos para los miles y coma para los decimales."
+                mensajeInvalido="El precio del kilo adicional no puede ser negativo."
+                required
+              />
+            </div>
+          } @else {
+            <span class="valor"
+              >{{ formato.simbolo
+              }}{{ campos.precioKiloExtra.value | number: formato.precio }}</span
+            >
+          }
+        </div>
+        <div class="dato">
+          <label [attr.for]="editando() ? 'iva' : null">IVA sobre el subtotal</label>
+          @if (editando()) {
+            <div class="entrada">
+              <input
+                id="iva"
+                type="text"
+                [appNumero]="numero.Decimal"
+                inputmode="decimal"
+                [formControl]="campos.porcentajeIva"
+                mensajeRequerido="Ingresa el porcentaje de IVA."
+                mensajeFormato="Usa solo números y una coma o un punto decimal."
+                mensajeInvalido="El IVA debe estar entre 0 y 100 %."
+                required
+              />
+              <span>%</span>
+            </div>
+          } @else {
+            <span class="valor"
+              >{{ campos.porcentajeIva.value | number: formato.porcentaje }} %</span
+            >
+          }
+        </div>
+      </div>
+      <h3>Límites del paquete</h3>
+      <div class="campos">
+        <div class="dato">
+          <label [attr.for]="editando() ? 'valor-maximo' : null">Valor declarado máximo</label>
+          @if (editando()) {
+            <div class="entrada">
+              <span>{{ formato.simbolo }}</span>
+              <input
+                id="valor-maximo"
+                type="text"
+                [appNumero]="numero.Pesos"
+                inputmode="numeric"
+                [formControl]="campos.valorMaximo"
+                mensajeRequerido="Ingresa el valor máximo declarado en pesos."
+                mensajeFormato="Usa pesos enteros."
+                mensajeInvalido="El valor máximo debe ser mayor que cero."
+                mensajeLimite="El valor máximo debe superar {{ formato.simbolo }}{{
+                  limiteAnteriorAlMaximo | number: formato.precio
+                }} para cubrir el último rango."
+                [limiteSuperado]="maximoInsuficiente"
+                required
+              />
+            </div>
+          } @else {
+            <span class="valor"
+              >{{ formato.simbolo }}{{ campos.valorMaximo.value | number: formato.precio }}</span
+            >
+          }
+        </div>
+        <div class="dato">
+          <label [attr.for]="editando() ? 'volumen-maximo' : null">Volumen máximo</label>
+          @if (editando()) {
+            <div class="entrada">
+              <input
+                id="volumen-maximo"
+                type="text"
+                [appNumero]="numero.Decimal"
+                inputmode="decimal"
+                [formControl]="campos.volumenMaximo"
+                mensajeRequerido="Ingresa el volumen máximo en metros cúbicos."
+                mensajeFormato="Usa solo números y una coma o un punto decimal."
+                mensajeInvalido="El volumen máximo debe ser mayor que cero."
+                required
+              />
+              <span>m³</span>
+            </div>
+          } @else {
+            <span class="valor"
+              >{{ campos.volumenMaximo.value | number: formato.porcentaje }} m³</span
+            >
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="titulo-recargos">
+      <h2 id="titulo-recargos">Recargo por valor declarado</h2>
+      <p class="ayuda">
+        @if (editando()) {
+          Modifica la columna «Hasta» para ajustar los rangos. El siguiente empieza un peso después.
+        } @else {
+          El valor declarado determina el porcentaje que se suma al flete antes de calcular el IVA.
+        }
+      </p>
+      <table aria-label="Rangos de valor declarado en pesos colombianos">
+        <thead>
+          <tr>
+            <th scope="col">Desde</th>
+            <th scope="col">Hasta</th>
+            <th scope="col">Recargo</th>
+            @if (editando()) {
+              <th scope="col" class="quitar" aria-label="Eliminar"></th>
+            }
+          </tr>
+        </thead>
+        <tbody formArrayName="recargos">
+          @for (tramo of recargos.controls; track tramo; let i = $index; let ultimo = $last) {
+            @let tope = tramo.controls.hasta;
+            @let desde = inicioRango(i);
+            @let tasa = tramo.controls.tasa;
+
+            <tr [formGroupName]="i">
+              <td>
+                @if (desde !== null) {
+                  {{ formato.simbolo }}{{ desde | number: formato.precio }}
+                } @else {
+                  —
+                }
+              </td>
+              @if (!editando()) {
+                <td>{{ formato.simbolo }}{{ tope.value | number: formato.precio }}</td>
+                <td>{{ tasa.value | number: formato.porcentaje }} %</td>
+              } @else {
+                <td>
+                  @if (ultimo) {
+                    <output for="valor-maximo" aria-label="Último límite">
+                      <svg
+                        lucideLockKeyhole
+                        [size]="iconos.tamano.detalle"
+                        aria-hidden="true"
+                      ></svg>
+                      @if (campos.valorMaximo.valid) {
+                        {{ formato.simbolo }}{{ campos.valorMaximo.value | number: formato.precio }}
+                      } @else {
+                        —
+                      }
+                    </output>
+                  } @else {
+                    <div class="entrada">
+                      <span>{{ formato.simbolo }}</span>
+                      <input
+                        [id]="'hasta-' + i"
+                        type="text"
+                        [appNumero]="numero.Pesos"
+                        inputmode="numeric"
+                        formControlName="hasta"
+                        [attr.aria-label]="'Hasta dónde llega el rango ' + (i + 1)"
+                        mensajeRequerido="Ingresa el límite en pesos."
+                        mensajeFormato="Usa pesos enteros."
+                        [limiteSuperado]="tope.valid && excedeMaximo(tope.value)"
+                        [mensajeInmediato]="
+                          mostrarCruce(i)
+                            ? desde === null
+                              ? 'Revisa el límite anterior.'
+                              : 'Mínimo ' + formato.simbolo + (desde | number) + '.'
+                            : null
+                        "
+                        mensajeLimite="Debe ser menor que {{ formato.simbolo }}{{
+                          campos.valorMaximo.value | number
+                        }}."
+                        required
+                      />
+                    </div>
+                  }
+                </td>
+                <td>
+                  <div class="entrada">
+                    <input
+                      type="text"
+                      [appNumero]="numero.Decimal"
+                      inputmode="decimal"
+                      [id]="'tasa-' + i"
+                      formControlName="tasa"
+                      [attr.aria-label]="'Recargo del rango ' + (i + 1) + ' en porcentaje'"
+                      mensajeRequerido="Ingresa el recargo."
+                      mensajeFormato="Usa un número decimal."
+                      mensajeInvalido="Usa un porcentaje entre 0 y 100."
+                      required
+                    />
+                    <span>%</span>
+                  </div>
+                </td>
+                <td class="quitar">
+                  @if (!ultimo) {
+                    <button
+                      type="button"
+                      [attr.aria-label]="'Eliminar rango ' + (i + 1)"
+                      title="Eliminar rango"
+                      (click)="quitarTramo(i)"
+                    >
+                      <svg lucideTrash2 aria-hidden="true"></svg>
+                    </button>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (editando()) {
+        <button type="button" class="enlace agregar" (click)="agregarTramo()">
+          <svg lucidePlus aria-hidden="true"></svg>
+          Agregar rango
+        </button>
+        <p class="nota">
+          <svg lucideLockKeyhole [size]="iconos.tamano.indicador" aria-hidden="true"></svg>
+          El último tope se ajusta en «Valor declarado máximo».
+        </p>
+        @if (mostrarFaltaEspacio) {
+          <p class="error" role="alert">
+            Aumenta el máximo o reduce el límite anterior para agregar otro rango.
+          </p>
+        }
+      }
+    </section>
+  </fieldset>
+
+  @if (mostrarErrores) {
+    <p class="error aviso" role="alert">Corrige los campos marcados antes de guardar.</p>
+  } @else if (editando() && error() !== null) {
+    <p class="error aviso" role="alert">
+      @switch (error()) {
+        @case (ErrorTarifa.AccesoDenegado) {
+          No tienes autorización para modificar la tarifa.
+        }
+        @case (ErrorTarifa.Conflicto) {
+          La tarifa cambió mientras la editabas. Al recargar se descartarán tus cambios.
+        }
+        @case (ErrorTarifa.DatosInvalidos) {
+          Revisa los valores y los límites de los rangos antes de guardar.
+        }
+        @case (ErrorTarifa.General) {
+          No se pudo guardar la tarifa. Inténtalo de nuevo.
+        }
+      }
+    </p>
+  }
+</form>

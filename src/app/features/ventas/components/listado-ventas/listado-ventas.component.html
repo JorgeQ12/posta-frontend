@@ -16,7 +16,7 @@
         <th scope="row">
           <strong data-titulo="Guía">{{ venta.numeroGuia }}</strong>
           <time [attr.datetime]="venta.fechaCreacion">
-            {{ venta.fechaCreacion | date: reporte.fecha : reporte.desfaseColombia }}
+            {{ venta.fechaCreacion | date: formatoFecha : formato.desfaseColombia }}
           </time>
         </th>
         <td data-titulo="Origen">
@@ -27,9 +27,9 @@
           <strong>{{ venta.destino.ciudad }}</strong>
           <span>{{ venta.destino.direccion }}</span>
         </td>
-        <td data-titulo="Peso">{{ venta.peso | number: reporte.peso }}&nbsp;kg</td>
+        <td data-titulo="Peso">{{ venta.peso | number: formato.medida }}&nbsp;kg</td>
         <td data-titulo="Valor declarado">
-          {{ venta.valorDeclarado | currency: formato.moneda : formato.simbolo : formato.precio }}
+          {{ formato.simbolo }}{{ venta.valorDeclarado | number: formato.importe }}
         </td>
         <td>
           <div class="documentos">
@@ -38,8 +38,9 @@
               class="enlace"
               [disabled]="ocupado()"
               [attr.aria-label]="'Ver guía del envío ' + venta.numeroGuia"
-              (click)="abrir.emit({ numeroGuia: venta.numeroGuia, tipo: documentos.guia })"
+              (click)="abrir.emit({ numeroGuia: venta.numeroGuia, tipo: documentos.Guia })"
             >
+              <svg lucidePackage [size]="iconos.tamano.indicador" aria-hidden="true"></svg>
               Guía
             </button>
             <button
@@ -47,8 +48,9 @@
               class="enlace"
               [disabled]="ocupado()"
               [attr.aria-label]="'Ver factura del envío ' + venta.numeroGuia"
-              (click)="abrir.emit({ numeroGuia: venta.numeroGuia, tipo: documentos.factura })"
+              (click)="abrir.emit({ numeroGuia: venta.numeroGuia, tipo: documentos.Factura })"
             >
+              <svg lucideFileText [size]="iconos.tamano.indicador" aria-hidden="true"></svg>
               Factura
             </button>
           </div>
@@ -57,12 +59,9 @@
     }
   </tbody>
 </table>
-<footer class="paginacion">
-  <span aria-live="polite"
-    >{{ desde() }}–{{ hasta() }} de {{ datos.totalRegistros }}
-    {{ datos.totalRegistros === 1 ? 'venta' : 'ventas' }}</span
-  >
-  @if (datos.totalRegistros > datos.tamano) {
+@if (datos.totalRegistros > datos.tamano) {
+  <footer class="paginacion">
+    <span aria-live="polite">{{ desde() }}–{{ hasta() }} de {{ datos.totalRegistros }} ventas</span>
     <div class="controles">
       <button
         type="button"
@@ -70,7 +69,7 @@
         [disabled]="ocupado() || datos.pagina === 1"
         (click)="cambiarPagina.emit(datos.pagina - 1)"
       >
-        <svg lucideChevronLeft [size]="18" aria-hidden="true"></svg>
+        <svg lucideChevronLeft [size]="iconos.tamano.control" aria-hidden="true"></svg>
       </button>
       <span>Página {{ datos.pagina }}</span>
       <button
@@ -79,8 +78,8 @@
         [disabled]="ocupado() || hasta() >= datos.totalRegistros"
         (click)="cambiarPagina.emit(datos.pagina + 1)"
       >
-        <svg lucideChevronRight [size]="18" aria-hidden="true"></svg>
+        <svg lucideChevronRight [size]="iconos.tamano.control" aria-hidden="true"></svg>
       </button>
     </div>
-  }
-</footer>
+  </footer>
+}

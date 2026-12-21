@@ -1,38 +1,50 @@
-<h2><i aria-hidden="true"></i>{{ esOrigen() ? 'Remitente' : 'Destinatario' }}</h2>
-<div class="grilla direccion">
+<header>
+  <h2 [id]="'titulo-' + rol()">{{ esOrigen() ? 'Remitente' : 'Destinatario' }}</h2>
+  @if (esOrigen()) {
+    <button type="button" class="enlace" (click)="intercambiar.emit()">
+      <svg lucideArrowRightLeft aria-hidden="true"></svg> Intercambiar
+    </button>
+  }
+</header>
+@let controles = grupo().controls;
+<div class="direccion">
   @for (nombre of campos; track nombre) {
     @let id = rol() + '-' + nombre;
-    @let control = grupo().controls[nombre];
-    @let opcional = nombre === campo.segundoNombre || nombre === campo.segundoApellido;
-    @let invalido = control.touched && control.invalid;
-    <div class="campo">
-      <label [for]="id">
-        @switch (nombre) {
-          @case (campo.tipoDocumento) {
+    @let control = controles[nombre];
+    @let opcional = control === controles.segundoNombre || control === controles.segundoApellido;
+    @let esTipo = control === controles.tipoDocumento;
+    @let esDocumento = control === controles.documento;
+    @let esSelector = esTipo || control === controles.idCiudad;
+    @let numerico = esNumerico(control);
+    @let bloqueado = estaBloqueado(control);
+    <div class="campo" [class.bloqueado]="bloqueado">
+      <label [id]="'etiqueta-' + id" [for]="id">
+        @switch (control) {
+          @case (controles.tipoDocumento) {
             Tipo de documento
           }
-          @case (campo.documento) {
+          @case (controles.documento) {
             Número de documento
           }
-          @case (campo.primerNombre) {
+          @case (controles.primerNombre) {
             Primer nombre
           }
-          @case (campo.segundoNombre) {
+          @case (controles.segundoNombre) {
             Segundo nombre
           }
-          @case (campo.primerApellido) {
+          @case (controles.primerApellido) {
             Primer apellido
           }
-          @case (campo.segundoApellido) {
+          @case (controles.segundoApellido) {
             Segundo apellido
           }
-          @case (campo.telefono) {
+          @case (controles.telefono) {
             Teléfono
           }
-          @case (campo.idCiudad) {
+          @case (controles.idCiudad) {
             {{ esOrigen() ? 'Ciudad de origen' : 'Ciudad de destino' }}
           }
-          @case (campo.direccion) {
+          @case (controles.direccion) {
             Dirección
           }
         }
@@ -40,66 +52,134 @@
           <span> (opcional)</span>
         }
       </label>
-      <div class="entrada">
-        @if (nombre === campo.tipoDocumento) {
-          <select
-            [id]="id"
-            [formControl]="grupo().controls.tipoDocumento"
-            required
-            (change)="grupo().controls.documento.updateValueAndValidity()"
-          >
-            @for (tipo of tipos; track tipo) {
-              <option [value]="tipo">{{ tipo }}</option>
-            }
-          </select>
-          <svg lucideChevronDown [size]="17" aria-hidden="true"></svg>
-        } @else if (nombre === campo.idCiudad) {
-          <select
-            [id]="id"
-            [formControl]="grupo().controls.idCiudad"
-            required
-            [attr.aria-invalid]="invalido"
-            [attr.aria-describedby]="'error-' + id"
-          >
-            <option value="">Elegir ciudad</option>
-            @for (ciudad of ciudades(); track ciudad.idCiudad) {
-              <option [value]="ciudad.idCiudad">{{ ciudad.nombre }}</option>
-            }
-          </select>
-          <svg lucideChevronDown [size]="17" aria-hidden="true"></svg>
-        } @else {
+      <div class="entrada" [class.selector]="esSelector">
+        @if (esSelector) {
+          <app-selector-opciones
+            [idCampo]="id"
+            [opciones]="esTipo ? tiposDocumento : opcionesCiudad()"
+            [marcador]="esTipo ? 'Selecciona el tipo' : 'Selecciona una ciudad'"
+            [textoBusqueda]="esTipo ? undefined : 'Buscar ciudad'"
+            [mensajeSinResultados]="esTipo ? undefined : 'No encontramos esa ciudad.'"
+            [formControl]="control"
+            [bloqueado]="bloqueado"
+            [omitirValidacion]="bloqueado"
+            [mensajeRequerido]="
+              esTipo ? 'Selecciona el tipo de documento.' : 'Selecciona una ciudad de la lista.'
+            "
+            [mensajeInmediato]="
+              !esTipo && ciudadRetirada()
+                ? lectura()
+                  ? 'Esta ciudad ya no está disponible. Pulsa «Editar datos» para elegir otra.'
+                  : 'Selecciona una ciudad de la lista.'
+                : null
+            "
+          />
+        } @else if (esDocumento) {
+          <svg lucideSearch aria-hidden="true"></svg>
           <input
             #entrada
             [id]="id"
             [formControl]="control"
-            [required]="!opcional"
-            [attr.inputmode]="
-              nombre === campo.telefono ||
-              (nombre === campo.documento &&
-                documentoNumerico(grupo().controls.tipoDocumento.value))
-                ? 'numeric'
-                : 'text'
+            required
+            autocomplete="off"
+            [attr.inputmode]="numerico ? 'numeric' : 'text'"
+            placeholder="Ingresa el número"
+            [attr.aria-describedby]="'consulta-' + rol()"
+            mensajeRequerido="Escribe el número de documento."
+            [mensajeInvalido]="
+              numerico ? 'Usa solo números, sin puntos ni espacios.' : 'Usa solo letras y números.'
             "
-            [placeholder]="nombre === campo.direccion ? 'Calle, número y complemento' : ''"
-            [attr.aria-invalid]="invalido"
-            [attr.aria-describedby]="'error-' + id"
-            (input)="filtrar(nombre, entrada)"
+            [mensajePegadoInvalido]="
+              numerico
+                ? 'Usa solo números. Conservamos el documento anterior.'
+                : 'Usa letras y números. Conservamos el documento anterior.'
+            "
+            (paste)="pegarDocumento($event)"
+            (blur)="alSalirDelDocumento()"
+            (keydown.enter)="$event.preventDefault(); alSalirDelDocumento()"
+            (input)="filtrar(control, entrada)"
+          />
+        } @else {
+          @let esDireccion = control === controles.direccion;
+          @let esTelefono = control === controles.telefono;
+          <input
+            #entrada
+            [id]="id"
+            [formControl]="control"
+            [attr.maxlength]="esDireccion ? longitudDireccion : null"
+            [required]="!opcional"
+            [readOnly]="bloqueado"
+            [attr.tabindex]="bloqueado ? -1 : null"
+            autocomplete="off"
+            [attr.inputmode]="numerico ? 'numeric' : 'text'"
+            [omitirValidacion]="bloqueado"
+            [mensajeRequerido]="
+              esDireccion
+                ? 'Escribe la dirección.'
+                : esTelefono
+                  ? 'Escribe el teléfono.'
+                  : control === controles.primerNombre
+                    ? 'Escribe el primer nombre.'
+                    : 'Escribe el primer apellido.'
+            "
+            [mensajeInvalido]="
+              esDireccion
+                ? 'Revisa las letras, números y signos de la dirección.'
+                : esTelefono
+                  ? 'Usa solo números, sin espacios.'
+                  : 'Usa solo letras, sin espacios.'
+            "
+            (input)="filtrar(control, entrada)"
           />
         }
       </div>
-      @if (invalido) {
-        <small [id]="'error-' + id" class="error">
-          @if (control.hasError('required')) {
-            Completa este campo.
-          } @else if (nombre === campo.documento) {
-            Revisa el número para este tipo de documento.
-          } @else if (nombre === campo.direccion) {
-            Ingresa una dirección con letras o números.
-          } @else {
-            Revisa los caracteres ingresados.
-          }
-        </small>
-      }
     </div>
+    @if (esDocumento) {
+      <div
+        class="estado-cliente"
+        [class.fallo]="estado() === estados.Error"
+        [class.encontrado]="lectura()"
+      >
+        <p class="consulta" [id]="'consulta-' + rol()" role="status">
+          @switch (estado()) {
+            @case (estados.Pendiente) {
+              Con el documento buscamos al cliente y completamos sus datos automáticamente.
+            }
+            @case (estados.DocumentoCorto) {
+              Sigue escribiendo o sal del campo para buscar este número.
+            }
+            @case (estados.Encontrado) {
+              <svg lucideCircleCheck [size]="iconos.tamano.indicador" aria-hidden="true"></svg>
+              Cliente registrado. Confirma sus datos de contacto.
+            }
+            @case (estados.Borrador) {
+              Confirma la dirección y el teléfono.
+            }
+            @case (estados.Editando) {
+              Edita los datos del cliente para este envío.
+            }
+            @case (estados.Nuevo) {
+              Cliente nuevo. Completa los datos del envío.
+            }
+            @case (estados.Error) {
+              <svg lucideTriangleAlert aria-hidden="true"></svg>
+              No se pudo consultar el cliente.
+            }
+          }
+        </p>
+        @if (lectura()) {
+          <button type="button" class="enlace" (click)="editarDatos()">
+            <svg lucidePencil [size]="iconos.tamano.detalle" aria-hidden="true"></svg> Editar datos
+          </button>
+        } @else if (estado() === estados.Error) {
+          <div class="alternativas">
+            <button type="button" class="enlace" (click)="reintentar()">Reintentar</button>
+            <button type="button" class="enlace" (click)="editarDatos()">
+              Ingresar manualmente
+            </button>
+          </div>
+        }
+      </div>
+    }
   }
 </div>

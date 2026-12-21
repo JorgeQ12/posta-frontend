@@ -1,51 +1,64 @@
 <h2>Revisa el envío</h2>
-@for (rol of [roles.remitente, roles.destinatario]; track rol) {
-  @let persona = datos()[rol];
-  <section class="persona">
-    <header>
-      <h3>{{ rol === roles.remitente ? 'Remitente' : 'Destinatario' }}</h3>
-      <button
-        class="enlace"
-        type="button"
-        [attr.aria-label]="rol === roles.remitente ? 'Editar remitente' : 'Editar destinatario'"
-        (click)="editar.emit(rol)"
-      >
-        <svg lucidePencil [size]="16"></svg> Editar
-      </button>
-    </header>
-    <strong
-      >{{ persona.primerNombre }} {{ persona.segundoNombre }} {{ persona.primerApellido }}
-      {{ persona.segundoApellido }}</strong
-    >
-    <p>
-      {{ persona.tipoDocumento }} {{ persona.documento }} · Tel.
-      {{ persona.telefono }}
-    </p>
-    <p>{{ persona.direccion }}, {{ ciudad(persona.idCiudad) }}</p>
-  </section>
-}
+<div class="trayecto">
+  <div>
+    Origen<strong>{{ ciudad(datos().remitente.idCiudad) }}</strong>
+  </div>
+  <svg lucideArrowRight [size]="iconos.tamano.trayecto" aria-hidden="true"></svg>
+  <div>
+    Destino<strong>{{ ciudad(datos().destinatario.idCiudad) }}</strong>
+  </div>
+</div>
+<div class="personas">
+  @for (rol of roles; track rol) {
+    @let persona = datos()[rol];
+    <section>
+      <header>
+        <h3>{{ rol === remitente ? 'Remitente' : 'Destinatario' }}</h3>
+        <button
+          class="enlace"
+          type="button"
+          [attr.aria-label]="rol === remitente ? 'Editar remitente' : 'Editar destinatario'"
+          (click)="editarPersona.emit(rol)"
+        >
+          <svg lucidePencil [size]="iconos.tamano.detalle" aria-hidden="true"></svg> Editar
+        </button>
+      </header>
+      <strong>{{ persona | nombreCompleto }}</strong>
+      <p>{{ persona.tipoDocumento }} {{ persona.documento }}</p>
+      <p>Tel. {{ persona.telefono }}</p>
+      <p class="direccion">{{ persona.direccion }}</p>
+    </section>
+  }
+</div>
 @let paquete = datos().paquete;
-@let factor = unidad() === unidadMedida.centimetros ? 100 : 1;
-<section class="repaso">
+@let factor = unidad() === unidadMedida.centimetros ? formato.centimetrosPorMetro : 1;
+<section class="paquete">
   <header>
     <h3>Paquete</h3>
-    <button
-      class="enlace"
-      type="button"
-      aria-label="Editar paquete"
-      (click)="editar.emit(campo.paquete)"
-    >
-      <svg lucidePencil [size]="16"></svg> Editar
+    <button class="enlace" type="button" aria-label="Editar paquete" (click)="editarPaquete.emit()">
+      <svg lucidePencil [size]="iconos.tamano.detalle" aria-hidden="true"></svg> Editar
     </button>
   </header>
-  <strong
-    >{{ paquete.peso | number: mascara.medida }} kg ·
-    {{ paquete.largo * factor | number: mascara.medida }} ×
-    {{ paquete.ancho * factor | number: mascara.medida }} ×
-    {{ paquete.alto * factor | number: mascara.medida }} {{ unidad() }}</strong
-  >
-  <p>
-    Valor declarado {{ formato.simbolo }}{{ paquete.valorDeclarado | number }} ·
-    {{ volumen(paquete) | number: mascara.volumen }} m³
-  </p>
+  <dl>
+    <div>
+      <dt>Peso</dt>
+      <dd>{{ paquete.peso | number: mascara.medida }} kg</dd>
+    </div>
+    <div>
+      <dt>Dimensiones</dt>
+      <dd>
+        {{ paquete.largo * factor | number: mascara.medida }} ×
+        {{ paquete.ancho * factor | number: mascara.medida }} ×
+        {{ paquete.alto * factor | number: mascara.medida }} {{ unidad() }}
+      </dd>
+    </div>
+    <div>
+      <dt>Volumen</dt>
+      <dd>{{ volumen(paquete) | number: mascara.volumen }} m³</dd>
+    </div>
+    <div>
+      <dt>Valor declarado</dt>
+      <dd>{{ paquete.valorDeclarado | number }} {{ formato.moneda }}</dd>
+    </div>
+  </dl>
 </section>

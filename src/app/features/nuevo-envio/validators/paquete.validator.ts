@@ -1,5 +1,5 @@
-import { UNIDAD } from '../constants/nuevo-envio.constants';
-import type { Unidad } from '../models/registro-envio.model';
+import { FORMATO } from '../../../shared/constants/formato.constants';
+import { UNIDAD, type Unidad } from '../constants/nuevo-envio.constants';
 
 /** Comprueba que se haya escrito un decimal completo y mayor que cero. */
 export function decimalValido(valor: string): boolean {
@@ -8,7 +8,9 @@ export function decimalValido(valor: string): boolean {
 
 /** Convierte a metros una dimensión escrita con coma o punto decimal. */
 export function enMetros(valor: string, unidad: Unidad): number {
-  /** Convierte una dimensión en metros al formato elegido y deja vacías las medidas pendientes. */
+  if (!decimalValido(valor)) return 0;
   const medida = Number(valor.replace(',', '.'));
-  return unidad === UNIDAD.centimetros ? Number((medida / 100).toFixed(10)) : medida;
+  return unidad === UNIDAD.centimetros
+    ? Number((medida / FORMATO.centimetrosPorMetro).toFixed(10))
+    : medida;
 }

@@ -1,112 +1,118 @@
-<header class="titulo">
+<header class="cabecera">
   <h1 tabindex="-1">Nuevo envío</h1>
-  <button type="button" class="enlace" [disabled]="guardando()" (click)="pregunta.abrir()">
-    <svg lucideRotateCcw [size]="17"></svg> Reiniciar
-  </button>
-</header>
-<ol class="pasos" aria-label="Registro de envío">
-  @for (
-    nombre of ['Cotización', 'Remitente y destinatario', 'Revisión'];
-    track $index;
-    let i = $index
-  ) {
-    <li [class.hecho]="i < paso()" [class.actual]="i === paso()">
-      <button
-        type="button"
-        [disabled]="i >= paso() || guardando()"
-        [attr.aria-current]="i === paso() ? 'step' : null"
-        (click)="cambiarPaso(i)"
-      >
-        <span class="indice">
-          @if (i < paso()) {
-            <svg lucideCheck [size]="16"></svg>
-          } @else {
-            {{ i + 1 }}
+  <ol class="pasos" aria-label="Registro de envío">
+    @for (etapa of etapas; track etapa) {
+      <li [class.hecho]="etapa < paso()" [class.actual]="etapa === paso()">
+        <button
+          type="button"
+          [disabled]="etapa >= paso() || guardando()"
+          [attr.aria-current]="etapa === paso() ? 'step' : null"
+          (click)="cambiarPaso(etapa)"
+        >
+          <span>
+            @if (etapa < paso()) {
+              <svg lucideCheck [size]="iconos.tamano.indicador" aria-hidden="true"></svg>
+            } @else {
+              {{ etapa + 1 }}
+            }
+          </span>
+          @switch (etapa) {
+            @case (pasos.cotizacion) {
+              Cotización
+            }
+            @case (pasos.personas) {
+              Personas
+            }
+            @case (pasos.revision) {
+              Revisión
+            }
           }
-        </span>
-        <span class="etiqueta">{{ nombre }}</span>
-        @if (i === pasos.personas) {
-          <span class="corta">Personas</span>
-        }
-      </button>
-    </li>
-  }
-</ol>
+        </button>
+      </li>
+    }
+  </ol>
+</header>
+
 @if (errorTarifa()) {
   <p class="mensaje" role="alert">
     No se pudo consultar la tarifa vigente.
     <button type="button" class="enlace" (click)="cargarTarifa()">Reintentar</button>
   </p>
 }
+@let catalogo = ciudades();
 @if (tarifa(); as vigente) {
   <form
     id="registro"
     novalidate
-    [class.cotizar]="paso() !== pasos.personas"
+    [class.personas]="paso() === pasos.personas"
     [attr.aria-busy]="guardando()"
-    (submit)="avanzar($event)"
+    (submit)="avanzar($event, confirmarVenta)"
   >
-    @if (paso() === pasos.personas) {
-      @if (errorCiudades()) {
-        <p class="mensaje" role="alert">
-          No se pudieron consultar las ciudades.
-          <button type="button" class="enlace" (click)="cargarCiudades()">Reintentar</button>
-        </p>
-      } @else if (!ciudades().length) {
-        <p role="status">Consultando ciudades…</p>
-      }
-      <div class="contactos">
-        <app-datos-persona
-          [rol]="roles.remitente"
-          [grupo]="campos.remitente"
-          [ciudades]="ciudades()"
-        />
-        <app-datos-persona
-          [rol]="roles.destinatario"
-          [grupo]="campos.destinatario"
-          [ciudades]="ciudades()"
-        />
+    @if (paso() === pasos.cotizacion) {
+      <app-datos-paquete
+        class="tarjeta formulario"
+        [grupo]="campos.paquete"
+        [paquete]="paquete()"
+        [tarifa]="vigente"
+        (limpiar)="modales.abrir(pregunta)"
+        (cambiarUnidad)="borrador.cambiarUnidad(paquete(), $event)"
+      />
+    } @else if (!catalogo || !catalogo.length) {
+      <div class="tarjeta catalogo">
+        @if (errorCiudades()) {
+          <p class="mensaje" role="alert">
+            No se pudieron consultar las ciudades.
+            <button type="button" class="enlace" (click)="cargarCiudades()">Reintentar</button>
+          </p>
+        } @else if (catalogo) {
+          <app-estado-vacio
+            titulo="No hay ciudades disponibles"
+            ilustracion="/recursos/sin-ciudades.svg"
+          >
+            Para continuar, necesitas una ciudad de origen y otra de destino. Conservamos los datos
+            del envío.
+            <button accionVacio type="button" class="secundario" (click)="cargarCiudades()">
+              Volver a consultar
+            </button>
+          </app-estado-vacio>
+        }
       </div>
-      <div class="acciones">
-        <button type="button" class="enlace" (click)="cambiarPaso(pasos.cotizacion)">
-          <svg lucideChevronLeft [size]="18"></svg> Cotización
-        </button>
-        <button type="button" class="enlace" (click)="borrador.intercambiar()">
-          <svg lucideArrowLeftRight [size]="18"></svg> Intercambiar
-        </button>
-        <button class="principal" id="continuar" type="submit" [disabled]="!ciudades().length">
-          {{ borrador.editando() ? 'Volver a revisión' : 'Revisar envío' }}
-          <svg lucideArrowRight [size]="18"></svg>
+    } @else if (paso() === pasos.personas) {
+      <div class="tarjeta formulario">
+        @for (rol of roles; track rol) {
+          <app-datos-persona
+            [rol]="rol"
+            [grupo]="campos[rol]"
+            [ciudades]="catalogo"
+            (intercambiar)="borrador.intercambiar()"
+          />
+        }
+      </div>
+    } @else if (!ciudadesValidas()) {
+      <div class="tarjeta">
+        <p class="mensaje" role="alert">Verifica las ciudades de origen y destino.</p>
+        <button type="button" class="enlace" (click)="cambiarPaso(pasos.personas)">
+          Editar personas
         </button>
       </div>
     } @else {
-      @if (paso() === pasos.cotizacion) {
-        <app-datos-paquete
-          [grupo]="campos.paquete"
-          [paquete]="paquete()"
-          [tarifa]="vigente"
-          (cambiarUnidad)="borrador.cargarPaquete(paquete(), $event)"
-        />
-      } @else {
-        <app-revision-envio
-          [datos]="datos()"
-          [unidad]="campos.paquete.controls.unidad.value"
-          [ciudades]="ciudades()"
-          (editar)="
-            cambiarPaso($event === campo.paquete ? pasos.cotizacion : pasos.personas, $event)
-          "
-        />
-      }
-      <aside class="cotizacion" aria-label="Cotización del envío">
-        <app-desglose-cobro
-          id="cobro"
-          [tarifa]="vigente"
-          [cobro]="cobro()"
-          [peso]="paquete().peso"
-          [confirmado]="!!cotizacion()"
-          [excedido]="excedido()"
-          [cambioPrecio]="precioAnterior() !== null"
-        />
+      <app-revision-envio
+        class="tarjeta formulario"
+        [datos]="datos()"
+        [unidad]="campos.paquete.controls.unidad.value"
+        [ciudades]="catalogo"
+        (editarPaquete)="cambiarPaso(pasos.cotizacion)"
+        (editarPersona)="cambiarPaso(pasos.personas, $event)"
+      />
+    }
+    <aside class="tarjeta recibo" aria-label="Cotización del envío">
+      <app-desglose-cobro
+        [tarifa]="vigente"
+        [cobro]="cobro()"
+        [peso]="paquete().peso"
+        [cambioPrecio]="precioAnterior() !== null"
+      />
+      <div class="continuar">
         @if (errorPrecio(); as error) {
           <p class="mensaje" role="alert">
             {{
@@ -138,55 +144,59 @@
             }
           </p>
         }
-        <button
-          id="continuar"
-          class="principal"
-          type="submit"
-          [disabled]="
-            excedido() ||
-            guardando() ||
-            consultando() ||
-            !!errorPrecio() ||
-            (paso() === pasos.revision && !cotizacion())
-          "
-        >
-          @if (guardando()) {
-            Registrando…
-          } @else if (consultando()) {
-            Cotizando…
-          } @else if (paso() === pasos.revision) {
+        <button class="principal" type="submit" [disabled]="avanceBloqueado()">
+          @if (paso() === pasos.revision) {
             {{ precioAnterior() === null ? 'Confirmar venta' : 'Aceptar nuevo total y confirmar' }}
-            <svg lucideCheck [size]="18"></svg>
+            <svg lucideCheck [size]="iconos.tamano.destacado" aria-hidden="true"></svg>
           } @else {
-            {{ borrador.editando() ? 'Volver a revisión' : 'Continuar' }}
-            <svg lucideArrowRight [size]="18"></svg>
+            {{
+              paso() === pasos.personas
+                ? 'Revisar envío'
+                : borrador.editando()
+                  ? 'Volver a revisión'
+                  : 'Continuar'
+            }}
+            <svg lucideArrowRight [size]="iconos.tamano.destacado" aria-hidden="true"></svg>
           }
         </button>
-      </aside>
-    }
+      </div>
+    </aside>
   </form>
-} @else if (!errorTarifa()) {
-  <p role="status">Consultando tarifa vigente…</p>
 }
 
-<app-modal #pregunta [bloqueado]="guardando()">
-  <svg iconoModal lucideRotateCcw [size]="23"></svg>
-  <span tituloModal>¿Reiniciar el envío?</span>
-  <span descripcionModal>
-    Se borrarán los datos de este envío. Las ventas registradas se conservarán.
-  </span>
-  <button accionesModal class="enlace" type="button" (click)="pregunta.cerrar()">Cancelar</button>
-  <button
-    accionesModal
-    class="principal"
-    type="button"
-    [disabled]="guardando()"
-    (click)="pregunta.cerrar(); reiniciar()"
+<ng-template #confirmarVenta>
+  <app-modal
+    accion="Confirmar venta"
+    [bloqueado]="guardando()"
+    (aceptar)="confirmar()"
+    (cerrado)="modales.cerrar()"
   >
-    Reiniciar
-  </button>
-</app-modal>
+    <svg iconoModal lucidePackage [size]="iconos.tamano.confirmacion"></svg>
+    <span tituloModal
+      >¿Confirmar venta por {{ formato.simbolo
+      }}{{ totalPorConfirmar() | number: formato.importe }}?</span
+    >
+    <span descripcionModal
+      >Al confirmar se registrará la venta y se generarán la guía y la factura.</span
+    >
+  </app-modal>
+</ng-template>
+
+<ng-template #pregunta>
+  <app-modal
+    accion="Limpiar datos"
+    (aceptar)="modales.cerrar(); prepararEnvio()"
+    (cerrado)="modales.cerrar()"
+  >
+    <svg iconoModal lucideEraser [size]="iconos.tamano.confirmacion"></svg>
+    <span tituloModal>¿Limpiar los datos del envío?</span>
+    <span descripcionModal>
+      Se borrarán las medidas y los datos del remitente y del destinatario. Las ventas guardadas se
+      conservarán.
+    </span>
+  </app-modal>
+</ng-template>
 
 @if (venta(); as envio) {
-  <app-venta-confirmada [envio]="envio" (cerrar)="reiniciar()" />
+  <app-venta-confirmada [envio]="envio" (cerrar)="prepararEnvio()" />
 }

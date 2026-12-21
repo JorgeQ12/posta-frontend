@@ -31,6 +31,10 @@
       "destination": "https://posta-admision.onrender.com/api/v1/ciudades"
     },
     {
+      "source": "/api/v1/clientes",
+      "destination": "https://posta-admision.onrender.com/api/v1/clientes"
+    },
+    {
       "source": "/api/v1/envios",
       "destination": "https://posta-admision.onrender.com/api/v1/envios"
     },

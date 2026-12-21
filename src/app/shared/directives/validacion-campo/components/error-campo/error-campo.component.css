@@ -1,0 +1,10 @@
+:host {
+  margin-top: var(--margen-error, 6px);
+  font-size: var(--tamano-error, 13px);
+  line-height: var(--interlineado-error, inherit);
+  text-align: var(--alineacion-error, inherit);
+  grid-column: var(--columna-error, auto);
+  order: var(--orden-error, 0);
+  flex-basis: var(--base-error, auto);
+  overflow-wrap: anywhere;
+}

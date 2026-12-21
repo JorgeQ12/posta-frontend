@@ -1,0 +1,24 @@
+@if (aviso().texto; as mensaje) {
+  {{ mensaje }}
+} @else {
+  @switch (aviso().tipo) {
+    @case (errores.Requerido) {
+      Completa este campo.
+    }
+    @case (errores.Formato) {
+      Revisa el formato.
+    }
+    @case (errores.Invalido) {
+      Revisa el valor ingresado.
+    }
+    @case (errores.Limite) {
+      Revisa el límite permitido.
+    }
+    @case (errores.PegadoInvalido) {
+      Revisa el dato que intentaste pegar.
+    }
+    @case (errores.DecimalIncompleto) {
+      Completa la cifra después de la coma.
+    }
+  }
+}

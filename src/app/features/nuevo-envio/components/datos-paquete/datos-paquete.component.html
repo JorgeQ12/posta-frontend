@@ -1,59 +1,57 @@
 @let campos = grupo().controls;
 @let unidad = campos.unidad.value;
-<h2>Datos del paquete</h2>
-<div class="grilla dinero">
+<div class="encabezado">
+  <h2>Datos del paquete</h2>
+  <button type="button" class="limpiar" (click)="limpiar.emit()">
+    <svg lucideEraser aria-hidden="true"></svg> Limpiar datos
+  </button>
+</div>
+<div class="datos">
   <div class="campo">
     <label for="peso">Peso</label>
     <div class="entrada">
       <input
         id="peso"
-        #peso
+        [appNumero]="numero.Medida"
         [formControl]="campos.peso"
-        (input)="escribirMedida(campo.peso, peso)"
+        mensajeRequerido="Ingresa el peso."
+        mensajeFormato="Usa solo números y una coma o un punto decimal."
+        mensajeInvalido="El peso debe ser mayor que cero."
         required
         inputmode="decimal"
-        maxlength="12"
         placeholder="0"
-        aria-describedby="error-peso"
-        [attr.aria-invalid]="campos.peso.touched && campos.peso.invalid"
       />
       <span>kg</span>
     </div>
-    @if (campos.peso.touched && campos.peso.invalid) {
-      <small class="error" id="error-peso">Ingresa un peso mayor que cero.</small>
-    }
   </div>
-  <div class="campo" [class.excede]="excedeValor()">
+  <div class="campo">
     <label for="valorDeclarado">Valor declarado</label>
     <div class="entrada">
       <span>{{ formato.simbolo }}</span>
       <input
         id="valorDeclarado"
-        #valor
+        [appNumero]="numero.Pesos"
         [formControl]="campos.valorDeclarado"
-        (input)="escribirPesos(valor, $event)"
+        aria-describedby="limite-valor"
+        [limiteSuperado]="excedeValor()"
+        mensajeRequerido="Ingresa el valor declarado."
+        mensajeFormato="Usa pesos enteros. Si escribes puntos, agrupa los miles de tres en tres."
+        mensajeInvalido="Ingresa un valor mayor que cero, en pesos enteros."
+        mensajeLimite="El valor declarado supera el máximo de {{ formato.simbolo }}{{
+          tarifa().valorMaximo | number
+        }}."
         required
         inputmode="numeric"
-        maxlength="18"
         placeholder="0"
-        aria-describedby="error-valor limite-valor"
-        [attr.aria-invalid]="
-          excedeValor() || (campos.valorDeclarado.touched && campos.valorDeclarado.invalid)
-        "
       />
-      <span>{{ formato.moneda }}</span>
+      <span class="moneda">{{ formato.moneda }}</span>
     </div>
-    @if (campos.valorDeclarado.touched && campos.valorDeclarado.invalid) {
-      <small id="error-valor" class="error"
-        >Ingresa el valor en pesos enteros, mayor que cero.</small
-      >
-    }
     <p id="limite-valor" class="ayuda-valor">
-      Valor máximo declarado de {{ formato.simbolo }}{{ tarifa().valorMaximo | number }}.
+      Máximo {{ formato.simbolo }}{{ tarifa().valorMaximo | number }} {{ formato.moneda }}
     </p>
   </div>
 </div>
-<div class="tit-medidas">
+<div class="encabezado dimensiones">
   <h3>Dimensiones</h3>
   <div class="unidades" role="group" aria-label="Unidad de las medidas">
     @for (u of unidades; track u) {
@@ -68,68 +66,42 @@
     }
   </div>
 </div>
-<div id="medidas" class="grilla tres">
-  @for (medida of medidas; track medida) {
-    @let control = campos[medida];
-    <div class="campo">
-      <label [for]="medida">
-        @switch (medida) {
-          @case (campo.largo) {
-            Largo
-          }
-          @case (campo.ancho) {
-            Ancho
-          }
-          @case (campo.alto) {
-            Alto
-          }
-        }
-      </label>
-      <div class="entrada">
-        <input
-          #dato
-          [id]="medida"
-          [formControl]="control"
-          required
-          inputmode="decimal"
-          maxlength="12"
-          [placeholder]="unidad === unidadMedida.metros ? '0,00' : '0'"
-          (input)="escribirMedida(medida, dato)"
-          [attr.aria-invalid]="control.touched && control.invalid"
-          [attr.aria-describedby]="'error-' + medida"
-        />
-        <span>{{ unidad }}</span>
+<div class="medidas">
+  <div class="lados">
+    @for (medida of medidas; track medida) {
+      <div class="campo">
+        <label [for]="medida">{{ medida | titlecase }}</label>
+        <div class="entrada">
+          <input
+            [appNumero]="numero.Medida"
+            [id]="medida"
+            [formControl]="campos[medida]"
+            [limiteSuperado]="excedeVolumen()"
+            mensajeRequerido="Ingresa el {{ medida }}."
+            mensajeFormato="Usa solo números y un separador decimal."
+            mensajeInvalido="El {{ medida }} debe ser mayor que cero."
+            mensajeLimite="El volumen supera {{
+              tarifa().volumenMaximo | number: mascara.volumen
+            }} m³."
+            required
+            inputmode="decimal"
+            placeholder="0"
+          />
+          <span>{{ unidad }}</span>
+        </div>
       </div>
-      @if (control.touched && control.invalid) {
-        <small class="error" [id]="'error-' + medida">Debe ser mayor que cero.</small>
-      }
-    </div>
-  }
+    }
+  </div>
+  <img src="/recursos/paquete.svg" width="300" height="200" alt="Largo, ancho y alto del paquete" />
 </div>
-<div class="volumen" [class.excede]="excedeVolumen()">
-  <div>
-    <span>Volumen</span>
-    <strong aria-live="polite">{{
-      volumen() ? (volumen() | number: mascara.volumen) + ' m³' : '—'
-    }}</strong>
-    <span class="tope">Máximo {{ tarifa().volumenMaximo | number: mascara.volumen }} m³</span>
-  </div>
-  <div class="escala" aria-hidden="true">
-    <i [style.width.%]="excedeVolumen() ? 100 : (100 * volumen()) / tarifa().volumenMaximo"></i>
-  </div>
+<div class="volumen" [class.excede]="excedeVolumen()" aria-live="polite">
+  <svg
+    lucidePackage
+    [style.--ancho-compacto.px]="iconos.tamano.compacto"
+    [size]="iconos.tamano.destacado"
+    aria-hidden="true"
+  ></svg>
+  <span>Volumen</span>
+  <strong>{{ volumen() | number: mascara.volumen }} m³</strong>
+  <small>Máximo permitido {{ tarifa().volumenMaximo | number: mascara.volumen }} m³</small>
 </div>
-@if (excedeVolumen() || excedeValor()) {
-  <div class="advertencia" role="alert">
-    <svg lucideTriangleAlert [size]="17" aria-hidden="true"></svg>
-    <p>
-      @if (excedeVolumen()) {
-        El volumen supera {{ tarifa().volumenMaximo | number }}
-        m³. Revisa las medidas.
-      }
-      @if (excedeValor()) {
-        El valor declarado supera el límite de {{ formato.simbolo
-        }}{{ tarifa().valorMaximo | number }}.
-      }
-    </p>
-  </div>
-}

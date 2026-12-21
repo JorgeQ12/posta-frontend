@@ -1,0 +1,44 @@
+:host {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: clamp(360px, 52vh, 510px);
+  gap: var(--espacio-6);
+  padding: 44px 21px 50px;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+img {
+  display: block;
+  width: min(154px, 100%);
+  height: auto;
+  margin: 0 auto 20px;
+}
+h2 {
+  font-size: clamp(21px, 2vw, 24px);
+  margin-bottom: 10px;
+}
+p {
+  max-width: 42ch;
+  line-height: 1.5;
+  color: var(--gris);
+}
+@media (max-width: 580px) {
+  :host {
+    padding-block: 35px;
+    min-height: 340px;
+    font-size: 15px;
+  }
+  img {
+    width: min(130px, 100%);
+  }
+}
+:host(.compacto) {
+  min-height: 0;
+  justify-items: start;
+  text-align: left;
+  text-wrap: initial;
+  padding: var(--espacio-2) 10px;
+  font-size: inherit;
+}

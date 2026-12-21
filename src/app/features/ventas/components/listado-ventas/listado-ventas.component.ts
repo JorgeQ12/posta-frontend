@@ -1,30 +1,41 @@
-import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
-import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
-
 import {
-  DOCUMENTOS,
-  type TipoDocumentoVenta,
-} from '../../../../shared/constants/documentos.constants';
+  LucideChevronLeft,
+  LucideChevronRight,
+  LucideFileText,
+  LucidePackage,
+} from '@lucide/angular';
+
+import { TipoDocumentoVenta } from '../../../../shared/components/vista-documento/enums/tipo-documento-venta.enum';
+import { ICONOS } from '../../../../shared/config/iconos.config';
 import { FORMATO } from '../../../../shared/constants/formato.constants';
 import { REPORTE_VENTAS } from '../../constants/ventas.constants';
 import type { PaginaVentas } from '../../models/venta.model';
 
 @Component({
   selector: 'app-listado-ventas',
-  imports: [CurrencyPipe, DatePipe, DecimalPipe, LucideChevronLeft, LucideChevronRight],
+  imports: [
+    DatePipe,
+    DecimalPipe,
+    LucideChevronLeft,
+    LucideChevronRight,
+    LucideFileText,
+    LucidePackage,
+  ],
   templateUrl: './listado-ventas.component.html',
   styleUrl: './listado-ventas.component.css',
 })
 export class ListadoVentasComponent {
+  protected readonly iconos = ICONOS;
   readonly resultado = input.required<PaginaVentas>();
   readonly ocupado = input(false);
   readonly cambiarPagina = output<number>();
-  readonly abrir = output<{ numeroGuia: number; tipo: TipoDocumentoVenta }>();
+  readonly abrir = output<{ numeroGuia: string; tipo: TipoDocumentoVenta }>();
 
-  protected readonly documentos = DOCUMENTOS;
+  protected readonly documentos = TipoDocumentoVenta;
   protected readonly formato = FORMATO;
-  protected readonly reporte = REPORTE_VENTAS;
+  protected readonly formatoFecha = REPORTE_VENTAS.fecha;
 
   /** Calcula la posición de la primera venta de la página en el reporte. */
   protected readonly desde = computed(() => {

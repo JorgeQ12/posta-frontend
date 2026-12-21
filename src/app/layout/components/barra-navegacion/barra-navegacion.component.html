@@ -1,0 +1,51 @@
+<header>
+  <div class="barra">
+    <img src="/recursos/logo-posta.svg" alt="Posta" width="126" height="32" />
+    <nav aria-label="Principal" [style.--ancho-compacto.px]="iconos.tamano.compacto">
+      <a [routerLink]="rutas.nuevoEnvio" routerLinkActive="actual" ariaCurrentWhenActive="page">
+        <svg lucidePackage [size]="iconos.tamano.regular" aria-hidden="true"></svg> Nuevo envío
+      </a>
+      <a [routerLink]="rutas.ventas" routerLinkActive="actual" ariaCurrentWhenActive="page">
+        <svg lucideReceiptText [size]="iconos.tamano.regular" aria-hidden="true"></svg> Ventas
+      </a>
+      <a [routerLink]="rutas.tarifas" routerLinkActive="actual" ariaCurrentWhenActive="page">
+        <svg lucideTag [size]="iconos.tamano.regular" aria-hidden="true"></svg> Tarifas
+      </a>
+    </nav>
+    @if (sesiones.sesion(); as sesion) {
+      <details #perfil>
+        <summary [attr.aria-label]="'Cuenta de ' + sesion.usuario">
+          <span class="iniciales" aria-hidden="true">{{ iniciales() }}</span>
+          <span class="usuario">{{ sesion.usuario }}</span>
+          <svg lucideChevronDown aria-hidden="true"></svg>
+        </summary>
+        <div class="cuenta">
+          <strong>{{ sesion.usuario }}</strong>
+          <button
+            type="button"
+            (click)="cerrarPerfil(); error.set(false); modales.abrir(confirmacion)"
+          >
+            <svg lucideLogOut [size]="iconos.tamano.compacto" aria-hidden="true"></svg> Cerrar
+            sesión
+          </button>
+        </div>
+      </details>
+    }
+  </div>
+</header>
+
+<ng-template #confirmacion>
+  <app-modal
+    accion="Cerrar sesión"
+    [bloqueado]="saliendo()"
+    (aceptar)="salir()"
+    (cerrado)="modales.cerrar()"
+  >
+    <svg iconoModal lucideLogOut [size]="iconos.tamano.confirmacion"></svg>
+    <span tituloModal>¿Cerrar sesión?</span>
+    <span descripcionModal>Al salir se descartará el envío en curso.</span>
+    @if (error()) {
+      <p class="error" role="alert">No se pudo cerrar la sesión. Inténtalo otra vez.</p>
+    }
+  </app-modal>
+</ng-template>

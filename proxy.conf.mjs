@@ -40,6 +40,6 @@ function proxyPara(origenApi) {
 export default {
   '^/api/v1/sesion(?:[?]|$)': proxyPara('https://localhost:62347'),
   '^/api/v1/(?:tarifas/vigente|envios/cotizacion)(?:[?]|$)': proxyPara('https://localhost:62369'),
-  '^/api/v1/(?:ciudades|envios(?:/[0-9]+)?|reportes/ventas)(?:[?]|$)':
+  '^/api/v1/(?:ciudades|clientes|envios(?:/[0-9]+)?|reportes/ventas)(?:[?]|$)':
     proxyPara('https://localhost:62192'),
 };

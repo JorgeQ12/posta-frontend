@@ -1,10 +1,9 @@
 :host {
   display: block;
-  container-type: inline-size;
-  --separacion: clamp(0.5rem, 1cqi, 0.875rem);
+  --separacion: 10px;
 }
 .ventas {
-  border-collapse: collapse;
+  border-spacing: 0;
   width: 100%;
   table-layout: fixed;
   text-align: left;
@@ -16,7 +15,7 @@
   border-bottom: 1px solid var(--linea);
   overflow-wrap: anywhere;
   vertical-align: middle;
-  font-weight: 500;
+  font-weight: 520;
 }
 .ventas :is(th, td):first-child {
   padding-left: var(--margen-tabla);
@@ -25,11 +24,11 @@
   padding-right: var(--margen-tabla);
 }
 .ventas thead th {
-  padding-block: var(--espacio-3);
-  background: color-mix(in srgb, var(--fondo) 62%, var(--superficie));
+  padding-block: 13px;
+  background: var(--gris-claro);
   color: var(--gris);
   font-size: 0.8125rem;
-  font-weight: 625;
+  font-weight: 600;
 }
 .ventas thead th:first-child {
   width: 16%;
@@ -41,35 +40,32 @@
   width: 16%;
 }
 .ventas thead th:last-child {
-  width: 18%;
+  width: 21%;
 }
 .ventas :is(td, th):nth-child(n + 4) {
   text-align: right;
-  font-variant-numeric: tabular-nums;
+}
+.ventas tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
 }
 .ventas tbody tr:is(:hover, :focus-within) {
   background: color-mix(in srgb, var(--fondo) 54%, var(--superficie));
 }
 .ventas strong {
-  color: var(--noche);
-  font-weight: 620;
+  font-weight: 640;
 }
 .ventas tbody th strong {
-  font-family: var(--titulos);
-  font-weight: 680;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.012em;
-  font-size: 1rem;
+  font: 675 1rem var(--titulos);
 }
 .ventas tbody :is(span, time) {
   display: block;
   color: var(--gris);
   margin-top: var(--espacio-1);
   font-size: 0.8125rem;
-  font-weight: 450;
+  font-weight: 520;
 }
 .ventas td:nth-child(5) {
-  font-weight: 620;
+  font-weight: 640;
 }
 .documentos,
 .paginacion,
@@ -79,49 +75,45 @@
 }
 .documentos {
   justify-content: flex-end;
-  gap: var(--espacio-4);
+  gap: 14px;
 }
 .documentos .enlace {
+  gap: 7px;
   font-size: 0.875rem;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 .paginacion {
   justify-content: space-between;
+  border-top: 1px solid var(--linea);
   gap: var(--espacio-3);
   padding: var(--espacio-4) var(--margen-tabla);
   color: var(--gris);
   font-size: 0.875rem;
-  font-variant-numeric: tabular-nums;
 }
 .controles {
   gap: var(--espacio-3);
   color: var(--tinta);
 }
 .controles button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--borde-control);
   background: var(--superficie);
   border-radius: var(--radio-control);
 }
 .controles button:disabled {
   opacity: 0.4;
 }
-@media (max-height: 820px) {
-  .ventas tbody :is(td, th) {
-    padding-block: var(--espacio-3);
+@media (max-width: 1060px) {
+  :host {
+    --separacion: 6px;
   }
-}
-@container (max-width: 900px) {
   .ventas {
     font-size: 0.875rem;
   }
-  .documentos {
-    gap: var(--espacio-3);
-  }
-  .ventas thead th:last-child {
-    width: 19%;
-  }
 }
-@container (max-width: 740px) {
+@media (max-width: 940px) {
   .ventas,
   .ventas tbody {
     display: block;
@@ -133,20 +125,16 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .ventas tbody {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .ventas tbody tr {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--espacio-4);
     align-content: start;
-    padding: var(--margen-tabla);
+    padding: 20px var(--margen-tabla);
     border-bottom: 1px solid var(--linea);
   }
-  .ventas tbody tr:nth-child(odd) {
-    border-right: 1px solid var(--linea);
+  .ventas tbody tr:last-child {
+    border-bottom: 0;
   }
   .ventas tbody tr :is(td, th):nth-child(n) {
     padding: 0;
@@ -185,18 +173,7 @@
     background: var(--superficie);
   }
 }
-@container (max-width: 620px) {
-  .ventas tbody {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .ventas tbody tr:nth-child(odd) {
-    border-right: 0;
-  }
-  .ventas tbody tr {
-    padding-block: 1.25rem;
-  }
-}
-@container (max-width: 420px) {
+@media (max-width: 450px) {
   .paginacion,
   .controles {
     font-size: 0.8125rem;

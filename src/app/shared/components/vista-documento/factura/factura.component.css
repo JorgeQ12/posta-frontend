@@ -1,0 +1,81 @@
+:host {
+  display: block;
+}
+.partes strong svg {
+  vertical-align: middle;
+}
+.conceptos {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+  font-size: 14px;
+}
+th,
+td {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--papel-linea);
+  font-weight: 520;
+}
+thead th {
+  border-top: 1px solid var(--papel-linea);
+  color: var(--papel-secundario);
+  font-size: 13px;
+}
+th:first-child {
+  width: 32%;
+}
+td:nth-child(2) {
+  color: var(--papel-secundario);
+  padding-right: 10px;
+}
+:is(th, td):last-child {
+  width: 25%;
+  font-weight: 620;
+  text-align: right;
+}
+.conceptos .subtotal > * {
+  font-weight: 670;
+}
+tr:last-child > * {
+  border-bottom: 2px solid var(--tinta);
+}
+.qr {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.qr svg {
+  display: block;
+  flex: none;
+  width: 100px;
+  height: 100px;
+}
+.qr p {
+  max-width: 155px;
+  font-size: 13px;
+  color: var(--papel-secundario);
+}
+@media screen and (max-width: 590px) {
+  .qr svg {
+    width: 80px;
+    height: 80px;
+  }
+  .qr p {
+    display: none;
+  }
+  .conceptos {
+    font-size: 12px;
+  }
+  th,
+  td {
+    padding-block: 10px;
+  }
+  :is(th, td):last-child {
+    width: 32%;
+  }
+  th:first-child {
+    width: 28%;
+    padding-right: 6px;
+  }
+}

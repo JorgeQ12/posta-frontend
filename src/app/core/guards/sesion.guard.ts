@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
-import { CanActivateChildFn, Router } from '@angular/router';
-import { catchError, map, of } from 'rxjs';
+import { type CanActivateChildFn, Router } from '@angular/router';
+import { catchError, defaultIfEmpty, map, of } from 'rxjs';
 import { RUTAS } from '../../config/rutas.config';
 import { SesionService } from '../services/sesion.service';
 
@@ -11,9 +11,8 @@ export const sesionGuard: CanActivateChildFn = () => {
 
   return sesiones.recuperar().pipe(
     map(() => true),
-    catchError(() => {
-      sesiones.descartar();
-      return of(router.parseUrl(RUTAS.ingreso));
-    }),
+    // Un cambio de sesión en otra pestaña cancela la consulta y ya redirige a Ingreso.
+    defaultIfEmpty(false),
+    catchError(() => of(router.parseUrl(RUTAS.ingreso))),
   );
 };

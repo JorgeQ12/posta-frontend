@@ -1,26 +1,24 @@
 import { TIPOS_DOCUMENTO } from '../../../shared/constants/documentos.constants';
 import { FORMATO } from '../../../shared/constants/formato.constants';
-import { PASO, UNIDAD } from '../constants/nuevo-envio.constants';
-import { effect, inject, Injectable, signal } from '@angular/core';
+import { PASO, UNIDAD, type Unidad } from '../constants/nuevo-envio.constants';
+import { inject, Injectable, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ValidatorFn, Validators } from '@angular/forms';
 import { SesionService } from '../../../core/services/sesion.service';
 import type { Paquete, TipoDocumento } from '../../../shared/models/detalle-envio.model';
-import type { Unidad } from '../models/registro-envio.model';
 import { decimalValido, enMetros } from '../validators/paquete.validator';
 import { direccionValida, documentoValido, nombreValido } from '../validators/persona.validator';
 
 /** Adapta la validación decimal a los controles de peso y dimensiones. */
 const medidaPositiva: ValidatorFn = (control) =>
-  decimalValido(control.value) ? null : { medida: true };
+  Validators.required(control) ?? (decimalValido(control.value) ? null : { medida: true });
 const formatoMedida = new Intl.NumberFormat(FORMATO.idioma, {
   useGrouping: false,
   maximumFractionDigits: 10,
 });
-const formatoPesos = new Intl.NumberFormat(FORMATO.idioma, { maximumFractionDigits: 0 });
 
 @Injectable({ providedIn: 'root' })
 export class BorradorEnvioService {
-  private readonly sesion = inject(SesionService);
   private readonly fb = inject(FormBuilder).nonNullable;
   readonly paso = signal<number>(PASO.cotizacion);
   readonly editando = signal(false);
@@ -28,21 +26,25 @@ export class BorradorEnvioService {
   readonly formulario = this.fb.group({
     paquete: this.fb.group({
       peso: ['', medidaPositiva],
-      valorDeclarado: ['', [Validators.required, Validators.pattern(/^[1-9]\d{0,2}(\.\d{3})*$/)]],
+      valorDeclarado: this.fb.control<number | null>(null, [
+        Validators.required,
+        Validators.min(1),
+        (control) => (Number.isSafeInteger(control.value) ? null : { entero: true }),
+      ]),
       largo: ['', medidaPositiva],
       ancho: ['', medidaPositiva],
       alto: ['', medidaPositiva],
-      unidad: this.fb.control<Unidad>(UNIDAD.metros),
+      unidad: this.fb.control<Unidad>(UNIDAD.centimetros),
     }),
     remitente: this.crearPersona(),
     destinatario: this.crearPersona(),
   });
 
-  /** Descarta los datos personales del borrador cuando se cierra la sesión. */
+  /** Vacía el borrador antes de que otra cuenta pueda abrir el formulario. */
   constructor() {
-    effect(() => {
-      if (!this.sesion.sesion()) this.limpiar();
-    });
+    inject(SesionService)
+      .finSesion$.pipe(takeUntilDestroyed())
+      .subscribe(() => this.limpiar());
   }
 
   /** Crea un grupo con validación independiente para el remitente o destinatario. */
@@ -66,14 +68,14 @@ export class BorradorEnvioService {
     });
   }
 
-  /** Presenta el paquete en la unidad elegida sin alterar los datos de las personas. */
-  cargarPaquete(paquete: Paquete, unidad: Unidad = UNIDAD.metros) {
-    const factor = unidad === UNIDAD.centimetros ? 100 : 1;
+  /** Convierte solo las dimensiones y conserva la edición del peso y el valor declarado. */
+  cambiarUnidad(paquete: Paquete, unidad: Unidad) {
+    const grupo = this.formulario.controls.paquete;
+    if (grupo.controls.unidad.value === unidad) return;
+    const factor = unidad === UNIDAD.centimetros ? FORMATO.centimetrosPorMetro : 1;
     /** Convierte una dimensión en metros al formato elegido y deja vacías las medidas pendientes. */
     const medida = (valor: number) => (valor ? formatoMedida.format(valor * factor) : '');
-    this.formulario.controls.paquete.setValue({
-      peso: paquete.peso ? formatoMedida.format(paquete.peso) : '',
-      valorDeclarado: paquete.valorDeclarado ? formatoPesos.format(paquete.valorDeclarado) : '',
+    grupo.patchValue({
       largo: medida(paquete.largo),
       ancho: medida(paquete.ancho),
       alto: medida(paquete.alto),
@@ -101,8 +103,8 @@ export type FormularioPaquete = BorradorEnvioService['formulario']['controls']['
 /** Normaliza las cifras colombianas y las dimensiones antes de cotizar o registrar. */
 export function leerPaquete(datos: ReturnType<FormularioPaquete['getRawValue']>): Paquete {
   return {
-    peso: Number(datos.peso.replace(',', '.')),
-    valorDeclarado: Number(datos.valorDeclarado.replaceAll('.', '')),
+    peso: decimalValido(datos.peso) ? Number(datos.peso.replace(',', '.')) : 0,
+    valorDeclarado: Number.isSafeInteger(datos.valorDeclarado) ? (datos.valorDeclarado ?? 0) : 0,
     largo: enMetros(datos.largo, datos.unidad),
     ancho: enMetros(datos.ancho, datos.unidad),
     alto: enMetros(datos.alto, datos.unidad),

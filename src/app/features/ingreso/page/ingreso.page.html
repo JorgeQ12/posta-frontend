@@ -1,18 +1,12 @@
-<main class="acceso">
-  <div class="panel">
-    <div class="contenido">
-      <header class="identidad">
-        <img class="logo-posta" src="/recursos/logo-posta.svg" alt="Posta" width="158" height="40" />
-        <span>Admisión de envíos</span>
-      </header>
-      <app-formulario-ingreso
-        [error]="error()"
-        [enviando]="enviando()"
-        (ingresar)="ingresar($event)"
-      />
-    </div>
+<header>
+  <div class="marca">
+    <img src="/recursos/logo-posta.svg" alt="Posta" width="158" height="40" />
+    <span>Admisión de envíos</span>
   </div>
-  <div class="paisaje" aria-hidden="true">
-    <img src="/recursos/cordillera.webp" alt="" fetchpriority="high" />
-  </div>
+</header>
+<main>
+  <figure aria-hidden="true">
+    <img src="/recursos/despacho.svg" width="760" height="565" alt="" fetchpriority="high" />
+  </figure>
+  <app-formulario-ingreso [error]="error()" [enviando]="enviando()" (ingresar)="ingresar($event)" />
 </main>

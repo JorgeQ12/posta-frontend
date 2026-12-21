@@ -1,118 +1,153 @@
 .papel {
-  --papel-tinta: var(--tinta);
-  --papel-azul: var(--azul);
-  --papel-acento: #a9c3ff;
-  --papel-secundario: var(--gris);
-  --papel-linea: var(--linea);
-  container-type: inline-size;
+  --papel-secundario: #52647c;
+  --papel-linea: #d6e0ed;
   width: 100%;
   margin: 0;
-  padding: clamp(18px, 4vw, 36px);
+  padding: clamp(22px, 3.4vw, 42px);
   background: var(--superficie);
-  color: var(--papel-tinta);
-  font: 500 16px/1.4 var(--fuente-texto);
-  text-align: left;
+  border-radius: inherit;
+  color: var(--tinta);
+  font: 500 15px/1.42 var(--fuente-texto);
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-align: left;
   overflow-wrap: anywhere;
 }
-.papel,
-.papel * {
-  box-sizing: border-box;
+.papel .encabezado,
+.papel .pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
 }
-.papel :is(h2, h3, p, dl, dd, dt, table) {
-  padding: 0;
-  margin: 0;
-  font: inherit;
-  color: inherit;
+.papel .encabezado {
+  padding-bottom: 23px;
+  border-bottom: 2px solid var(--tinta);
 }
-.papel :is(strong, dd, h2, h3) {
-  font-weight: 700;
-}
-.papel :is(h2, h3) {
-  letter-spacing: -0.025em;
-  line-height: 1.2;
-}
-.papel :is(dt, time, .aviso) {
+.papel .logo-posta {
   display: block;
+  flex: none;
+  width: clamp(105px, 12vw, 143px);
+  height: auto;
+}
+.papel .identidad {
+  min-width: 0;
+  text-align: right;
+}
+.papel h2 {
+  font: 680 clamp(23px, 2.25vw, 29px)/1.12 var(--titulos);
+  letter-spacing: -0.045em;
+}
+.papel .identidad p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 3px 15px;
+  margin-top: 6px;
   font-size: 14px;
   color: var(--papel-secundario);
 }
-.papel dd {
-  margin-top: 3px;
-  font-size: 17px;
-  line-height: 1.28;
+.papel .identidad strong {
+  color: var(--tinta);
 }
-.papel .logo-posta {
-  --tamano-marca: 34px;
+@media (min-width: 760px) {
+  .papel .identidad strong + time {
+    border-left: 1px solid var(--papel-linea);
+    padding-left: 15px;
+  }
 }
-.papel .flecha {
-  flex: 0 0 auto;
-  display: block;
+.papel :is(h3, dt) {
+  font: 530 14px/1.4 var(--fuente-texto);
+  letter-spacing: 0;
+  color: var(--papel-secundario);
 }
-.papel :is(.encabezado, .factura-inicio, .titulo-factura, .pie) {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 18px;
-}
-.papel :is(.origen, .cliente) {
+.papel .partes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px;
-  padding-block: 24px;
+  gap: 28px;
+  padding-block: 23px;
 }
-.papel .medidas,
-.papel .servicio dl,
-.papel .recibe {
-  display: grid;
-  grid-template-columns: 1.35fr 0.9fr 1fr;
-  gap: 20px;
+.papel .partes section + section {
+  padding-left: 30px;
+  border-left: 1px solid var(--papel-linea);
 }
-
-.papel :is(.origen, .cliente) h3 {
-  color: var(--papel-azul);
-  font-size: 15px;
-  letter-spacing: 0;
-  margin-bottom: 5px;
+.papel .partes strong {
+  display: block;
+  margin-block: 6px;
+  font: 650 19px/1.24 var(--titulos);
+  letter-spacing: -0.025em;
 }
-.papel :is(.origen, .cliente) p {
+.papel .partes p {
   margin-top: 3px;
 }
+.papel .pie {
+  padding-top: 23px;
+}
+.papel .total {
+  margin-left: auto;
+  text-align: right;
+}
+.papel .total dd {
+  margin-top: var(--espacio-1);
+  font: 705 clamp(25px, 2.6vw, 34px)/1.12 var(--titulos);
+  letter-spacing: -0.045em;
+}
 .papel .aviso {
-  font-size: 13px;
+  margin-top: 25px;
+  color: var(--papel-secundario);
+  text-align: center;
+  font-size: 12px;
 }
-@media screen {
-  @container (max-width:565px) {
-    .papel :is(.encabezado, .factura-inicio, .titulo-factura) {
-      align-items: start;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .papel .recibe,
-    .papel .medidas,
-    .papel .servicio dl {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-    .papel :is(.recibe, .medidas, .servicio dl) > div:first-child {
-      grid-column: 1/-1;
-    }
-    .papel .cliente,
-    .papel .origen {
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
+@media screen and (max-width: 590px) {
+  .papel {
+    padding: 18px;
+    font-size: 13px;
   }
-  @container (max-width:295px) {
-    .papel :is(.recibe, .medidas, .servicio dl) {
-      grid-template-columns: 1fr;
-    }
+  .papel .encabezado {
+    align-items: flex-start;
+    padding-bottom: 16px;
+    gap: 10px;
+  }
+  .papel .logo-posta {
+    width: 86px;
+  }
+  .papel h2 {
+    font-size: 20px;
+  }
+  .papel :is(dt, h3, .identidad p) {
+    font-size: 12px;
+  }
+  .papel .partes {
+    gap: 13px;
+    padding-block: 18px;
+  }
+  .papel .partes section + section {
+    padding-left: 13px;
+  }
+  .papel .partes strong {
+    font-size: 16px;
+  }
+  .papel .pie {
+    gap: 12px;
+    padding-top: 18px;
+  }
+  .papel .total dd {
+    font-size: 23px;
   }
 }
-
+@media screen and (max-width: 370px) {
+  .papel .partes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .papel .partes section + section {
+    padding: 12px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--papel-linea);
+  }
+}
 @page {
-  size: A4;
-  margin: 15mm;
+  size: A4 portrait;
+  margin: 14mm;
 }
 
 @media print {
@@ -144,9 +179,14 @@
     display: none !important;
   }
   .papel {
-    container-type: normal;
-    padding: 3mm;
+    padding: 0;
     break-inside: avoid;
     print-color-adjust: exact;
+  }
+  .papel .logo-posta {
+    width: 35mm;
+  }
+  .papel .total dd {
+    font-size: 22pt;
   }
 }

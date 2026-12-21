@@ -1,1 +1,1 @@
-export const environment = { production: true, apiUrl: '/api/v1' } as const;
+export const environment = { apiUrl: '/api/v1' } as const;

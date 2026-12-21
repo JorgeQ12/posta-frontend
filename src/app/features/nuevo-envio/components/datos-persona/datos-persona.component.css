@@ -1,77 +1,153 @@
 :host {
   display: block;
-  container: persona / inline-size;
+  min-width: 0;
 }
-:host h2 {
+:host(.destinatario) {
+  margin-top: 25px;
+  padding-top: 21px;
+  border-top: 1px solid var(--linea);
+}
+header,
+.estado-cliente {
   display: flex;
   align-items: center;
-  gap: var(--espacio-3);
-  font-size: clamp(1.25rem, 2.4cqi, 1.625rem);
-  margin-bottom: var(--espacio-6);
+  justify-content: space-between;
 }
-h2 i {
-  flex: none;
-  width: 0.875rem;
-  height: 0.875rem;
-  border-radius: 50%;
-  border: 3px solid var(--color-accion);
-}
-:host(.destinatario) h2 i {
-  background: var(--color-accion);
-}
-.direccion {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+header {
   gap: var(--espacio-4);
 }
-.campo:last-child {
+.enlace {
+  min-height: 0;
+  font-size: 0.875rem;
+  gap: var(--espacio-2);
+  white-space: nowrap;
+}
+.direccion {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 18px;
+  align-items: start;
+  margin-top: 14px;
+}
+.campo:last-child,
+.estado-cliente {
   grid-column: 1 / -1;
 }
+.campo {
+  --margen-error: var(--espacio-1);
+  --interlineado-error: 1.3;
+}
 .campo label {
-  margin-bottom: 0.375rem;
-  font-size: 0.90625rem;
+  cursor: pointer;
+  margin-bottom: var(--espacio-1);
+  font-size: 0.875rem;
+  letter-spacing: normal;
+}
+.campo label span {
+  font-size: 0.75rem;
+  font-weight: 480;
 }
 .entrada {
-  height: 2.875rem;
-  background: var(--superficie);
-  border-color: var(--borde-entrada);
-  border-radius: var(--radio-control);
+  height: 36px;
+  padding-inline: 11px;
+  font-size: 0.9375rem;
+  gap: var(--espacio-2);
 }
-.entrada:is(:hover, :focus-within) {
-  border-color: var(--color-accion);
+.entrada.selector {
+  padding: 0;
 }
-:host .entrada:has([aria-invalid='true']) {
+.entrada input {
+  font-weight: 520;
+}
+.entrada input::placeholder {
+  color: var(--gris);
+  font-weight: 480;
+}
+.bloqueado label {
+  color: var(--gris);
+  cursor: default;
+}
+.bloqueado .entrada {
+  background: var(--gris-claro);
+  border-color: var(--linea);
+  box-shadow: none;
+}
+.bloqueado input {
+  cursor: default;
+}
+.campo .entrada:has([aria-invalid='true']) {
   border-color: var(--error);
 }
-.entrada select {
-  padding-right: var(--espacio-6);
+.campo .entrada:has([aria-invalid='true']):focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--error) 12%, transparent);
 }
-@container persona (max-width: 25rem) {
-  :host h2 {
-    margin-bottom: var(--espacio-4);
-  }
-  .direccion {
-    column-gap: var(--espacio-3);
-  }
-  .campo label {
-    font-size: 0.875rem;
-  }
-  .campo:has(label span) label span {
-    display: block;
-  }
-  .campo:nth-child(-n + 6) label {
-    min-height: 2.5rem;
-    align-content: end;
+.estado-cliente {
+  flex-wrap: wrap;
+  gap: 5px var(--espacio-3);
+  margin-top: -2px;
+  color: var(--gris);
+  font-size: 0.8125rem;
+}
+.consulta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.consulta svg {
+  flex: none;
+}
+.estado-cliente .enlace {
+  font-size: inherit;
+  gap: 6px;
+}
+.encontrado {
+  color: var(--exito);
+}
+.fallo {
+  color: var(--error);
+}
+.alternativas {
+  display: flex;
+  gap: var(--espacio-3);
+  align-items: center;
+  flex-wrap: wrap;
+}
+@media (max-width: 1040px) {
+  .campo label span {
+    font-size: 0.6875rem;
   }
 }
-@container persona (max-width: 20rem) {
+@media (max-width: 680px), (min-width: 1021px) and (max-height: 800px) {
+  :host(.destinatario) {
+    margin-top: 22px;
+    padding-top: 18px;
+  }
+}
+@media (max-width: 680px) {
+  header {
+    gap: 6px;
+  }
+  h2 {
+    font-size: 1.125rem;
+  }
   .direccion {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--espacio-3);
   }
-  .campo:nth-child(-n + 6) label {
-    min-height: 0;
+  .entrada {
+    height: 40px;
+    font-size: 1rem;
   }
-  .campo:has(label span) label span {
-    display: inline;
+  .enlace {
+    font-size: 0.8125rem;
+    gap: 5px;
+  }
+  .consulta {
+    align-items: flex-start;
+  }
+}
+@media (max-width: 365px) {
+  h2 {
+    font-size: 1.0625rem;
   }
 }

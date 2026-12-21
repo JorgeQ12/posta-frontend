@@ -13,7 +13,8 @@
 :root {
   color: var(--color-texto);
   background: var(--fondo-pagina);
-  font: 500 16px/1.42 var(--fuente-texto);
+  font: 500 16px/1.4 var(--fuente-texto);
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 * {
@@ -34,20 +35,19 @@ h1,
 h2,
 h3 {
   font-family: var(--titulos);
-  font-weight: 660;
-  line-height: 1.15;
+  font-weight: 665;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
 }
 h1 {
-  font-size: clamp(32px, 2.6vw, 44px);
-  letter-spacing: -0.052em;
+  font-size: 36px;
+  letter-spacing: -0.048em;
 }
 h2 {
   font-size: 23px;
-  letter-spacing: -0.036em;
 }
 h3 {
-  font-size: 17px;
-  letter-spacing: -0.02em;
+  font-size: 19px;
 }
 ol {
   list-style: none;
@@ -55,8 +55,7 @@ ol {
 }
 button,
 a,
-input,
-select {
+input {
   font: inherit;
   color: inherit;
   min-width: 0;
@@ -67,7 +66,9 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 8px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   background: none;
   border: 0;
   text-decoration: none;
@@ -79,22 +80,13 @@ a {
 button:disabled {
   cursor: default;
 }
-.logo-posta {
-  display: block;
-  height: var(--tamano-marca, 36px);
-  width: auto;
-  flex: none;
-}
-.icono {
-  flex: none;
-}
 :focus-visible {
   outline: 3px solid #4478f0;
   outline-offset: 4px;
 }
 h1:focus,
 main:focus,
-.entrada :is(input, select):focus {
+.entrada input:focus {
   outline: none;
 }
 .salto {
@@ -110,12 +102,11 @@ main:focus,
 }
 .principal,
 .secundario {
-  min-height: 48px;
-  padding: 0 23px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  border-radius: var(--radio-control);
-  gap: 14px;
+  min-height: 41px;
+  padding: 0 22px;
+  font-size: 15px;
+  border-radius: var(--radio-boton);
+  gap: 11px;
 }
 .principal {
   color: white;
@@ -148,59 +139,19 @@ main:focus,
 #contenido {
   min-width: 0;
 }
-.titulo,
-.acciones,
-.tit-medidas,
-.tarifas dl div,
-.ejemplos > div,
-.herramientas {
+.titulo {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--espacio-3);
 }
-.titulo .enlace {
-  color: var(--gris);
-}
-.titulo .enlace:hover {
-  color: var(--azul);
-}
-.cotizar,
-.contactos,
-.tarifas {
-  display: grid;
-  gap: clamp(20px, 2.2vw, 34px);
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-}
-.tarjeta,
-.formapaquete,
-.cotizacion,
-.revision,
-.contacto,
-.tarifas section,
-.ejemplos,
-#resultados {
+.tarjeta {
   background: var(--superficie);
   border: 1px solid var(--borde-tarjeta);
   border-radius: var(--radio-tarjeta);
   min-width: 0;
   box-shadow: var(--sombra);
-}
-.tarjeta,
-.formapaquete,
-.revision,
-.contacto,
-.tarifas section,
-.ejemplos {
   padding: var(--aire);
-}
-.formapaquete h2,
-.contacto h2 {
-  margin-bottom: 26px;
-}
-.grilla {
-  display: grid;
-  gap: 17px;
 }
 .campo {
   min-width: 0;
@@ -221,11 +172,11 @@ main:focus,
   display: flex;
   align-items: center;
   gap: 7px;
-  height: 48px;
-  background: #fff;
+  height: 38px;
+  background: var(--superficie);
   border: 1px solid var(--borde-control);
   border-radius: var(--radio-control);
-  padding: 0 14px;
+  padding: 0 11px;
   transition:
     border-color 0.2s,
     box-shadow 0.2s;
@@ -238,24 +189,14 @@ main:focus,
   border-color: var(--azul);
   box-shadow: 0 0 0 3px var(--anillo-foco);
 }
-.entrada :is(input, select) {
+.entrada input {
   border: 0;
   background: none;
   padding: 0;
   height: 100%;
   width: 100%;
-  font-weight: 520;
+  font-weight: 540;
   text-overflow: ellipsis;
-}
-.entrada select {
-  appearance: none;
-  cursor: pointer;
-  padding-right: 15px;
-}
-.entrada select + svg {
-  pointer-events: none;
-  position: absolute;
-  right: 12px;
 }
 .entrada span,
 .entrada svg {
@@ -271,24 +212,12 @@ main:focus,
   font-size: 13px;
   margin-top: 6px;
 }
-[hidden] {
-  display: none !important;
-}
 .error,
-.excede,
-.advertencia {
+.excede {
   color: var(--error);
 }
-.entrada:has([aria-invalid='true']),
-.excede .entrada {
+.entrada:has([aria-invalid='true']) {
   border-color: var(--error);
-}
-.advertencia:not(:empty) {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  font-size: 14px;
-  margin-top: 16px;
 }
 body:has(.vista-documento[open]) #confirmacion {
   opacity: 0;
@@ -308,78 +237,24 @@ body:has(.vista-documento[open]) #confirmacion::backdrop {
 .cerrar:hover {
   background: var(--fondo);
 }
-.lectura {
-  color: var(--gris);
-  margin: 15px 0 35px;
-}
 body:has(dialog[open]) {
   overflow: hidden;
 }
-svg[lucide],
-svg.icono,
-svg.lucide {
+svg {
   flex-shrink: 0;
 }
-.entrada input {
-  min-width: 0;
-}
-@media screen and (max-width: 1199px) {
-  .grilla {
-    gap: 12px;
-  }
-  .entrada {
-    padding: 0 10px;
-  }
-}
-@media screen and (max-width: 735px) {
+@media (max-width: 680px) {
   h1 {
-    font-size: 28px;
+    font-size: 29px;
   }
   h2 {
     font-size: 20px;
   }
-  .titulo .enlace {
-    font-size: 14px;
-  }
-  .titulo .principal {
-    min-height: 41px;
-    padding: 0 15px;
-    gap: 7px;
-    font-size: 14px;
-  }
-  .grilla,
-  .contacto .grilla {
-    gap: 14px 11px;
-  }
-  .entrada,
-  .formapaquete .entrada {
-    height: 45px;
-    gap: 5px;
+  h3 {
+    font-size: 17px;
   }
   .campo label {
-    font-size: 14px;
     margin-bottom: 6px;
-  }
-  .acciones {
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .acciones .principal {
-    width: 100%;
-  }
-  .acciones .enlace {
-    font-size: 14px;
-  }
-}
-@media screen and (max-width: 380px) {
-  .campo label {
-    font-size: 13px;
-  }
-  .entrada {
-    padding: 0 8px;
-  }
-  .grilla {
-    column-gap: 9px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,10 +1,11 @@
 export const FORMATO = {
-  marca: 'Posta',
   idioma: 'es-CO',
+  desfaseColombia: '-0500',
+  medida: '1.0-9',
+  centimetrosPorMetro: 100,
   moneda: 'COP',
   simbolo: '$',
-  zonaHoraria: 'America/Bogota',
   importe: '1.2-2',
-  precio: '1.0-2',
+  precio: '1.0-10',
   porcentaje: '1.0-4',
 } as const;

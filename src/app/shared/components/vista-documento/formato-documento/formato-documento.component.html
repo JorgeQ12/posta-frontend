@@ -1,0 +1,29 @@
+@let venta = envio();
+@let esGuia = tipo() === documentos.Guia;
+<article class="papel" [class.guia]="esGuia">
+  <header class="encabezado">
+    <img class="logo-posta" src="/recursos/logo-posta.svg" alt="Posta" width="143" height="36" />
+    <div class="identidad">
+      <h2>{{ esGuia ? 'Guía de transporte' : 'Factura de venta' }}</h2>
+      <p>
+        @if (!esGuia) {
+          <strong>Guía {{ venta.numeroGuia }}</strong>
+        }
+        <time [attr.datetime]="venta.fechaCreacion">
+          {{ venta.fechaCreacion | date: impresion.fecha : formato.desfaseColombia }}
+        </time>
+      </p>
+    </div>
+  </header>
+
+  <ng-content />
+
+  <footer class="pie">
+    <ng-content select="[codigoDocumento]" />
+    <dl class="total">
+      <dt>{{ esGuia ? 'Costo del envío en' : 'Total en' }} {{ formato.moneda }}</dt>
+      <dd>{{ formato.simbolo }}{{ venta.cobro.total | number: formato.importe }}</dd>
+    </dl>
+  </footer>
+  <p class="aviso">Documento de muestra sin validez fiscal.</p>
+</article>

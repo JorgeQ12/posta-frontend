@@ -1,12 +1,6 @@
-import {
-  afterNextRender,
-  Component,
-  ElementRef,
-  input,
-  output,
-  viewChild,
-} from '@angular/core';
+import { afterRenderEffect, Component, ElementRef, input, output, viewChild } from '@angular/core';
 import { LucideX } from '@lucide/angular';
+import { ICONOS } from '../../config/iconos.config';
 
 @Component({
   selector: 'app-modal',
@@ -15,11 +9,14 @@ import { LucideX } from '@lucide/angular';
   styleUrl: './modal.component.css',
 })
 export class ModalComponent {
+  protected readonly iconos = ICONOS;
   private static secuencia = 0;
   protected readonly identificador = `modal-${++ModalComponent.secuencia}`;
   readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
+  readonly visible = input(true);
   readonly bloqueado = input(false);
-  readonly abrirAlIniciar = input(false);
+  readonly accion = input<string>();
+  readonly aceptar = output<void>();
   readonly personalizado = input(false);
   readonly clase = input('');
   readonly idDialogo = input<string>();
@@ -27,17 +24,14 @@ export class ModalComponent {
   readonly descritoPor = input<string>();
   readonly cerrado = output<void>();
 
-  /** Abre el diálogo después de renderizar su contenido cuando se crea bajo demanda. */
+  /** Al ocultar el diálogo, devuelve el foco al elemento que lo tenía antes de abrirlo. */
   constructor() {
-    afterNextRender(() => {
-      if (this.abrirAlIniciar()) this.abrir();
+    afterRenderEffect((limpiar) => {
+      if (!this.visible()) return;
+      const dialogo = this.dialogo().nativeElement;
+      dialogo.showModal();
+      limpiar(() => dialogo.close());
     });
-  }
-
-  /** Muestra el diálogo nativo y limita el foco a su contenido. */
-  abrir() {
-    const modal = this.dialogo().nativeElement;
-    if (!modal.open) modal.showModal();
   }
 
   /** Cierra el diálogo salvo que la operación en curso requiera mantenerlo abierto. */

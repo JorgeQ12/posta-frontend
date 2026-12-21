@@ -1,65 +1,68 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { LucidePencil } from '@lucide/angular';
-import { Subject, catchError, finalize, of, startWith, switchMap } from 'rxjs';
+import { LucideCheck, LucideCircleCheck, LucideInfo, LucidePencil } from '@lucide/angular';
+import { finalize, type Subscription } from 'rxjs';
 
-import { Tarifa } from '../../../shared/models/tarifa.model';
-import { TarifasService } from '../../../shared/services/tarifas.service';
-import { DetalleTarifaComponent } from '../components/detalle-tarifa/detalle-tarifa.component';
-import { EditorTarifaComponent } from '../components/editor-tarifa/editor-tarifa.component';
-import { ErrorTarifa } from '../constants/tarifas.constants';
+import { ICONOS } from '../../../shared/config/iconos.config';
+import { FormularioTarifaComponent } from '../components/formulario-tarifa/formulario-tarifa.component';
+import { ErrorTarifa } from '../enums/error-tarifa.enum';
+import type { Tarifa } from '../models/tarifa.model';
+import { TarifasService } from '../services/tarifas.service';
 
 @Component({
   selector: 'app-tarifas',
-  imports: [DetalleTarifaComponent, EditorTarifaComponent, LucidePencil],
+  imports: [FormularioTarifaComponent, LucideCheck, LucideCircleCheck, LucideInfo, LucidePencil],
   templateUrl: './tarifas.page.html',
   styleUrl: './tarifas.page.css',
 })
 export class TarifasPage {
-  private readonly servicio = inject(TarifasService);
+  protected readonly iconos = ICONOS;
+  private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
+  private readonly tarifas = inject(TarifasService);
   private readonly destruccion = inject(DestroyRef);
+  private lectura?: Subscription;
   protected readonly ErrorTarifa = ErrorTarifa;
   protected readonly tarifa = signal<Tarifa | null | undefined>(undefined);
-  protected readonly recargar = new Subject<void>();
   protected readonly editando = signal(false);
   protected readonly guardando = signal(false);
   protected readonly actualizada = signal(false);
   protected readonly error = signal<ErrorTarifa | null>(null);
 
-  /** Recarga las tarifas y descarta cualquier petición anterior pendiente. */
+  /** Respeta el borrador cuando otra pestaña publica una tarifa mientras se edita. */
   constructor() {
-    this.recargar
-      .pipe(
-        startWith(undefined),
-        switchMap(() =>
-          this.servicio.vigente().pipe(
-            startWith(undefined),
-            catchError((error: unknown) => {
-              this.error.set(this.identificarError(error));
-              return of(null);
-            }),
-          ),
-        ),
-        takeUntilDestroyed(),
-      )
-      .subscribe((tarifa) => {
-        if (tarifa && (tarifa.idTarifa ?? 0) < (this.tarifa()?.idTarifa ?? 0)) return;
-        this.tarifa.set(tarifa);
-      });
-
-    this.servicio.cambios$.pipe(takeUntilDestroyed()).subscribe((vigente) => {
-      if (this.guardando() || (vigente.idTarifa ?? 0) <= (this.tarifa()?.idTarifa ?? 0)) return;
+    this.tarifas.cambios$.pipe(takeUntilDestroyed()).subscribe((vigente) => {
+      if (this.guardando() || vigente.idTarifa <= (this.tarifa()?.idTarifa ?? 0)) return;
       if (this.editando()) {
         this.error.set(ErrorTarifa.Conflicto);
         return;
       }
+      this.lectura?.unsubscribe();
+      this.error.set(null);
       this.actualizada.set(false);
       this.tarifa.set(vigente);
     });
+    this.recargar();
   }
 
-  /** Abre el editor con los valores vigentes y retira los avisos anteriores. */
+  /** Consulta la versión vigente y cancela cualquier lectura que haya quedado pendiente. */
+  protected recargar() {
+    this.lectura?.unsubscribe();
+    this.tarifa.set(undefined);
+    this.error.set(null);
+    this.lectura = this.tarifas
+      .vigente()
+      .pipe(takeUntilDestroyed(this.destruccion))
+      .subscribe({
+        next: (tarifa) => this.tarifa.set(tarifa),
+        error: (error: unknown) => {
+          this.error.set(this.identificarError(error));
+          this.tarifa.set(null);
+        },
+      });
+  }
+
+  /** Habilita la edición y retira el mensaje de la operación anterior. */
   protected editar() {
     this.actualizada.set(false);
     this.error.set(null);
@@ -70,16 +73,16 @@ export class TarifasPage {
   protected cancelar() {
     if (this.guardando()) return;
     this.editando.set(false);
-    if (this.error() === ErrorTarifa.Conflicto) this.recargar.next();
+    if (this.error() === ErrorTarifa.Conflicto) this.recargar();
     else this.error.set(null);
   }
 
-  /** Publica la tarifa y sustituye el detalle y sus ejemplos por la versión del servidor. */
+  /** Guarda la tarifa y muestra los valores vigentes devueltos por el servidor. */
   protected guardar(tarifa: Tarifa) {
     if (this.guardando()) return;
     this.error.set(null);
     this.guardando.set(true);
-    this.servicio
+    this.tarifas
       .guardar(tarifa)
       .pipe(
         takeUntilDestroyed(this.destruccion),
@@ -90,6 +93,7 @@ export class TarifasPage {
           this.tarifa.set(actualizada);
           this.editando.set(false);
           this.actualizada.set(true);
+          this.titulo().nativeElement.focus();
         },
         error: (error: unknown) => this.error.set(this.identificarError(error)),
       });
