@@ -2,3 +2,8 @@
   margin-top: var(--aire);
   color: var(--gris);
 }
+.confirmacion {
+  margin-top: var(--espacio-4);
+  color: var(--color-accion);
+  font-weight: 600;
+}

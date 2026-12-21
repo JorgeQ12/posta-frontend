@@ -83,7 +83,7 @@ En los diagramas, cada ruta de la API lleva el prefijo `/api/v1`. El navegador s
 
 ### 1. Iniciar y recuperar la sesión
 
-La cuenta `consulta` permite cotizar y reimprimir. La cuenta `operador` añade el permiso de registrar ventas. Al recargar, Posta recupera la sesión si la cookie sigue vigente y descarta el borrador.
+La cuenta `consulta` permite cotizar y reimprimir. La cuenta `operador` permite además registrar ventas y actualizar las tarifas. Al recargar, Posta recupera la sesión si la cookie sigue vigente y descarta el borrador.
 
 ```mermaid
 sequenceDiagram
@@ -206,9 +206,15 @@ graph TD
 | Ruta | Página | Función y acceso |
 |---|---|---|
 | `/ingreso` | [Ingreso](src/app/features/ingreso/page/ingreso.page.ts) | Permite iniciar sesión sin autenticación previa. |
-| `/nuevo-envio` | [Nuevo envío](src/app/features/nuevo-envio/page/nuevo-envio.page.ts) | Con sesión activa permite cotizar. El formulario de registro y la confirmación de venta se muestran a quien puede registrar envíos. |
+| `/nuevo-envio` | [Nuevo envío](src/app/features/nuevo-envio/page/nuevo-envio.page.ts) | Permite cotizar y completar los datos del envío. Admisión autoriza la venta al confirmarla. |
 | `/ventas` | [Ventas](src/app/features/ventas/page/ventas.page.ts) | Con sesión activa abre el historial, la búsqueda por guía y la reimpresión. |
-| `/tarifas` | [Tarifas](src/app/features/tarifas/page/tarifas.page.ts) | Con sesión activa muestra los valores vigentes y permite probar un paquete. |
+| `/tarifas` | [Tarifas](src/app/features/tarifas/page/tarifas.page.ts) | Permite consultar precios, editar la tarifa y cotizar con los nuevos valores. |
+
+### Editar los precios
+
+En **Tarifas → Editar tarifa**, modifica el flete, los kilos incluidos, el precio por kilo adicional, los topes, el IVA y los tramos de recargo. Escribe `19` para indicar un IVA del 19 %. El último tramo termina en el valor máximo declarado.
+
+Al guardar se actualizan los ejemplos y las cotizaciones abiertas en otras pestañas del mismo navegador. En otros equipos, el servidor usa la nueva versión en la siguiente cotización. Las ventas anteriores conservan sus importes.
 
 ### Responsabilidades
 
@@ -233,19 +239,19 @@ Las carpetas técnicas usan nombres en inglés. Los nombres de negocio van en es
 |---|---|
 | [angular.json](angular.json) | `npm start` sirve el perfil `development` por HTTPS en `localhost:4200`. `npm run build` usa `production`. |
 | [environment.ts](src/environments/environment.ts) y [environment.development.ts](src/environments/environment.development.ts) | `apiUrl` vale `/api/v1` en ambos entornos. El perfil de desarrollo sustituye el archivo de producción y establece `production: false`. Todo el contenido de los dos archivos es público. |
-| [proxy.conf.mjs](proxy.conf.mjs) | Reenvía las nueve operaciones de `/api/v1` al puerto HTTPS de cada servicio. Solo adapta `Origin` cuando llega desde `https://localhost:4200`. Conserva las cookies, la ruta y los parámetros de consulta. |
+| [proxy.conf.mjs](proxy.conf.mjs) | Reenvía las diez operaciones de `/api/v1` al puerto HTTPS de cada servicio. Solo adapta `Origin` cuando llega desde `https://localhost:4200`. Conserva las cookies, la ruta y los parámetros de consulta. |
 | Certificado local | El agente HTTPS de Node.js consulta el [almacén de confianza del sistema](https://nodejs.org/en/learn/http/enterprise-network-configuration). Si hay varios certificados vigentes para `localhost`, usa el más reciente. Reinicia `npm start` si cambias el certificado. |
 | [vercel.json](vercel.json) | Publica la compilación estática y reenvía las rutas de la API a los tres servicios de Render. El proxy de `ng serve` solo se utiliza en desarrollo. |
 | Perfil de Visual Studio | En cada API, `OrigenPermitido` debe coincidir con la URL HTTPS de `Properties/launchSettings.json`, sin barra final. Si cambias un puerto actualiza también el proxy de Angular. |
 | Conexiones del backend | Configura `ConnectionStrings:Lectura` y `ConnectionStrings:Escritura` en el `appsettings.Local.json` privado de cada API. |
 
-El navegador recibe el JWT mediante la cookie `__Host-sesion` con `HttpOnly`, `Secure`, `SameSite=Strict` y `Path=/`. [SesionService](src/app/core/services/sesion.service.ts) conserva en una señal el usuario, el vencimiento, el rol y los permisos. El [guard](src/app/core/guards/sesion.guard.ts) comprueba únicamente que la sesión esté activa. Si recargas la página, la recupera desde Seguridad. Cada API autoriza sus operaciones. Angular usa `envios.registrar` solo para mostrar los pasos de registro en Nuevo envío. El [interceptor](src/app/core/interceptors/sesion.interceptor.ts) descarta una sesión vencida ante un `401` de una solicitud protegida de ese usuario.
+El navegador recibe el JWT mediante la cookie `__Host-sesion` con `HttpOnly`, `Secure`, `SameSite=Strict` y `Path=/`. [SesionService](src/app/core/services/sesion.service.ts) conserva en una señal únicamente el usuario y el vencimiento. El [guard](src/app/core/guards/sesion.guard.ts) comprueba únicamente que la sesión esté activa. Si recargas la página, la recupera desde Seguridad. Cada API autoriza sus operaciones. El [interceptor](src/app/core/interceptors/sesion.interceptor.ts) descarta una sesión vencida ante un `401` de una solicitud protegida de ese usuario.
 
 <a id="api"></a>
 
 ## Contrato HTTP
 
-El cliente consume **nueve operaciones** de las API de Seguridad, Tarifas y Admisión. El backend las expone con Carter y Minimal API. Los enlaces de cada operación conducen al archivo de configuración que usa Angular.
+El cliente consume **diez operaciones** de las API de Seguridad, Tarifas y Admisión. El backend las expone con Carter y Minimal API. Los enlaces de cada operación conducen al archivo de configuración que usa Angular.
 
 | Método | Ruta | API y módulo Carter | Operación | Autorización | Entrada | Respuesta |
 |---|---|---|---|---|---|---|
@@ -253,6 +259,7 @@ El cliente consume **nueve operaciones** de las API de Seguridad, Tarifas y Admi
 | `GET` | `/api/v1/sesion` | Seguridad · `SesionEndpoints` | [Recuperar sesión](src/app/core/config/sesion.endpoints.ts) | Sesión válida | Sin cuerpo | `200 · Sesion` |
 | `GET` | `/api/v1/ciudades` | Admisión · `CiudadEndpoints` | [Listar ciudades](src/app/features/nuevo-envio/config/admision.endpoints.ts) | envios.leer | Sin cuerpo | `200 · Ciudad[]` |
 | `GET` | `/api/v1/tarifas/vigente` | Tarifas · `TarifaEndpoints` | [Consultar la tarifa](src/app/shared/config/tarifas.endpoints.ts) | tarifas.leer | Sin cuerpo | `200 · Tarifa` |
+| `PUT` | `/api/v1/tarifas/vigente` | Tarifas · `TarifaEndpoints` | [Actualizar tarifa](src/app/shared/config/tarifas.endpoints.ts) | tarifas.editar | Tarifa con su versión | `200 · Tarifa` |
 | `POST` | `/api/v1/envios/cotizacion` | Tarifas · `EnvioEndpoints` | [Cotizar el paquete](src/app/shared/config/tarifas.endpoints.ts) | tarifas.leer | Paquete | `200 · Cotizacion` |
 | `POST` | `/api/v1/envios` | Admisión · `EnvioEndpoints` | [Confirmar la venta](src/app/features/nuevo-envio/config/admision.endpoints.ts) | envios.registrar | Personas, paquete y total | `201 · Envio` |
 | `GET` | `/api/v1/envios/{numeroGuia}` | Admisión · `EnvioEndpoints` | [Recuperar una guía](src/app/features/ventas/config/ventas.endpoints.ts) | envios.leer | Número en la ruta | `200 · Envio` |
@@ -303,7 +310,8 @@ Valida las credenciales y guarda la cookie de sesión en el archivo temporal. El
     "envios.leer",
     "ventas.leer",
     "tarifas.leer",
-    "envios.registrar"
+    "envios.registrar",
+    "tarifas.editar"
   ]
 }
 ```
@@ -343,7 +351,8 @@ Sin cuerpo ni parámetros de consulta.
     "envios.leer",
     "ventas.leer",
     "tarifas.leer",
-    "envios.registrar"
+    "envios.registrar",
+    "tarifas.editar"
   ]
 }
 ```
@@ -405,6 +414,7 @@ Sin cuerpo ni parámetros de consulta.
 
 ```json
 {
+  "idTarifa": 1,
   "precioBase": 45000,
   "kilosBase": 5,
   "precioKiloExtra": 2000,
@@ -446,6 +456,23 @@ Sin cuerpo ni parámetros de consulta.
 ```bash
 curl -sS --ca-native -X GET "$tarifas/api/v1/tarifas/vigente" \
   -H "Accept: application/json" -b "$cookies"
+```
+
+</details>
+
+<details>
+<summary><strong>Actualizar la tarifa</strong> · <code>PUT /api/v1/tarifas/vigente</code></summary>
+
+El operador envía el objeto completo del GET con el `idTarifa` que recibió. Los porcentajes viajan como fracciones. Los tramos cubren de cero a `valorMaximo` sin cruces ni vacíos. Se guarda una nueva versión con todos sus recargos en una sola transacción.
+
+El servidor responde `200` con la nueva tarifa y su identificador. Las cotizaciones siguientes usan esa versión. Si otro operador publicó cambios durante la edición, el servidor responde `409`. Recarga la tarifa y revisa los valores antes de enviarlos otra vez. Un `403` indica que la cuenta carece del permiso `tarifas.editar` o que el origen no está permitido.
+
+Para actualizar precios en local, guarda el JSON del GET anterior en `tarifa.json`, conserva el identificador y edita los importes que quieras cambiar.
+
+```bash
+curl -sS --ca-native -X PUT "$tarifas/api/v1/tarifas/vigente" \
+  -H "Origin: $tarifas" -H "Content-Type: application/json" \
+  -b "$cookies" --data-binary @tarifa.json
 ```
 
 </details>
@@ -854,7 +881,6 @@ Angular_Admision_Envios/
 │   │   │   │   └── sesion.endpoints.ts
 │   │   │   ├── constants/
 │   │   │   │   ├── avisos.constants.ts
-│   │   │   │   ├── permisos.constants.ts
 │   │   │   │   └── sesion.constants.ts
 │   │   │   ├── guards/
 │   │   │   │   └── sesion.guard.ts
@@ -923,10 +949,14 @@ Angular_Admision_Envios/
 │   │   │   │   └── nuevo-envio.routes.ts
 │   │   │   ├── tarifas/
 │   │   │   │   ├── components/
-│   │   │   │   │   └── detalle-tarifa/
-│   │   │   │   │       ├── detalle-tarifa.component.css
-│   │   │   │   │       ├── detalle-tarifa.component.html
-│   │   │   │   │       └── detalle-tarifa.component.ts
+│   │   │   │   │   ├── detalle-tarifa/
+│   │   │   │   │   │   ├── detalle-tarifa.component.css
+│   │   │   │   │   │   ├── detalle-tarifa.component.html
+│   │   │   │   │   │   └── detalle-tarifa.component.ts
+│   │   │   │   │   └── editor-tarifa/
+│   │   │   │   │       ├── editor-tarifa.component.css
+│   │   │   │   │       ├── editor-tarifa.component.html
+│   │   │   │   │       └── editor-tarifa.component.ts
 │   │   │   │   ├── constants/
 │   │   │   │   │   └── tarifas.constants.ts
 │   │   │   │   ├── page/

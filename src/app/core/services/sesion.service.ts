@@ -37,7 +37,7 @@ export class SesionService {
       this.descartar();
       throw new SesionIncompletaError();
     }
-    this.actual.set(sesion);
+    this.actual.set({ usuario: sesion.usuario, expiraEnUtc: sesion.expiraEnUtc });
   }
 
   /** Pide al servidor retirar la cookie y, al confirmarse, limpia la sesión local. */
@@ -45,7 +45,7 @@ export class SesionService {
     return this.http.delete<void>(this.ruta).pipe(tap(() => this.descartar()));
   }
 
-  /** Descarta el usuario y sus permisos al cerrar o expirar la sesión. */
+  /** Descarta los datos locales al cerrar o expirar la sesión. */
   descartar() {
     this.actual.set(null);
   }

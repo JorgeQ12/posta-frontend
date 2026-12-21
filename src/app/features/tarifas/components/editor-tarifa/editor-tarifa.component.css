@@ -1,0 +1,121 @@
+form {
+  --ancho-quitar: 2.5rem;
+  --hueco-tramos: var(--espacio-3);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-6);
+  margin-top: var(--aire);
+}
+.paneles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: var(--espacio-6);
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-6) var(--espacio-4);
+  margin-top: var(--espacio-6);
+}
+.entrada input,
+output {
+  font-variant-numeric: tabular-nums;
+}
+.entrada input {
+  appearance: textfield;
+}
+.entrada input::-webkit-inner-spin-button,
+.entrada input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.ayuda {
+  margin: var(--espacio-2) 0 var(--espacio-6);
+  font-size: 0.875rem;
+  color: var(--gris);
+}
+.tramos {
+  display: grid;
+  gap: var(--hueco-tramos);
+}
+.fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(5rem, 1fr) var(--ancho-quitar);
+  align-items: center;
+  gap: var(--espacio-1) var(--hueco-tramos);
+}
+.encabezado {
+  margin-bottom: var(--espacio-2);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+.fila output {
+  padding-left: var(--espacio-3);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.fila .error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.quitar {
+  height: var(--ancho-quitar);
+  color: var(--gris);
+  border-radius: var(--radio-control);
+}
+.quitar:disabled {
+  opacity: 0.4;
+}
+.quitar:hover:not(:disabled),
+.quitar:focus-visible {
+  color: var(--error);
+  background: var(--fondo);
+}
+.agregar {
+  margin-top: var(--espacio-3);
+}
+.aviso {
+  font-size: 0.9375rem;
+  margin: 0;
+}
+.acciones {
+  justify-content: flex-end;
+  gap: var(--espacio-6);
+}
+@media (max-width: 1080px) {
+  .campos {
+    gap: var(--espacio-4) var(--espacio-3);
+  }
+  .paneles {
+    gap: var(--espacio-4);
+  }
+}
+@media (max-width: 960px) {
+  .paneles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 735px) {
+  form {
+    --hueco-tramos: var(--espacio-2);
+  }
+  .acciones {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: var(--espacio-2);
+  }
+}
+@media (max-width: 380px) {
+  .campos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fila output {
+    padding-left: 0;
+    font-size: 0.875rem;
+  }
+}

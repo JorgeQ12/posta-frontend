@@ -15,9 +15,7 @@
   @if (sesiones.sesion(); as sesion) {
     <div class="operador">
       <span class="iniciales" aria-hidden="true">{{ iniciales() }}</span>
-      <div>
-        <strong>{{ sesion.usuario }}</strong><span>{{ sesion.rol }}</span>
-      </div>
+      <strong>{{ sesion.usuario }}</strong>
       <button
         type="button"
         aria-label="Cerrar sesión"

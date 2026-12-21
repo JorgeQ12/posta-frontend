@@ -1,6 +1,7 @@
 import type { Cobro } from './detalle-envio.model';
 
 export interface Tarifa {
+  idTarifa?: number;
   precioBase: number;
   kilosBase: number;
   precioKiloExtra: number;

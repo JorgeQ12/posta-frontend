@@ -1,12 +1,37 @@
 <header class="titulo">
-  <h1>Tarifas</h1>
+  <h1>{{ editando() ? 'Editar tarifa' : 'Tarifas' }}</h1>
+  @if (tarifa() && !editando()) {
+    <button type="button" class="principal" (click)="editar()">
+      <svg lucidePencil [size]="18" aria-hidden="true"></svg>
+      Editar tarifa
+    </button>
+  }
 </header>
 @if (tarifa(); as vigente) {
-  <app-detalle-tarifa [tarifa]="vigente" />
+  @if (editando()) {
+    <app-editor-tarifa
+      [tarifa]="vigente"
+      [guardando]="guardando()"
+      [error]="error()"
+      (guardar)="guardar($event)"
+      (cancelar)="cancelar()"
+    />
+  } @else {
+    @if (actualizada()) {
+      <p class="confirmacion" role="status">
+        Tarifa actualizada. Los nuevos precios ya están vigentes.
+      </p>
+    }
+    <app-detalle-tarifa [tarifa]="vigente" />
+  }
 } @else if (tarifa() === null) {
   <div class="estado" role="alert">
-    No se pudieron cargar las tarifas.
-    <button class="enlace" (click)="recargar.next()">Reintentar</button>
+    @if (error() === ErrorTarifa.AccesoDenegado) {
+      No tienes acceso para consultar la tarifa.
+    } @else {
+      No se pudieron cargar las tarifas.
+    }
+    <button type="button" class="enlace" (click)="recargar.next()">Reintentar</button>
   </div>
 } @else {
   <p class="estado" role="status">Cargando tarifas…</p>

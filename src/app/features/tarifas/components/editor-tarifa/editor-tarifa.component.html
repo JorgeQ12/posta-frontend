@@ -1,0 +1,237 @@
+@let campos = formulario.controls;
+@let conflicto = error() === ErrorTarifa.Conflicto;
+<form
+  #edicion="ngForm"
+  [formGroup]="formulario"
+  (ngSubmit)="enviar()"
+  [attr.aria-busy]="guardando()"
+>
+  <fieldset
+    class="paneles"
+    [disabled]="guardando() || conflicto || error() === ErrorTarifa.AccesoDenegado"
+  >
+    <section class="tarjeta" aria-labelledby="titulo-flete">
+      <h2 id="titulo-flete">Flete y límites</h2>
+      <div class="campos">
+        <div class="campo">
+          <label for="precio-base">Precio base</label>
+          <div class="entrada">
+            <span>$</span>
+            <input
+              id="precio-base"
+              type="number"
+              inputmode="decimal"
+              step="any"
+              formControlName="precioBase"
+              [attr.aria-invalid]="campos.precioBase.touched && campos.precioBase.invalid"
+              required
+            />
+          </div>
+          @if (campos.precioBase.touched && campos.precioBase.invalid) {
+            <small class="error">El precio debe ser mayor que cero.</small>
+          }
+        </div>
+        <div class="campo">
+          <label for="kilos-base">Kilos incluidos</label>
+          <div class="entrada">
+            <input
+              id="kilos-base"
+              type="number"
+              inputmode="decimal"
+              step="any"
+              formControlName="kilosBase"
+              [attr.aria-invalid]="campos.kilosBase.touched && campos.kilosBase.invalid"
+              required
+            />
+            <span>kg</span>
+          </div>
+          @if (campos.kilosBase.touched && campos.kilosBase.invalid) {
+            <small class="error">El peso debe ser mayor que cero.</small>
+          }
+        </div>
+        <div class="campo">
+          <label for="kilo-adicional">Kilo adicional</label>
+          <div class="entrada">
+            <span>$</span>
+            <input
+              id="kilo-adicional"
+              type="number"
+              inputmode="decimal"
+              step="any"
+              formControlName="precioKiloExtra"
+              [attr.aria-invalid]="campos.precioKiloExtra.touched && campos.precioKiloExtra.invalid"
+              required
+            />
+          </div>
+          @if (campos.precioKiloExtra.touched && campos.precioKiloExtra.invalid) {
+            <small class="error">Escribe cero o un precio positivo.</small>
+          }
+        </div>
+        <div class="campo">
+          <label for="iva">IVA</label>
+          <div class="entrada">
+            <input
+              id="iva"
+              type="number"
+              inputmode="decimal"
+              step="any"
+              formControlName="porcentajeIva"
+              [attr.aria-invalid]="campos.porcentajeIva.touched && campos.porcentajeIva.invalid"
+              required
+            />
+            <span>%</span>
+          </div>
+          @if (campos.porcentajeIva.touched && campos.porcentajeIva.invalid) {
+            <small class="error">Usa un porcentaje entre 0 y 100.</small>
+          }
+        </div>
+        <div class="campo">
+          <label for="volumen-maximo">Volumen máximo</label>
+          <div class="entrada">
+            <input
+              id="volumen-maximo"
+              type="number"
+              inputmode="decimal"
+              step="any"
+              formControlName="volumenMaximo"
+              [attr.aria-invalid]="campos.volumenMaximo.touched && campos.volumenMaximo.invalid"
+              required
+            />
+            <span>m³</span>
+          </div>
+          @if (campos.volumenMaximo.touched && campos.volumenMaximo.invalid) {
+            <small class="error">El volumen debe ser mayor que cero.</small>
+          }
+        </div>
+        <div class="campo">
+          <label for="valor-maximo">Valor máximo</label>
+          <div class="entrada">
+            <span>$</span>
+            <input
+              id="valor-maximo"
+              type="number"
+              inputmode="decimal"
+              step="any"
+              formControlName="valorMaximo"
+              [attr.aria-invalid]="campos.valorMaximo.touched && campos.valorMaximo.invalid"
+              required
+            />
+          </div>
+          @if (campos.valorMaximo.touched && campos.valorMaximo.invalid) {
+            <small class="error">El valor debe ser mayor que cero.</small>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="titulo-recargos">
+      <h2 id="titulo-recargos">Recargo sobre el flete</h2>
+      <p class="ayuda">
+        Cada tramo comienza al superar el límite anterior. El último llega al valor máximo declarado.
+      </p>
+      <div class="fila encabezado" aria-hidden="true">
+        <span>Hasta</span>
+        <span>Recargo</span>
+      </div>
+      <div class="tramos" formArrayName="recargos">
+        @for (tramo of recargos.controls; track tramo; let i = $index; let ultimo = $last) {
+          @let limiteIncorrecto = tramo.controls.hasta.touched && limiteInvalido(i);
+          @let tasaIncorrecta = tramo.controls.tasa.touched && tramo.controls.tasa.invalid;
+          <div class="fila" [formGroupName]="i">
+            @if (ultimo) {
+              <output for="valor-maximo" aria-label="Último límite">
+                {{
+                  campos.valorMaximo.value
+                    | currency: formato.moneda : formato.simbolo : formato.precio
+                }}
+              </output>
+            } @else {
+              <div class="entrada">
+                <span>$</span>
+                <input
+                  type="number"
+                  inputmode="decimal"
+                  step="any"
+                  formControlName="hasta"
+                  [attr.aria-label]="'Valor máximo del tramo ' + (i + 1)"
+                  [attr.aria-invalid]="limiteIncorrecto"
+                  aria-required="true"
+                />
+              </div>
+            }
+            <div class="entrada">
+              <input
+                type="number"
+                inputmode="decimal"
+                step="any"
+                formControlName="tasa"
+                [attr.aria-label]="'Recargo del tramo ' + (i + 1) + ' en porcentaje'"
+                [attr.aria-invalid]="tasaIncorrecta"
+                required
+              />
+              <span>%</span>
+            </div>
+            <button
+              type="button"
+              class="quitar"
+              [attr.aria-label]="'Quitar tramo ' + (i + 1)"
+              title="Quitar tramo"
+              [disabled]="recargos.length === 1"
+              (click)="quitarTramo(i)"
+            >
+              <svg lucideTrash2 [size]="18" aria-hidden="true"></svg>
+            </button>
+            @if (limiteIncorrecto) {
+              <small class="error">
+                El límite debe superar {{ i === 0 ? 'cero' : 'el anterior' }} y ser menor que el
+                valor máximo.
+              </small>
+            }
+            @if (tasaIncorrecta) {
+              <small class="error">Usa un recargo entre 0 y 100 %.</small>
+            }
+          </div>
+        }
+      </div>
+      <button type="button" class="enlace agregar" (click)="agregarTramo()">
+        <svg lucidePlus [size]="18" aria-hidden="true"></svg>
+        Añadir tramo
+      </button>
+    </section>
+  </fieldset>
+
+  @if (edicion.submitted && formulario.invalid) {
+    <p class="error aviso" role="alert">Corrige los campos marcados antes de guardar.</p>
+  } @else if (error() !== null) {
+    <p class="error aviso" role="alert">
+      @switch (error()) {
+        @case (ErrorTarifa.AccesoDenegado) {
+          No tienes autorización para modificar la tarifa.
+        }
+        @case (ErrorTarifa.Conflicto) {
+          La tarifa cambió mientras la editabas. Al recargar se descartarán tus cambios.
+        }
+        @case (ErrorTarifa.DatosInvalidos) {
+          Revisa los valores y los límites de los tramos antes de guardar.
+        }
+        @case (ErrorTarifa.General) {
+          No se pudo guardar la tarifa. Inténtalo de nuevo.
+        }
+      }
+    </p>
+  }
+  <div class="acciones">
+    @if (conflicto) {
+      <button type="button" class="principal" (click)="cancelar.emit()">Recargar tarifa</button>
+    } @else {
+      <button type="button" class="enlace" [disabled]="guardando()" (click)="cancelar.emit()">
+        Cancelar
+      </button>
+      @if (error() !== ErrorTarifa.AccesoDenegado) {
+        <button type="submit" class="principal" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : 'Guardar tarifa' }}
+        </button>
+      }
+    }
+  </div>
+</form>

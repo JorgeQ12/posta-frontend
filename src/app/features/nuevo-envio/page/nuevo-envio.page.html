@@ -1,41 +1,37 @@
 <header class="titulo">
-  <h1 tabindex="-1">{{ puedeRegistrar() ? 'Nuevo envío' : 'Cotizar envío' }}</h1>
+  <h1 tabindex="-1">Nuevo envío</h1>
   <button type="button" class="enlace" [disabled]="guardando()" (click)="pregunta.showModal()">
     <svg lucideRotateCcw [size]="17"></svg> Reiniciar
   </button>
 </header>
-@if (puedeRegistrar()) {
-  <ol class="pasos" aria-label="Registro de envío">
-    @for (
-      nombre of ['Cotización', 'Remitente y destinatario', 'Revisión'];
-      track $index;
-      let i = $index
-    ) {
-      <li [class.hecho]="i < paso()" [class.actual]="i === paso()">
-        <button
-          type="button"
-          [disabled]="i >= paso() || guardando()"
-          [attr.aria-current]="i === paso() ? 'step' : null"
-          (click)="cambiarPaso(i)"
-        >
-          <span class="indice">
-            @if (i < paso()) {
-              <svg lucideCheck [size]="16"></svg>
-            } @else {
-              {{ i + 1 }}
-            }
-          </span>
-          <span class="etiqueta">{{ nombre }}</span>
-          @if (i === pasos.personas) {
-            <span class="corta">Personas</span>
+<ol class="pasos" aria-label="Registro de envío">
+  @for (
+    nombre of ['Cotización', 'Remitente y destinatario', 'Revisión'];
+    track $index;
+    let i = $index
+  ) {
+    <li [class.hecho]="i < paso()" [class.actual]="i === paso()">
+      <button
+        type="button"
+        [disabled]="i >= paso() || guardando()"
+        [attr.aria-current]="i === paso() ? 'step' : null"
+        (click)="cambiarPaso(i)"
+      >
+        <span class="indice">
+          @if (i < paso()) {
+            <svg lucideCheck [size]="16"></svg>
+          } @else {
+            {{ i + 1 }}
           }
-        </button>
-      </li>
-    }
-  </ol>
-} @else {
-  <p class="lectura">Puedes cotizar envíos y consultar las ventas.</p>
-}
+        </span>
+        <span class="etiqueta">{{ nombre }}</span>
+        @if (i === pasos.personas) {
+          <span class="corta">Personas</span>
+        }
+      </button>
+    </li>
+  }
+</ol>
 @if (errorTarifa()) {
   <p class="mensaje" role="alert">
     No se pudo consultar la tarifa vigente.
@@ -122,7 +118,7 @@
             <button type="button" class="enlace" (click)="cargarTarifa()">Volver a cotizar</button>
           </p>
         }
-        @if (precioAnterior() !== null) {
+        @if (precioAnterior() !== null && cotizacion()) {
           <p class="mensaje" role="alert">
             El precio cambió de {{ formato.simbolo
             }}{{ precioAnterior() | number: formato.importe }} a {{ formato.simbolo
@@ -132,42 +128,42 @@
         }
         @if (errorVenta(); as error) {
           <p class="mensaje" role="alert">
-            {{
-              error.detalle ||
-                'No fue posible confirmar el registro. Consulta Ventas antes de volver a intentarlo.'
-            }}
+            @if (error.rechazada) {
+              No puedes registrar ventas.
+            } @else {
+              {{
+                error.detalle ||
+                  'No fue posible confirmar el registro. Consulta Ventas antes de volver a intentarlo.'
+              }}
+            }
           </p>
         }
-        @if (puedeRegistrar()) {
-          <button
-            id="continuar"
-            class="principal"
-            type="submit"
-            [disabled]="
-              excedido() ||
-              guardando() ||
-              consultando() ||
-              !!errorPrecio() ||
-              (paso() === pasos.revision && !cotizacion())
-            "
-          >
-            @if (guardando()) {
-              Registrando…
-            } @else if (consultando()) {
-              Cotizando…
-            } @else if (paso() === pasos.revision) {
-              {{
-                precioAnterior() === null ? 'Confirmar venta' : 'Aceptar nuevo total y confirmar'
-              }}
-              <svg lucideCheck [size]="18"></svg>
-            } @else {
-              {{ borrador.editando() ? 'Volver a revisión' : 'Continuar' }}
-              <svg lucideArrowRight [size]="18"></svg>
-            }
-          </button>
-        } @else {
-          <a class="secundario" [routerLink]="rutas.ventas">Ver ventas</a>
-        }
+        <button
+          id="continuar"
+          class="principal"
+          type="submit"
+          [disabled]="
+            excedido() ||
+            guardando() ||
+            consultando() ||
+            !!errorPrecio() ||
+            (paso() === pasos.revision && !cotizacion())
+          "
+        >
+          @if (guardando()) {
+            Registrando…
+          } @else if (consultando()) {
+            Cotizando…
+          } @else if (paso() === pasos.revision) {
+            {{
+              precioAnterior() === null ? 'Confirmar venta' : 'Aceptar nuevo total y confirmar'
+            }}
+            <svg lucideCheck [size]="18"></svg>
+          } @else {
+            {{ borrador.editando() ? 'Volver a revisión' : 'Continuar' }}
+            <svg lucideArrowRight [size]="18"></svg>
+          }
+        </button>
       </aside>
     }
   </form>
