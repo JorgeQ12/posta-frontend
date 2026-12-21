@@ -1,4 +1,6 @@
 import { expect, it, vi } from 'vitest';
+import { AppComponent } from './app/app.component';
+import { appConfig } from './app/app.config';
 import { FEDERACION } from './app/core/microfrontends/federacion/tokens/federacion.token';
 
 const { runtime, iniciar, arrancar } = vi.hoisted(() => {
@@ -35,9 +37,10 @@ it('mantiene el indicador durante el arranque y ofrece recargar si Angular falla
     carga.dispatchEvent(escape);
     expect(recibir).not.toHaveBeenCalled();
     expect(mostrar).toHaveBeenCalledBefore(iniciar);
-    await vi.waitFor(() => expect(cerrar).toHaveBeenCalledOnce());
-    expect(arrancar).toHaveBeenCalledWith(expect.any(Function), {
-      providers: expect.arrayContaining([{ provide: FEDERACION, useValue: runtime }]),
+    await vi.dynamicImportSettled();
+    expect(cerrar).toHaveBeenCalledOnce();
+    expect(arrancar).toHaveBeenCalledWith(AppComponent, {
+      providers: [...appConfig.providers, { provide: FEDERACION, useValue: runtime }],
     });
     expect(raiz.querySelector<HTMLElement>('#fallo-arranque')?.hidden).toBe(false);
     expect(raiz.querySelector('button')?.onclick).toBeTypeOf('function');
