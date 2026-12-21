@@ -1,6 +1,6 @@
 # Integración de Login con el Shell
 
-El [catálogo](../../posta-shell/src/app/core/microfrontends/catalogo/config/catalogo-mf.config.ts) asocia `/ingreso` con `/mf/login/remoteEntry.json`. La [entrada federada](../federation.config.mjs) expone `./montar` con la clave del [contrato](../../posta-mf-contrato/src/index.ts).
+El [catálogo](../../posta-shell/src/app/core/microfrontends/catalogo/config/catalogo-mf.config.ts) asocia `/ingreso` con `/mf-login/remoteEntry.json`. La [entrada federada](../federation.config.mjs) expone `./montar` con la clave del [contrato](../../posta-mf-contrato/src/index.ts).
 
 1. El [montaje](../src/app/core/integracion-shell/montar.ts) comprueba la señal de cancelación y la presencia de `acceso.ingresar` antes de crear la aplicación.
 2. La raíz espera el primer `actualizar(contexto)`. Los cambios posteriores entregan otra ruta a la misma instancia.

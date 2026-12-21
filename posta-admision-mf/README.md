@@ -21,7 +21,7 @@ graph TD
     P -->|Venta registrada| V[Visor del Shell]
 ```
 
-La [configuración de federación](federation.config.mjs) publica [el montaje](src/app/core/integracion-shell/montar.ts) como `./montar`. El Shell carga el manifiesto `/mf/admision/remoteEntry.json` y entrega las capacidades de la visita. El [contrato](../posta-mf-contrato/README.md) define la interfaz pública de la integración.
+La [configuración de federación](federation.config.mjs) publica [el montaje](src/app/core/integracion-shell/montar.ts) como `./montar`. El Shell carga el manifiesto `/mf-admision/remoteEntry.json` y entrega las capacidades de la visita. El [contrato](../posta-mf-contrato/README.md) define la interfaz pública de la integración.
 
 ### 📁 Estructura de directorios
 
@@ -247,7 +247,7 @@ npm --prefix posta-mf-contrato run build
 npm --prefix posta-admision-mf run build
 ```
 
-La salida individual queda en `posta-admision-mf/dist/posta-admision-mf/browser`. Para preparar la entrega conjunta, `node compilar.mjs` genera el Shell y copia los cuatro remotos bajo `posta-shell/dist/posta-shell/browser/mf/`. [Vercel](../vercel.json) utiliza el [artefacto del portal](../README.md#despliegue).
+La salida individual queda en `posta-admision-mf/dist/posta-admision-mf/browser`. Para preparar la entrega conjunta, `node compilar.mjs` genera el Shell y copia los cuatro remotos bajo `posta-shell/dist/posta-shell/browser/mf-<dominio>`. [Vercel](../vercel.json) utiliza el [artefacto del portal](../README.md#despliegue).
 
 ## 🛠️ Dependencias y librerías
 

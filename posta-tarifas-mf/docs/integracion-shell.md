@@ -1,6 +1,6 @@
 # Integración de Tarifas con el Shell
 
-El [catálogo del Shell](../../posta-shell/src/app/core/microfrontends/catalogo/config/catalogo-mf.config.ts) registra `posta-tarifas-mf` en `/tarifas` y carga `/mf/tarifas/remoteEntry.json`. La [configuración de federación](../federation.config.mjs) expone [montar](../src/app/core/integracion-shell/montar.ts) con la clave `./montar` definida en el [contrato](../../posta-mf-contrato/src/constants/contrato.constants.ts).
+El [catálogo del Shell](../../posta-shell/src/app/core/microfrontends/catalogo/config/catalogo-mf.config.ts) registra `posta-tarifas-mf` en `/tarifas` y carga `/mf-tarifas/remoteEntry.json`. La [configuración de federación](../federation.config.mjs) expone [montar](../src/app/core/integracion-shell/montar.ts) con la clave `./montar` definida en el [contrato](../../posta-mf-contrato/src/constants/contrato.constants.ts).
 
 ## Ciclo de la visita
 

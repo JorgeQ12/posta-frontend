@@ -42,7 +42,7 @@ switch (process.argv[2]) {
     aplicaciones.forEach(compilar);
     // El Shell entrega el documento y los estilos. Cada MF conserva sus propios chunks.
     for (const dominio of dominios) {
-      cpSync(salida(proyecto(dominio)), join(salida(shell), 'mf', dominio), { recursive: true });
+      cpSync(salida(proyecto(dominio)), join(salida(shell), `mf-${dominio}`), { recursive: true });
     }
     break;
   default:

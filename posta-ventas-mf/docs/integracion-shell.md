@@ -1,6 +1,6 @@
 # Integración de Ventas con el Shell
 
-El [catálogo del Shell](../../posta-shell/src/app/core/microfrontends/catalogo/config/catalogo-mf.config.ts) registra `posta-ventas-mf` en la ruta protegida `/ventas` y carga `/mf/ventas/remoteEntry.json`. [Native Federation](../federation.config.mjs) expone `./montar` mediante la constante `MODULO_EXPUESTO` del [contrato](../../posta-mf-contrato/docs/integracion.md).
+El [catálogo del Shell](../../posta-shell/src/app/core/microfrontends/catalogo/config/catalogo-mf.config.ts) registra `posta-ventas-mf` en la ruta protegida `/ventas` y carga `/mf-ventas/remoteEntry.json`. [Native Federation](../federation.config.mjs) expone `./montar` mediante la constante `MODULO_EXPUESTO` del [contrato](../../posta-mf-contrato/docs/integracion.md).
 
 ## Ciclo de la visita
 

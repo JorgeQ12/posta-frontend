@@ -1,6 +1,6 @@
 # Integración de Admisión con el Shell
 
-El [catálogo del Shell](../../posta-shell/src/app/core/microfrontends/catalogo/config/catalogo-mf.config.ts) asocia `posta-admision-mf` con la ruta `/nuevo-envio` y la entrada `/mf/admision/remoteEntry.json`. La [configuración de federación](../federation.config.mjs) expone `./montar` mediante la constante pública de [posta-mf-contrato](../../posta-mf-contrato/src/index.ts).
+El [catálogo del Shell](../../posta-shell/src/app/core/microfrontends/catalogo/config/catalogo-mf.config.ts) asocia `posta-admision-mf` con la ruta `/nuevo-envio` y la entrada `/mf-admision/remoteEntry.json`. La [configuración de federación](../federation.config.mjs) expone `./montar` mediante la constante pública de [posta-mf-contrato](../../posta-mf-contrato/src/index.ts).
 
 ## Inicio y salida
 

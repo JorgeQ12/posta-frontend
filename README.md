@@ -876,7 +876,7 @@ npm --prefix posta-tarifas-mf start
 npm --prefix posta-shell start
 ```
 
-Entra por [el Shell](https://localhost:4200). Su proxy sirve los remotos bajo `/mf/<dominio>/` y dirige las llamadas de negocio a `/api/v1`. Para trabajar en una pantalla aislada puedes abrir el puerto de su MF. El ingreso, los enlaces entre módulos, las confirmaciones, el indicador global, la impresión de documentos y los avisos entre pestañas requieren el Shell. Las consultas y escrituras de dominio siguen sujetas a los permisos de la API.
+Entra por [el Shell](https://localhost:4200). Su proxy sirve los remotos bajo `/mf-<dominio>/` y dirige las llamadas de negocio a `/api/v1`. Para trabajar en una pantalla aislada puedes abrir el puerto de su MF. El ingreso, los enlaces entre módulos, las confirmaciones, el indicador global, la impresión de documentos y los avisos entre pestañas requieren el Shell. Las consultas y escrituras de dominio siguen sujetas a los permisos de la API.
 
 <a id="configuracion"></a>
 
@@ -1718,7 +1718,7 @@ Tras instalar las dependencias, ejecuta desde la raíz del repositorio.
 node compilar.mjs
 ```
 
-El script compila el contrato con TypeScript, construye cada aplicación con su propia configuración de Angular y copia los cuatro remotos en `posta-shell/dist/posta-shell/browser/mf/<dominio>`. Los manifiestos y los chunks se publican juntos.
+El script compila el contrato con TypeScript, construye cada aplicación con su propia configuración de Angular y copia los cuatro remotos en `posta-shell/dist/posta-shell/browser/mf-<dominio>`. Los manifiestos y los chunks se publican juntos.
 
 Para iterar sobre una aplicación concreta, por ejemplo Ventas, puedes compilar solo el contrato y esa aplicación. Este procedimiento deja el resultado local en `posta-ventas-mf/dist/posta-ventas-mf/browser`.
 
@@ -1729,11 +1729,21 @@ npm --prefix posta-ventas-mf run build
 
 ### Producción en AWS
 
-Cada push a `main` ejecuta [el flujo de publicación](.github/workflows/produccion.yml). GitHub Actions usa OpenID Connect para solicitar acceso temporal a AWS. Guarda el código del commit en una versión de un objeto privado de S3 e inicia `posta-frontend` en CodePipeline con esa versión.
+Cada push a `main` ejecuta [el flujo de publicación](.github/workflows/produccion.yml). GitHub Actions compara los extremos del push y selecciona los proyectos modificados. Los cambios en el contrato, `compilar.mjs` o el propio flujo seleccionan las cinco aplicaciones. Desde **Actions → Desplegar Posta en AWS → Run workflow** se puede volver a publicar una aplicación o todas desde `main`.
 
-CodeBuild compila el contrato, el Shell y los cuatro microfrontends. La publicación copia primero los archivos de la aplicación, después los manifiestos y al final `index.html`. Tras invalidar la caché de CloudFront, compara el documento de ingreso y los cuatro manifiestos publicados con la compilación. El resultado vuelve a GitHub Actions.
+Por cada aplicación, GitHub Actions solicita acceso temporal mediante OpenID Connect, guarda el proyecto y el contrato en una versión de un objeto privado de S3 e inicia una ejecución de `posta-frontend` en CodePipeline con esa versión y la variable `Aplicacion`. CodeBuild compila ambos paquetes y publica solo la aplicación elegida. Sube los recursos antes de los manifiestos y de `index.html`. Después invalida las rutas de esa aplicación en CloudFront y compara las entradas públicas con el artefacto compilado.
 
-CloudFront sirve el [portal](https://d3efh9jvu0i9n4.cloudfront.net/ingreso) desde S3 y dirige `/api/*` al balanceador privado sin caché. El backend tiene su propio flujo de publicación.
+CloudFront sirve el [portal](https://d3efh9jvu0i9n4.cloudfront.net/ingreso) desde un bucket privado con dos orígenes S3. El backend tiene su propio flujo de publicación.
+
+| Proyecto | Carpeta en S3 | Ruta pública de CloudFront |
+|---|---|---|
+| `posta-shell` | `shell/` | Comportamiento predeterminado con función de rutas Angular |
+| `posta-login-mf` | `mf-login/` | `/mf-login/*` |
+| `posta-admision-mf` | `mf-admision/` | `/mf-admision/*` |
+| `posta-ventas-mf` | `mf-ventas/` | `/mf-ventas/*` |
+| `posta-tarifas-mf` | `mf-tarifas/` | `/mf-tarifas/*` |
+
+El origen del Shell antepone `/shell` a la ruta solicitada. Los cuatro comportamientos de los MF comparten el origen de la raíz del bucket y mantienen la ruta completa. CloudFront dirige `/api/*` al balanceador privado sin caché.
 
 ### Vercel y Render
 
@@ -1745,7 +1755,7 @@ CloudFront sirve el [portal](https://d3efh9jvu0i9n4.cloudfront.net/ingreso) desd
 | `/api/v1/tarifas/vigente` y `/api/v1/envios/cotizacion` | `https://posta-tarifas.onrender.com` |
 | `/api/v1/ciudades`, `/api/v1/clientes`, `/api/v1/envios`, `/api/v1/envios/{numeroGuia}` y `/api/v1/reportes/ventas` | `https://posta-admision.onrender.com` |
 | `/`, `/ingreso`, `/nuevo-envio`, `/ventas` y `/tarifas` | `index.html` del Shell |
-| `/mf/login/`, `/mf/admision/`, `/mf/ventas/` y `/mf/tarifas/` | Salida de cada remoto |
+| `/mf-login/`, `/mf-admision/`, `/mf-ventas/` y `/mf-tarifas/` | Salida de cada remoto |
 
 Configura `OrigenPermitido` en las tres API con el origen HTTPS de producción. Una URL de vista previa tiene un origen diferente y puede recibir un 403 al escribir. La configuración de empaquetado no implica que la rama esté publicada.
 

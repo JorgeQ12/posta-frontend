@@ -20,7 +20,7 @@ graph TD
     C --> D[Admisión y Tarifas]
 ```
 
-La [configuración de federación](federation.config.mjs) publica [el montaje](src/app/core/integracion-shell/montar.ts) como `./montar`. El Shell carga el manifiesto `/mf/tarifas/remoteEntry.json` y entrega las capacidades de la visita. El [contrato](../posta-mf-contrato/README.md) define la interfaz pública de la integración.
+La [configuración de federación](federation.config.mjs) publica [el montaje](src/app/core/integracion-shell/montar.ts) como `./montar`. El Shell carga el manifiesto `/mf-tarifas/remoteEntry.json` y entrega las capacidades de la visita. El [contrato](../posta-mf-contrato/README.md) define la interfaz pública de la integración.
 
 ### 📁 Estructura de directorios
 
@@ -193,7 +193,7 @@ npm --prefix posta-mf-contrato run build
 npm --prefix posta-tarifas-mf run build
 ```
 
-La salida individual queda en `posta-tarifas-mf/dist/posta-tarifas-mf/browser`. Para preparar la entrega conjunta, `node compilar.mjs` genera el Shell y copia los cuatro remotos bajo `posta-shell/dist/posta-shell/browser/mf/`. [Vercel](../vercel.json) utiliza el [artefacto del portal](../README.md#despliegue).
+La salida individual queda en `posta-tarifas-mf/dist/posta-tarifas-mf/browser`. Para preparar la entrega conjunta, `node compilar.mjs` genera el Shell y copia los cuatro remotos bajo `posta-shell/dist/posta-shell/browser/mf-<dominio>`. [Vercel](../vercel.json) utiliza el [artefacto del portal](../README.md#despliegue).
 
 ## 🛠️ Dependencias y librerías
 

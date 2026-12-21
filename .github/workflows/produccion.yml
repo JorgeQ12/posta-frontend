@@ -3,27 +3,77 @@ name: Desplegar Posta en AWS
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      aplicacion:
+        description: Aplicación que se publicará desde main
+        type: choice
+        required: true
+        options: [shell, mf-login, mf-admision, mf-ventas, mf-tarifas, todas]
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
-  produccion:
+  cambios:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    outputs:
+      aplicaciones: ${{ steps.seleccion.outputs.aplicaciones }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: seleccion
+        name: Seleccionar las aplicaciones afectadas
+        env:
+          ANTES: ${{ github.event.before }}
+          MANUAL: ${{ inputs.aplicacion }}
+        run: |
+          todas=(mf-login mf-admision mf-ventas mf-tarifas shell)
+          seleccion=()
+          if [[ -n "$MANUAL" && "$MANUAL" != todas ]]; then
+            seleccion=("$MANUAL")
+          elif [[ "$MANUAL" == todas ]] || ! git cat-file -e "$ANTES^{commit}" 2>/dev/null ||
+               ! git diff --quiet "$ANTES" "$GITHUB_SHA" -- posta-mf-contrato compilar.mjs .github/workflows/produccion.yml; then
+            seleccion=("${todas[@]}")
+          else
+            for app in "${todas[@]}"; do
+              proyecto=posta-shell
+              if [[ "$app" != shell ]]; then proyecto="posta-${app#mf-}-mf"; fi
+              if ! git diff --quiet "$ANTES" "$GITHUB_SHA" -- "$proyecto"; then
+                seleccion+=("$app")
+              fi
+            done
+          fi
+          echo "aplicaciones=$(jq -cn --args '$ARGS.positional' "${seleccion[@]}")" >> "$GITHUB_OUTPUT"
+
+  produccion:
+    needs: cambios
+    if: needs.cambios.outputs.aplicaciones != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        aplicacion: ${{ fromJSON(needs.cambios.outputs.aplicaciones) }}
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
     env:
+      APLICACION: ${{ matrix.aplicacion }}
       PIPELINE: posta-frontend
       FUENTE: github/frontend.zip
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Empaquetar el commit
+      - name: Empaquetar la aplicación y el contrato
         run: |
-          git archive --format=zip -o "$RUNNER_TEMP/posta.zip" "$GITHUB_SHA" -- compilar.mjs posta-shell posta-mf-contrato posta-*-mf
-          echo "$GITHUB_SHA" > revision.txt
-          zip -q "$RUNNER_TEMP/posta.zip" revision.txt
+          proyecto=posta-shell
+          if [[ "$APLICACION" != shell ]]; then proyecto="posta-${APLICACION#mf-}-mf"; fi
+          git archive --format=zip -o "$RUNNER_TEMP/posta.zip" "$GITHUB_SHA" -- posta-mf-contrato "$proyecto"
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           aws-region: us-east-2
@@ -35,6 +85,7 @@ jobs:
             --key "$FUENTE" --body "$RUNNER_TEMP/posta.zip" --query VersionId --output text)
           [[ -n "$version" && "$version" != None ]]
           id=$(aws codepipeline start-pipeline-execution --name "$PIPELINE" \
+            --variables "name=Aplicacion,value=$APLICACION" \
             --source-revisions "actionName=Fuentes,revisionType=S3_OBJECT_VERSION_ID,revisionValue=$version" \
             --query pipelineExecutionId --output text)
           echo "Ejecución de $PIPELINE $id"

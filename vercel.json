@@ -10,7 +10,7 @@
       "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
     },
     {
-      "source": "/mf/:dominio/remoteEntry.json",
+      "source": "/mf-:dominio/remoteEntry.json",
       "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
     },
     {

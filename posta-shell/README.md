@@ -265,7 +265,7 @@ Abre [el Shell](https://localhost:4200) después de iniciar los [cuatro remotos 
 
 ## 🔐 Configuración, secretos y conexiones
 
-[angular.json](angular.json) configura el desarrollo por HTTPS en el puerto 4200 con `npm --prefix posta-shell start`. El [proxy local](proxy.conf.mjs) conecta Seguridad en 62347, Tarifas en 62369 y Admisión en 62192. Las entradas de Login, Admisión, Ventas y Tarifas se sirven bajo `/mf/` desde 4201, 4202, 4203 y 4204, respectivamente.
+[angular.json](angular.json) configura el desarrollo por HTTPS en el puerto 4200 con `npm --prefix posta-shell start`. El [proxy local](proxy.conf.mjs) conecta Seguridad en 62347, Tarifas en 62369 y Admisión en 62192. Las entradas de Login, Admisión, Ventas y Tarifas se sirven bajo `/mf-<dominio>/` desde 4201, 4202, 4203 y 4204, respectivamente.
 
 Las claves `ConnectionStrings:Lectura` y `ConnectionStrings:Escritura` para PostgreSQL 17 se configuran en el [backend](https://github.com/JorgeQ12/posta-backend). Mantén las contraseñas, las cookies y las cadenas de conexión fuera del código y los recursos del navegador. Consulta la [configuración del portal](../README.md#configuracion).
 
@@ -296,7 +296,7 @@ npm --prefix posta-mf-contrato run build
 npm --prefix posta-shell run build
 ```
 
-La salida individual queda en `posta-shell/dist/posta-shell/browser`. Para preparar la entrega conjunta, `node compilar.mjs` genera el Shell y copia los cuatro remotos bajo `posta-shell/dist/posta-shell/browser/mf/`. [Vercel](../vercel.json) utiliza el [artefacto del portal](../README.md#despliegue).
+La salida individual queda en `posta-shell/dist/posta-shell/browser`. Para preparar la entrega conjunta, `node compilar.mjs` genera el Shell y copia los cuatro remotos bajo `posta-shell/dist/posta-shell/browser/mf-<dominio>`. [Vercel](../vercel.json) utiliza el [artefacto del portal](../README.md#despliegue).
 
 ## 🛠️ Dependencias y librerías
 
