@@ -11,6 +11,7 @@ import {
   LucideRotateCcw,
 } from '@lucide/angular';
 import { finalize, map, type Subscription, switchMap, timer } from 'rxjs';
+import { ModalComponent } from '../../../shared/components/modal/modal.component';
 import { FORMATO } from '../../../shared/constants/formato.constants';
 import { estimarCobro, excedeLimites } from '../../../shared/utils/cotizacion.utils';
 import type { Cobro, Envio, Persona } from '../../../shared/models/detalle-envio.model';
@@ -37,6 +38,7 @@ import { BorradorEnvioService, leerPaquete } from '../services/borrador-envio.se
     LucideCheck,
     LucideChevronLeft,
     LucideRotateCcw,
+    ModalComponent,
     DatosPaqueteComponent,
     DatosPersonaComponent,
     DesgloseCobroComponent,

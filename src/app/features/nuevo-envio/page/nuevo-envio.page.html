@@ -1,6 +1,6 @@
 <header class="titulo">
   <h1 tabindex="-1">Nuevo envío</h1>
-  <button type="button" class="enlace" [disabled]="guardando()" (click)="pregunta.showModal()">
+  <button type="button" class="enlace" [disabled]="guardando()" (click)="pregunta.abrir()">
     <svg lucideRotateCcw [size]="17"></svg> Reiniciar
   </button>
 </header>
@@ -169,16 +169,23 @@
   <p role="status">Consultando tarifa vigente…</p>
 }
 
-<dialog #pregunta class="pregunta" aria-labelledby="titulo-pregunta">
-  <h2 id="titulo-pregunta">¿Reiniciar el envío?</h2>
-  <p>Se borrarán los datos de este envío. Las ventas registradas se conservarán.</p>
-  <div class="acciones">
-    <button class="enlace" type="button" (click)="pregunta.close()">Cancelar</button>
-    <button class="principal" type="button" (click)="pregunta.close(); reiniciar()">
-      Reiniciar
-    </button>
-  </div>
-</dialog>
+<app-modal #pregunta [bloqueado]="guardando()">
+  <svg iconoModal lucideRotateCcw [size]="23"></svg>
+  <span tituloModal>¿Reiniciar el envío?</span>
+  <span descripcionModal>
+    Se borrarán los datos de este envío. Las ventas registradas se conservarán.
+  </span>
+  <button accionesModal class="enlace" type="button" (click)="pregunta.cerrar()">Cancelar</button>
+  <button
+    accionesModal
+    class="principal"
+    type="button"
+    [disabled]="guardando()"
+    (click)="pregunta.cerrar(); reiniciar()"
+  >
+    Reiniciar
+  </button>
+</app-modal>
 
 @if (venta(); as envio) {
   <app-venta-confirmada [envio]="envio" (cerrar)="reiniciar()" />

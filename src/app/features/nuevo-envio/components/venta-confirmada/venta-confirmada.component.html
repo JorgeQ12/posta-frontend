@@ -1,11 +1,13 @@
-<dialog
-  #dialogo
-  id="confirmacion"
-  aria-labelledby="titulo-venta"
-  aria-describedby="importe-venta"
-  (close)="cerrar.emit()"
+<app-modal
+  #modal
+  idDialogo="confirmacion"
+  etiquetadoPor="titulo-venta"
+  descritoPor="importe-venta"
+  [personalizado]="true"
+  [abrirAlIniciar]="true"
+  (cerrado)="cerrar.emit()"
 >
-  <button type="button" class="cerrar" aria-label="Cerrar confirmación" (click)="dialogo.close()">
+  <button type="button" class="cerrar" aria-label="Cerrar confirmación" (click)="modal.cerrar()">
     <svg lucideX [size]="19"></svg>
   </button>
   <header class="sellado">
@@ -42,11 +44,11 @@
   </div>
   <footer class="siguiente">
     <a class="enlace" [routerLink]="rutas.ventas">Ver ventas</a>
-    <button type="button" class="principal" (click)="dialogo.close()">
+    <button type="button" class="principal" (click)="modal.cerrar()">
       <svg lucidePlus [size]="20"></svg> Nuevo envío
     </button>
   </footer>
-</dialog>
+</app-modal>
 @if (documento(); as tipo) {
   <app-vista-documento [tipo]="tipo" [envio]="envio()" (cerrar)="documento.set(null)" />
 }

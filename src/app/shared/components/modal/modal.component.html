@@ -1,0 +1,31 @@
+<dialog
+  #dialogo
+  [id]="idDialogo() ?? identificador"
+  [class]="clase()"
+  [attr.aria-labelledby]="etiquetadoPor() ?? identificador + '-titulo'"
+  [attr.aria-describedby]="descritoPor() ?? (personalizado() ? null : identificador + '-descripcion')"
+  [attr.aria-busy]="bloqueado()"
+  (cancel)="alCancelar($event)"
+  (close)="cerrado.emit()"
+>
+  @if (!personalizado()) {
+    <header>
+      <span class="simbolo" aria-hidden="true"><ng-content select="[iconoModal]" /></span>
+      <h2 [id]="identificador + '-titulo'"><ng-content select="[tituloModal]" /></h2>
+      <button
+        type="button"
+        class="cerrar"
+        aria-label="Cerrar diálogo"
+        [disabled]="bloqueado()"
+        (click)="cerrar()"
+      >
+        <svg lucideX [size]="19" aria-hidden="true"></svg>
+      </button>
+    </header>
+    <p [id]="identificador + '-descripcion'"><ng-content select="[descripcionModal]" /></p>
+  }
+  <ng-content />
+  @if (!personalizado()) {
+    <footer><ng-content select="[accionesModal]" /></footer>
+  }
+</dialog>

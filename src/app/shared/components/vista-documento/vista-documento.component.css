@@ -1,8 +1,9 @@
-.vista-documento {
-  width: 760px;
-  color: var(--noche);
-  background: var(--superficie);
-  border-radius: var(--radio-tarjeta);
+app-modal {
+  --ancho-modal: 760px;
+  --alto-maximo-modal: 92dvh;
+  --relleno-modal: 0;
+  --radio-modal: var(--radio-tarjeta);
+  --fondo-modal: var(--superficie);
 }
 .herramientas {
   display: flex;
@@ -55,17 +56,5 @@
 @media print {
   .herramientas {
     display: none;
-  }
-  dialog.vista-documento[open] {
-    position: static;
-    display: block;
-    width: 100%;
-    height: auto;
-    max-width: none;
-    max-height: none;
-    overflow: visible;
-    box-shadow: none;
-    margin: 0;
-    border-radius: 0;
   }
 }

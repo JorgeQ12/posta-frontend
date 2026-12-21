@@ -1,0 +1,57 @@
+:host {
+  display: contents;
+}
+dialog {
+  width: var(--ancho-modal, 28rem);
+  max-width: calc(100% - 1.5rem);
+  max-height: var(--alto-maximo-modal, calc(100dvh - 2rem));
+  padding: var(--relleno-modal, clamp(1.25rem, 5vw, 2rem));
+  color: var(--tinta);
+  background: var(--fondo-modal, var(--superficie));
+  border: 0;
+  border-radius: var(--radio-modal, var(--radio-tarjeta));
+  box-shadow: 0 20px 80px #08153228;
+}
+dialog::backdrop {
+  background: #101f3c94;
+}
+header,
+footer,
+.simbolo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+.simbolo {
+  color: var(--color-accion);
+}
+.simbolo:empty,
+p:empty,
+footer:empty {
+  display: none;
+}
+h2 {
+  font-size: clamp(1.1875rem, 4vw, 1.5rem);
+  color: var(--noche);
+  letter-spacing: -0.04em;
+}
+.cerrar {
+  flex: none;
+  margin-inline-start: auto;
+  border: 0;
+  color: var(--gris);
+}
+.cerrar:disabled {
+  opacity: 0.55;
+}
+p {
+  margin-top: var(--espacio-3);
+  color: var(--gris);
+  line-height: 1.55;
+}
+footer {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espacio-6);
+  margin-top: var(--espacio-6);
+}

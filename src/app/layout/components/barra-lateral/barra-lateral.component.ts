@@ -5,6 +5,7 @@ import { finalize } from 'rxjs';
 
 import { RUTAS } from '../../../config/rutas.config';
 import { SesionService } from '../../../core/services/sesion.service';
+import { ModalComponent } from '../../../shared/components/modal/modal.component';
 
 @Component({
   selector: 'app-barra-lateral',
@@ -15,6 +16,7 @@ import { SesionService } from '../../../core/services/sesion.service';
     LucideReceiptText,
     LucideTag,
     LucideLogOut,
+    ModalComponent,
   ],
   templateUrl: './barra-lateral.component.html',
   styleUrl: './barra-lateral.component.css',

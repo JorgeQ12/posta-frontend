@@ -159,16 +159,8 @@ p[role='status'] {
 .mensaje .enlace {
   margin-inline-start: var(--espacio-2);
 }
-.pregunta {
-  padding: var(--margen-envio);
-}
-.pregunta .acciones {
-  flex-wrap: nowrap;
-}
-
 @container envio (max-width: 58rem) {
-  #registro,
-  .pregunta {
+  #registro {
     --margen-envio: 1.375rem;
   }
   .pasos button {

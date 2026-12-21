@@ -28,7 +28,7 @@
         type="button"
         aria-label="Cerrar sesión"
         title="Cerrar sesión"
-        (click)="error.set(false); confirmacion.showModal()"
+        (click)="error.set(false); confirmacion.abrir()"
       >
         <svg lucideLogOut [size]="19" aria-hidden="true"></svg>
       </button>
@@ -36,16 +36,23 @@
   }
 </aside>
 
-<dialog #confirmacion class="pregunta" aria-labelledby="titulo-salida">
-  <h2 id="titulo-salida">¿Cerrar sesión?</h2>
-  <p>Al salir se descartará el envío en curso.</p>
+<app-modal #confirmacion [bloqueado]="saliendo()">
+  <svg iconoModal lucideLogOut [size]="23"></svg>
+  <span tituloModal>¿Cerrar sesión?</span>
+  <span descripcionModal>Al salir se descartará el envío en curso.</span>
   @if (error()) {
     <p class="error" role="alert">No se pudo cerrar la sesión. Inténtalo otra vez.</p>
   }
-  <div class="acciones">
-    <button class="enlace" (click)="confirmacion.close()" [disabled]="saliendo()">Cancelar</button>
-    <button class="principal" (click)="salir()" [disabled]="saliendo()">
-      {{ saliendo() ? 'Cerrando…' : 'Cerrar sesión' }}
-    </button>
-  </div>
-</dialog>
+  <button
+    accionesModal
+    type="button"
+    class="enlace"
+    (click)="confirmacion.cerrar()"
+    [disabled]="saliendo()"
+  >
+    Cancelar
+  </button>
+  <button accionesModal type="button" class="principal" (click)="salir()" [disabled]="saliendo()">
+    {{ saliendo() ? 'Cerrando…' : 'Cerrar sesión' }}
+  </button>
+</app-modal>

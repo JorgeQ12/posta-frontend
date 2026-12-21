@@ -1,4 +1,11 @@
-<dialog #dialogo class="vista-documento" aria-labelledby="titulo-documento" (close)="cerrar.emit()">
+<app-modal
+  #modal
+  clase="vista-documento"
+  etiquetadoPor="titulo-documento"
+  [personalizado]="true"
+  [abrirAlIniciar]="true"
+  (cerrado)="cerrar.emit()"
+>
   <header class="herramientas">
     <h2 id="titulo-documento">
       {{ tipo() === documentos.guia ? 'Guía' : 'Factura' }} {{ envio().numeroGuia }}
@@ -6,7 +13,7 @@
     <button type="button" class="principal" (click)="imprimir()">
       <svg lucidePrinter [size]="17" aria-hidden="true"></svg> Imprimir
     </button>
-    <button type="button" class="cerrar" aria-label="Cerrar documento" (click)="dialogo.close()">
+    <button type="button" class="cerrar" aria-label="Cerrar documento" (click)="modal.cerrar()">
       <svg lucideX [size]="20" aria-hidden="true"></svg>
     </button>
   </header>
@@ -15,4 +22,4 @@
   } @else {
     <app-factura [envio]="envio()" />
   }
-</dialog>
+</app-modal>

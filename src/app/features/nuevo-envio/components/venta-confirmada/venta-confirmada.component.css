@@ -1,13 +1,11 @@
-#confirmacion {
-  width: 30rem;
-  border-radius: var(--radio-tarjeta);
-  color: var(--noche);
-  background: var(--superficie);
-  padding: 2rem;
-  max-height: calc(100dvh - 2rem);
-  text-align: left;
+app-modal {
+  --ancho-modal: 30rem;
+  --alto-maximo-modal: calc(100dvh - 2rem);
+  --relleno-modal: 2rem;
+  --radio-modal: var(--radio-tarjeta);
+  --fondo-modal: var(--superficie);
 }
-#confirmacion .cerrar {
+.cerrar {
   position: absolute;
   top: var(--espacio-4);
   right: var(--espacio-4);
@@ -127,10 +125,10 @@
   gap: var(--espacio-2);
 }
 @media (max-width: 30rem), (max-height: 35rem) {
-  #confirmacion {
-    padding: 1.25rem;
+  app-modal {
+    --relleno-modal: 1.25rem;
   }
-  #confirmacion .cerrar {
+  .cerrar {
     top: var(--espacio-2);
     right: var(--espacio-2);
   }

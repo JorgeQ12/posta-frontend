@@ -312,33 +312,8 @@ body:has(.vista-documento[open]) #confirmacion::backdrop {
   color: var(--gris);
   margin: 15px 0 35px;
 }
-dialog {
-  border: 0;
-  padding: 0;
-  border-radius: 14px;
-  max-width: calc(100% - 24px);
-  max-height: 92dvh;
-  color: var(--tinta);
-  box-shadow: 0 20px 80px #08153228;
-}
-dialog::backdrop {
-  background: #101f3c94;
-}
 body:has(dialog[open]) {
   overflow: hidden;
-}
-.pregunta {
-  width: 446px;
-  padding: 30px;
-}
-.pregunta p {
-  margin: 16px 0 32px;
-  color: var(--gris);
-}
-.pregunta .principal {
-  min-width: 0;
-  height: 44px;
-  min-height: 44px;
 }
 svg[lucide],
 svg.icono,
