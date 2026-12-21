@@ -1,10 +1,9 @@
-import { NAVEGACION } from '../../constants/navegacion.constants';
-import { RUTAS } from '../../../config/rutas.config';
-import { PERMISOS } from '../../../core/constants/permisos.constants';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { LucidePackage, LucideReceiptText, LucideTag, LucideLogOut } from '@lucide/angular';
 import { finalize } from 'rxjs';
+
+import { RUTAS } from '../../../config/rutas.config';
 import { SesionService } from '../../../core/services/sesion.service';
 import { MarcaComponent } from '../marca/marca.component';
 
@@ -23,9 +22,7 @@ import { MarcaComponent } from '../marca/marca.component';
   styleUrl: './navegacion.component.css',
 })
 export class NavegacionComponent {
-  protected readonly textos = NAVEGACION;
   protected readonly rutas = RUTAS;
-  protected readonly permisos = PERMISOS;
   protected readonly sesiones = inject(SesionService);
   protected readonly saliendo = signal(false);
   protected readonly error = signal(false);

@@ -10,14 +10,14 @@
     }}</time>
   </header>
   <div class="titulo-factura">
-    <h2>{{ textos.facturaVenta }}</h2>
+    <h2>Factura de venta</h2>
     <span
-      >{{ textos.guia }} <strong>{{ venta.numeroGuia }}</strong></span
+      >Guía <strong>{{ venta.numeroGuia }}</strong></span
     >
   </div>
   <section class="cliente">
     <div>
-      <h3>{{ textos.facturadoA }}</h3>
+      <h3>Facturado a</h3>
       <strong
         >{{ cliente.primerNombre }} {{ cliente.segundoNombre }} {{ cliente.primerApellido }}
         {{ cliente.segundoApellido }}</strong
@@ -27,10 +27,10 @@
     <div>
       <p>{{ cliente.direccion }}</p>
       <p>{{ cliente.nombreCiudad }}</p>
-      <p>{{ textos.abreviaturaTelefono }} {{ cliente.telefono }}</p>
+      <p>Tel. {{ cliente.telefono }}</p>
     </div>
   </section>
-  <section class="servicio" [attr.aria-label]="textos.envioFacturado">
+  <section class="servicio" aria-label="Envío facturado">
     <h3>
       <span>{{ cliente.nombreCiudad }}</span>
       <svg lucideArrowRight class="flecha" [size]="23" aria-hidden="true"></svg>
@@ -38,19 +38,19 @@
     </h3>
     <dl>
       <div>
-        <dt>{{ textos.dimensiones }}</dt>
+        <dt>Dimensiones</dt>
         <dd>
-          {{ paquete.largo | number: impresion.medida }} {{ textos.separador }}
-          {{ paquete.ancho | number: impresion.medida }} {{ textos.separador }}
-          {{ paquete.alto | number: impresion.medida }}&nbsp;{{ textos.metros }}
+          {{ paquete.largo | number: impresion.medida }} ×
+          {{ paquete.ancho | number: impresion.medida }} ×
+          {{ paquete.alto | number: impresion.medida }}&nbsp;m
         </dd>
       </div>
       <div>
-        <dt>{{ textos.volumen }}</dt>
-        <dd>{{ cobro.volumen | number: impresion.medida }}&nbsp;{{ textos.metrosCubicos }}</dd>
+        <dt>Volumen</dt>
+        <dd>{{ cobro.volumen | number: impresion.medida }}&nbsp;m³</dd>
       </div>
       <div>
-        <dt>{{ textos.valorDeclarado }}</dt>
+        <dt>Valor declarado</dt>
         <dd>
           {{
             paquete.valorDeclarado | currency: formato.moneda : formato.simbolo : formato.importe
@@ -62,35 +62,33 @@
   <table class="cuentas">
     <thead>
       <tr>
-        <th scope="col">{{ textos.concepto }}</th>
-        <th scope="col">{{ textos.calculo }}</th>
-        <th scope="col">{{ textos.valor }}</th>
+        <th scope="col">Concepto</th>
+        <th scope="col">Cálculo</th>
+        <th scope="col">Valor en {{ formato.moneda }}</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <th scope="row">{{ textos.flete }}</th>
-        <td>
-          {{ textos.paquete }} {{ paquete.peso | number: impresion.medida }}&nbsp;{{ textos.kilos }}
-        </td>
+        <th scope="row">Flete</th>
+        <td>Paquete de {{ paquete.peso | number: impresion.medida }}&nbsp;kg</td>
         <td>{{ cobro.flete | currency: formato.moneda : formato.simbolo : formato.importe }}</td>
       </tr>
       <tr>
-        <th scope="row">{{ textos.recargo }}</th>
+        <th scope="row">Recargo por valor declarado</th>
         <td>
-          {{ cobro.tasaRecargo | percent: formato.porcentaje }} {{ textos.de }}
+          {{ cobro.tasaRecargo | percent: formato.porcentaje }} de
           {{ cobro.flete | currency: formato.moneda : formato.simbolo : formato.importe }}
         </td>
         <td>{{ cobro.recargo | currency: formato.moneda : formato.simbolo : formato.importe }}</td>
       </tr>
       <tr class="subtotal">
-        <th scope="row" colspan="2">{{ textos.subtotal }}</th>
+        <th scope="row" colspan="2">Subtotal</th>
         <td>{{ cobro.subtotal | currency: formato.moneda : formato.simbolo : formato.importe }}</td>
       </tr>
       <tr>
-        <th scope="row">{{ textos.iva }}</th>
+        <th scope="row">IVA</th>
         <td>
-          {{ cobro.porcentajeIva | percent: formato.porcentaje }} {{ textos.de }}
+          {{ cobro.porcentajeIva | percent: formato.porcentaje }} de
           {{ cobro.subtotal | currency: formato.moneda : formato.simbolo : formato.importe }}
         </td>
         <td>{{ cobro.iva | currency: formato.moneda : formato.simbolo : formato.importe }}</td>
@@ -98,20 +96,20 @@
     </tbody>
     <tfoot>
       <tr>
-        <th scope="row" colspan="2">{{ textos.total }}</th>
+        <th scope="row" colspan="2">Total en {{ formato.moneda }}</th>
         <td>{{ cobro.total | currency: formato.moneda : formato.simbolo : formato.importe }}</td>
       </tr>
     </tfoot>
   </table>
   <footer class="nota">
     <div class="qr">
-      <svg [attr.viewBox]="qr().vista" role="img" [attr.aria-label]="textos.etiquetaQr">
+      <svg [attr.viewBox]="qr().vista" role="img" aria-label="QR de muestra de la venta">
         <path [attr.d]="qr().trazado" fill="black" />
       </svg>
     </div>
     <div>
-      <strong>{{ textos.escanear }}</strong>
-      <small class="aviso">{{ textos.aviso }}</small>
+      <strong>Escanea para ver el número de guía y el total.</strong>
+      <small class="aviso">Documento de muestra sin validez fiscal.</small>
     </div>
   </footer>
 </article>

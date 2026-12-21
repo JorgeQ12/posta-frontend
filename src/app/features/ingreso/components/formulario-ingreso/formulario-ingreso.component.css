@@ -1,21 +1,89 @@
 form {
-  width: min(76%, 375px);
+  --alto-control: 3.375rem;
+  --separacion-campos: var(--espacio-6);
+  --borde-control: #b6c2d3;
   display: grid;
-  gap: var(--espacio-6);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--separacion-campos);
 }
 h1 {
-  margin-bottom: var(--espacio-4);
+  margin-bottom: var(--espacio-3);
+  font-size: clamp(2.375rem, 3.25vw, 3rem);
+  font-weight: 675;
+  line-height: 1.08;
+  letter-spacing: -0.05em;
+}
+.campo label {
+  font-size: 0.9375rem;
+  margin-bottom: var(--espacio-2);
+}
+.entrada {
+  height: var(--alto-control);
+  padding-inline: var(--espacio-4);
+  background: var(--superficie);
+  border-color: var(--borde-control);
+  border-radius: var(--radio-control);
+}
+.entrada:is(:hover, :focus-within) {
+  border-color: var(--color-accion);
+}
+.entrada:has(input[aria-invalid='true']) {
+  border-color: var(--error);
+}
+.entrada:has(button) {
+  padding-right: var(--espacio-1);
 }
 .entrada button {
-  min-width: 28px;
-  height: 100%;
+  flex: 0 0 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radio-control);
+}
+.entrada button:focus-visible {
+  outline-offset: -3px;
+}
+.entrada button:is(:hover, :focus-visible) svg {
+  color: var(--color-accion);
+}
+.error {
+  font-size: 0.875rem;
 }
 p.error {
   margin: 0;
 }
-@media (max-width: 735px) {
+.principal {
+  min-height: var(--alto-control);
+  margin-top: var(--espacio-2);
+  font-size: 1.0625rem;
+}
+@media (max-width: 820px), (max-height: 620px) {
   form {
-    width: min(87%, 400px);
-    margin: 50px 0 28px;
+    --alto-control: 3.125rem;
+    --separacion-campos: 1.25rem;
+  }
+  h1 {
+    margin-bottom: var(--espacio-1);
+    font-size: clamp(2rem, 7vw, 2.375rem);
+  }
+}
+@media (max-height: 680px) {
+  form {
+    --alto-control: 3rem;
+    --separacion-campos: var(--espacio-4);
+  }
+}
+@media (min-width: 540px) and (max-height: 475px) {
+  form {
+    --alto-control: 2.75rem;
+    --separacion-campos: var(--espacio-3);
+  }
+  h1 {
+    font-size: 1.75rem;
+  }
+  .campo label {
+    font-size: 0.875rem;
+    margin-bottom: var(--espacio-1);
+  }
+  .principal {
+    margin-top: var(--espacio-1);
   }
 }

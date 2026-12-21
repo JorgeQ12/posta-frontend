@@ -6,6 +6,8 @@
 
 **Aplicación web para cotizar paquetes, registrar ventas e imprimir documentos**
 
+[Abrir Posta](https://angular-admision-envios.vercel.app)
+
 `Angular 22` &nbsp; `TypeScript 6` &nbsp; `Signals` &nbsp; `Vitest` &nbsp; `Vercel`
 
 [Inicio rápido](#inicio-local) · [Flujos](#flujos) · [Arquitectura](#arquitectura) · [Configuración](#configuracion) · [API](#api) · [Pruebas](#pruebas) · [Despliegue](#despliegue) · [Referencia](#referencia)
@@ -16,13 +18,13 @@ Posta permite al operador informar el precio de un envío antes de pedir los dat
 
 | Cliente web | Servicios | Contrato |
 |---|---|---|
-| [Angular_Admision_Envios](https://github.com/JorgeQ12/Angular_Admision_Envios) | [posta-backend](https://github.com/JorgeQ12/posta-backend) | [OpenAPI conjunto](https://github.com/JorgeQ12/posta-backend/blob/main/Entorno/openapi.yaml) |
+| [Angular_Admision_Envios](https://github.com/JorgeQ12/Angular_Admision_Envios) | [posta-backend](https://github.com/JorgeQ12/posta-backend) | [Seguridad](https://github.com/JorgeQ12/posta-backend/blob/main/DOTNET_Seguridad_MS/DOTNET_Seguridad.Api/wwwroot/openapi.yaml) · [Tarifas](https://github.com/JorgeQ12/posta-backend/blob/main/DOTNET_Tarifas_Envios_MS/DOTNET_Tarifas_Envios.Api/wwwroot/openapi.yaml) · [Admisión](https://github.com/JorgeQ12/posta-backend/blob/main/DOTNET_Admision_Envios_MS/DOTNET_Admision_Envios.Api/wwwroot/openapi.yaml) |
 
 <a id="inicio-local"></a>
 
 ## Inicio rápido
 
-Usa **Node.js 24.19.0**, **npm 12.2.2** y **Docker Compose** para reproducir el entorno de desarrollo. Los comandos de Angular usan el CLI del proyecto.
+Usa **Node.js 24.19.0** y **npm 12.2.2** para ejecutar Angular. Inicia las tres API de **.NET 10** en Visual Studio con sus perfiles HTTPS de desarrollo.
 
 <details>
 <summary>Requisitos, herramientas y base de datos</summary>
@@ -32,30 +34,30 @@ Usa **Node.js 24.19.0**, **npm 12.2.2** y **Docker Compose** para reproducir el 
 | Node.js | Se usó `24.19.0` en desarrollo. Los paquetes de Angular resueltos en el lockfile declaran `^22.22.3`, `^24.15.0` o `>=26.0.0`. |
 | npm | [package.json](package.json) declara `npm@12.2.2`. Los scripts usan Angular CLI instalado en el proyecto. |
 | Editor y navegador | [VS Code](.vscode/extensions.json) recomienda Angular Language Service. El perfil de depuración usa Chrome. |
-| Servicios locales | [posta-backend](https://github.com/JorgeQ12/posta-backend) aporta tres API de .NET 10 y el entorno Docker Compose. Se necesitan para completar el flujo de venta. |
+| Servicios locales | [posta-backend](https://github.com/JorgeQ12/posta-backend) incluye las soluciones de Seguridad, Tarifas y Admisión. Para abrirlas necesitas Visual Studio con soporte para .NET 10 y desarrollo web. |
 | Persistencia | Las API acceden a PostgreSQL 17 mediante EF Core 10 y Npgsql. Usan `ConnectionStrings:Lectura` y `ConnectionStrings:Escritura`. El navegador solo se comunica con las API. |
 
 </details>
 
 ### 1. Levantar las API
 
-Clona los dos repositorios en la misma carpeta. Desde `posta-backend`, un solo comando prepara e inicia el entorno local.
+Si todavía no tienes el código, clona los dos repositorios.
 
 ```bash
 git clone https://github.com/JorgeQ12/posta-backend.git
 git clone https://github.com/JorgeQ12/Angular_Admision_Envios.git
-cd posta-backend
-docker compose up -d --build
 ```
 
-Espera a que abra [Swagger local](https://localhost:7443/swagger/index.html) antes de iniciar Angular. El proxy de desarrollo necesita el certificado que se crea al levantar el backend.
+1. Prepara PostgreSQL y completa manualmente el `appsettings.Local.json` de cada proyecto `.Api` siguiendo el [README del backend](https://github.com/JorgeQ12/posta-backend#readme). Mantén en el servidor las credenciales, las claves JWT y las cadenas de conexión.
+2. Comprueba la confianza del [certificado HTTPS de .NET](https://learn.microsoft.com/es-es/dotnet/core/tools/dotnet-dev-certs) con `dotnet dev-certs https --check --trust`. Si hace falta, ejecuta `dotnet dev-certs https --trust` y acepta la solicitud del sistema.
+3. Abre las tres soluciones en Visual Studio. En cada una selecciona el proyecto `.Api`, usa el perfil del proyecto y pulsa **F5**. Comprueba que abre el Swagger de cada servicio en las direcciones de la tabla.
 
 ### 2. Arrancar el frontend
 
-En la misma terminal cambia a la carpeta del cliente.
+Desde la carpeta en la que clonaste los repositorios, ejecuta lo siguiente.
 
 ```bash
-cd ../Angular_Admision_Envios
+cd Angular_Admision_Envios
 npm ci
 npm start
 ```
@@ -63,7 +65,9 @@ npm start
 | Recurso local | Dirección |
 |---|---|
 | Aplicación | [https://localhost:4200](https://localhost:4200) |
-| API y Swagger | [https://localhost:7443/swagger/index.html](https://localhost:7443/swagger/index.html) |
+| Seguridad · sesión | [https://localhost:62347/swagger/index.html](https://localhost:62347/swagger/index.html) |
+| Tarifas · tarifa vigente y cotización | [https://localhost:62369/swagger/index.html](https://localhost:62369/swagger/index.html) |
+| Admisión · ciudades, registro, guías y ventas | [https://localhost:62192/swagger/index.html](https://localhost:62192/swagger/index.html) |
 
 En VS Code, el perfil `ng serve` de [.vscode/launch.json](.vscode/launch.json) ejecuta la tarea `npm: start` y abre la aplicación en Chrome.
 
@@ -99,7 +103,7 @@ sequenceDiagram
         P->>S: GET /sesion con cookie
         alt Sesión vigente
             S-->>P: 200 · Datos de la sesión
-            P->>P: Verifica el permiso de la ruta
+            P-->>U: Abre la página solicitada
         else Sesión ausente o vencida
             S-->>P: 401
             P-->>U: Vuelve a Ingreso
@@ -202,22 +206,22 @@ graph TD
 | Ruta | Página | Función y acceso |
 |---|---|---|
 | `/ingreso` | [Ingreso](src/app/features/ingreso/page/ingreso.page.ts) | Permite iniciar sesión sin autenticación previa. |
-| `/nuevo-envio` | [Nuevo envío](src/app/features/nuevo-envio/page/nuevo-envio.page.ts) | Con `tarifas.leer` se puede cotizar. Para capturar las personas y confirmar la venta se necesita `envios.registrar`. |
-| `/ventas` | [Ventas](src/app/features/ventas/page/ventas.page.ts) | Requiere `ventas.leer`. La búsqueda por guía y la reimpresión utilizan `envios.leer`. |
-| `/tarifas` | [Tarifas](src/app/features/tarifas/page/tarifas.page.ts) | Requiere `tarifas.leer`. Muestra los valores vigentes y permite probar un paquete. |
+| `/nuevo-envio` | [Nuevo envío](src/app/features/nuevo-envio/page/nuevo-envio.page.ts) | Con sesión activa permite cotizar. El formulario de registro y la confirmación de venta se muestran a quien puede registrar envíos. |
+| `/ventas` | [Ventas](src/app/features/ventas/page/ventas.page.ts) | Con sesión activa abre el historial, la búsqueda por guía y la reimpresión. |
+| `/tarifas` | [Tarifas](src/app/features/tarifas/page/tarifas.page.ts) | Con sesión activa muestra los valores vigentes y permite probar un paquete. |
 
 ### Responsabilidades
 
 | Carpeta | Qué contiene |
 |---|---|
-| [core](src/app/core/) | Sesión, permisos, guard e interceptores HTTP. |
+| [core](src/app/core/) | Gestión de la sesión, guard e interceptores HTTP. |
 | [features](src/app/features/) | Una página por funcionalidad y los componentes, servicios y validadores propios de cada flujo. |
 | [shared](src/app/shared/) | Navegación, vista previa de documentos, modelos comunes, cálculo local y cliente de tarifas. |
 | [styles](src/styles/) | Tokens visuales, estilos de base y reglas para imprimir en A4. |
 
 En **Nuevo envío**, la [estimación local](src/app/shared/utils/cotizacion.utils.ts) usa los parámetros recibidos del backend. El mismo [formulario de persona](src/app/features/nuevo-envio/components/datos-persona/datos-persona.component.ts) captura remitente y destinatario. El [borrador](src/app/features/nuevo-envio/services/borrador-envio.service.ts) mantiene el paso y los campos al navegar a otra página. Nuevo envío y Ventas comparten la [vista de documentos](src/app/shared/components/vista-documento/vista-documento.component.ts).
 
-Las carpetas técnicas usan nombres en inglés. Los nombres de negocio van en español y mantienen sufijos como `.page.ts`, `.component.ts` y `.service.ts`. Los textos se agrupan en `constants/` y las rutas en `config/`. Cada componente importa sus iconos de `@lucide/angular` y usa los [tokens CSS](src/styles/tokens.css).
+Las carpetas técnicas usan nombres en inglés. Los nombres de negocio van en español y mantienen sufijos como `.page.ts`, `.component.ts` y `.service.ts`. Las etiquetas, validaciones y mensajes se escriben en el HTML de cada componente. `constants/` reúne valores de negocio y formatos, y `config/` define las rutas de las API. Cada componente importa sus iconos de `@lucide/angular` y usa los [tokens CSS](src/styles/tokens.css).
 
 [Ver árbol de archivos y dependencias](#referencia)
 
@@ -229,20 +233,13 @@ Las carpetas técnicas usan nombres en inglés. Los nombres de negocio van en es
 |---|---|
 | [angular.json](angular.json) | `npm start` sirve el perfil `development` por HTTPS en `localhost:4200`. `npm run build` usa `production`. |
 | [environment.ts](src/environments/environment.ts) y [environment.development.ts](src/environments/environment.development.ts) | `apiUrl` vale `/api/v1` en ambos entornos. El perfil de desarrollo sustituye el archivo de producción y establece `production: false`. Todo el contenido de los dos archivos es público. |
-| [proxy.conf.mjs](proxy.conf.mjs) | Reenvía `/api/**` desde `https://localhost:4200` a `https://localhost:7443`, verifica el certificado del destino y adapta el encabezado `Origin` del servidor local de Angular. |
-| `POSTA_CA` | Variable opcional del proceso de desarrollo. El proxy usa el primer certificado disponible entre esa ruta, `../.local/ca.crt` y `../posta-backend/.local/ca.crt`. Tras cambiarla, reinicia `npm start`. |
+| [proxy.conf.mjs](proxy.conf.mjs) | Reenvía las nueve operaciones de `/api/v1` al puerto HTTPS de cada servicio. Solo adapta `Origin` cuando llega desde `https://localhost:4200`. Conserva las cookies, la ruta y los parámetros de consulta. |
+| Certificado local | El agente HTTPS de Node.js consulta el [almacén de confianza del sistema](https://nodejs.org/en/learn/http/enterprise-network-configuration). Si hay varios certificados vigentes para `localhost`, usa el más reciente. Reinicia `npm start` si cambias el certificado. |
 | [vercel.json](vercel.json) | Publica la compilación estática y reenvía las rutas de la API a los tres servicios de Render. El proxy de `ng serve` solo se utiliza en desarrollo. |
-| Docker Compose del backend | La entrada HTTPS usa `127.0.0.1:7443` hacia el puerto `443` del proxy. PostgreSQL se publica en `127.0.0.1:5449` hacia el puerto `5432` del contenedor. |
-| Conexiones del backend | El contenedor de preparación genera la configuración privada de cada API en `.local/docker/`. Las claves `ConnectionStrings:Lectura` y `ConnectionStrings:Escritura` de la base `admision_envios` se cargan en el servidor. |
+| Perfil de Visual Studio | En cada API, `OrigenPermitido` debe coincidir con la URL HTTPS de `Properties/launchSettings.json`, sin barra final. Si cambias un puerto actualiza también el proxy de Angular. |
+| Conexiones del backend | Configura `ConnectionStrings:Lectura` y `ConnectionStrings:Escritura` en el `appsettings.Local.json` privado de cada API. |
 
-Si el certificado se encuentra en otra carpeta, define `POSTA_CA` con su ruta antes de iniciar Angular. En PowerShell puedes usar una ruta relativa.
-
-```powershell
-$env:POSTA_CA = '../posta-backend/.local/ca.crt'
-npm start
-```
-
-El navegador recibe el JWT mediante la cookie `__Host-sesion` con `HttpOnly`, `Secure`, `SameSite=Strict` y `Path=/`. [SesionService](src/app/core/services/sesion.service.ts) conserva en una señal el usuario, el vencimiento, el rol y los permisos. El [guard](src/app/core/guards/sesion.guard.ts) recupera la sesión al recargar. El [interceptor](src/app/core/interceptors/sesion.interceptor.ts) descarta una sesión vencida ante un `401` de una solicitud protegida de ese usuario.
+El navegador recibe el JWT mediante la cookie `__Host-sesion` con `HttpOnly`, `Secure`, `SameSite=Strict` y `Path=/`. [SesionService](src/app/core/services/sesion.service.ts) conserva en una señal el usuario, el vencimiento, el rol y los permisos. El [guard](src/app/core/guards/sesion.guard.ts) comprueba únicamente que la sesión esté activa. Si recargas la página, la recupera desde Seguridad. Cada API autoriza sus operaciones. Angular usa `envios.registrar` solo para mostrar los pasos de registro en Nuevo envío. El [interceptor](src/app/core/interceptors/sesion.interceptor.ts) descarta una sesión vencida ante un `401` de una solicitud protegida de ese usuario.
 
 <a id="api"></a>
 
@@ -267,14 +264,14 @@ El cliente consume **nueve operaciones** de las API de Seguridad, Tarifas y Admi
 Los ejemplos siguen el orden de una venta en el entorno local. Usa Bash o Git Bash en la carpeta del frontend y mantén la misma terminal hasta cerrar la sesión. El comando de inicio de sesión guarda la cookie en un archivo temporal. Las fechas, los números de guía y las tarifas de las respuestas son ejemplos del contrato.
 
 ```bash
-origen="https://localhost:7443"
-ca="${POSTA_CA:-../posta-backend/.local/ca.crt}"
-if [ ! -f "$ca" ]; then ca="../.local/ca.crt"; fi
+seguridad="https://localhost:62347"
+tarifas="https://localhost:62369"
+admision="https://localhost:62192"
 cookies=$(mktemp)
 trap 'rm -f -- "$cookies"' EXIT
 ```
 
-Los `POST` y `DELETE` del cliente requieren un `Origin` igual al origen HTTPS que autorizan las API. Los `POST` envían JSON. Las operaciones protegidas usan la cookie emitida al iniciar sesión. Los comandos llaman directamente a Docker y mantienen la verificación TLS con el certificado local.
+Los comandos llaman directamente a los perfiles HTTPS de Visual Studio. Usa una versión de cURL compatible con `--ca-native` para verificar TLS con los certificados de Windows. Los `POST` y `DELETE` llevan el `Origin` de la API de destino y los `POST` envían JSON. Como los tres servicios usan `localhost`, comparten la cookie que emite Seguridad.
 
 > [!NOTE]
 > Ejecuta primero el inicio de sesión y deja el cierre para el final. El paso 6 registra una venta real en el entorno local. Los demás pasos permiten consultar, cotizar o recuperar registros existentes.
@@ -317,9 +314,9 @@ Valida las credenciales y guarda la cookie de sesión en el archivo temporal. El
 read -rs -p "Contraseña de operador: " clave
 printf "\n"
 printf "%s" "$clave" | node -e 'const clave = require("node:fs").readFileSync(0, "utf8"); process.stdout.write(JSON.stringify({usuario:"operador", clave}))' | \
-  curl -sS --cacert "$ca" -X POST "$origen/api/v1/sesion" \
+  curl -sS --ca-native -X POST "$seguridad/api/v1/sesion" \
   -H "Accept: application/json" -c "$cookies" \
-  -H "Origin: $origen" -H "Content-Type: application/json" --data-binary @-
+  -H "Origin: $seguridad" -H "Content-Type: application/json" --data-binary @-
 unset clave
 ```
 
@@ -354,7 +351,7 @@ Sin cuerpo ni parámetros de consulta.
 **cURL**
 
 ```bash
-curl -sS --cacert "$ca" -X GET "$origen/api/v1/sesion" \
+curl -sS --ca-native -X GET "$seguridad/api/v1/sesion" \
   -H "Accept: application/json" -b "$cookies"
 ```
 
@@ -388,7 +385,7 @@ Sin cuerpo ni parámetros de consulta.
 **cURL**
 
 ```bash
-curl -sS --cacert "$ca" -X GET "$origen/api/v1/ciudades" \
+curl -sS --ca-native -X GET "$admision/api/v1/ciudades" \
   -H "Accept: application/json" -b "$cookies"
 ```
 
@@ -447,7 +444,7 @@ Sin cuerpo ni parámetros de consulta.
 **cURL**
 
 ```bash
-curl -sS --cacert "$ca" -X GET "$origen/api/v1/tarifas/vigente" \
+curl -sS --ca-native -X GET "$tarifas/api/v1/tarifas/vigente" \
   -H "Accept: application/json" -b "$cookies"
 ```
 
@@ -494,9 +491,9 @@ Calcula el desglose sin guardar el envío. Las dimensiones se expresan en metros
 **cURL**
 
 ```bash
-curl -sS --cacert "$ca" -X POST "$origen/api/v1/envios/cotizacion" \
+curl -sS --ca-native -X POST "$tarifas/api/v1/envios/cotizacion" \
   -H "Accept: application/json" -b "$cookies" \
-  -H "Origin: $origen" -H "Content-Type: application/json" \
+  -H "Origin: $tarifas" -H "Content-Type: application/json" \
   --data-binary '{"peso":4,"largo":0.4,"ancho":0.3,"alto":0.2,"valorDeclarado":80000}'
 ```
 
@@ -591,9 +588,9 @@ Admisión · `EnvioEndpoints` · `AdmisionService.registrar()` · Sesión válid
 **cURL**
 
 ```bash
-venta=$(curl -sS --cacert "$ca" -X POST "$origen/api/v1/envios" \
+venta=$(curl -sS --ca-native -X POST "$admision/api/v1/envios" \
   -H "Accept: application/json" -b "$cookies" \
-  -H "Origin: $origen" -H "Content-Type: application/json" \
+  -H "Origin: $admision" -H "Content-Type: application/json" \
   --data-binary @- <<'JSON'
 {
   "remitente": {
@@ -690,7 +687,7 @@ Parámetro de ruta de ejemplo `numeroGuia=1000001`. La petición va sin cuerpo.
 **cURL**
 
 ```bash
-curl -sS --cacert "$ca" -X GET "$origen/api/v1/envios/$guia" \
+curl -sS --ca-native -X GET "$admision/api/v1/envios/$guia" \
   -H "Accept: application/json" -b "$cookies"
 ```
 
@@ -735,7 +732,7 @@ Consulta de ejemplo `?pagina=1&tamano=6`, sin cuerpo.
 **cURL**
 
 ```bash
-curl -sS --cacert "$ca" -X GET "$origen/api/v1/reportes/ventas?pagina=1&tamano=6" \
+curl -sS --ca-native -X GET "$admision/api/v1/reportes/ventas?pagina=1&tamano=6" \
   -H "Accept: application/json" -b "$cookies"
 ```
 
@@ -757,9 +754,9 @@ La respuesta `204 No Content` no lleva JSON. El encabezado `Set-Cookie` expira l
 **cURL**
 
 ```bash
-curl -sS --cacert "$ca" -X DELETE "$origen/api/v1/sesion" \
+curl -sS --ca-native -X DELETE "$seguridad/api/v1/sesion" \
   -H "Accept: application/json" -b "$cookies" -c "$cookies" \
-  -H "Origin: $origen" -w "\nHTTP %{http_code}\n"
+  -H "Origin: $seguridad" -w "\nHTTP %{http_code}\n"
 ```
 
 </details>
@@ -779,11 +776,11 @@ Angular ejecuta la suite una vez con `@angular/build:unit-test`, Vitest y jsdom.
 
 | Archivo | Qué comprueba |
 |---|---|
-| [Navegación](src/app/app.component.spec.ts) | Redirección a Ingreso cuando se intenta abrir Ventas sin una sesión válida. |
+| [Navegación](src/app/app.component.spec.ts) | Acceso con sesión activa aunque falten los permisos, reutilización al cambiar de página y redirección a Ingreso ante una sesión vencida o un `401`. |
 | [Cotización](src/app/shared/utils/cotizacion.utils.spec.ts) | Precios para 4, 8 y 15 kg, fracciones de kilo, cambio de rango, topes y estimación con medidas incompletas. |
 | [Paquete](src/app/features/nuevo-envio/validators/paquete.validator.spec.ts) | Conversión de centímetros a metros y medidas positivas. |
 | [Personas](src/app/features/nuevo-envio/validators/persona.validator.spec.ts) | Número de documento, ceros iniciales, letras acentuadas y direcciones. |
-| [Ventas](src/app/features/ventas/page/ventas.page.spec.ts) | Paginación, búsqueda histórica y rechazo de números de guía inválidos antes de llamar al servidor. |
+| [Ventas](src/app/features/ventas/page/ventas.page.spec.ts) | Paginación, búsqueda histórica, validación del número de guía, errores y reintento de la consulta. |
 | [QR](src/app/shared/components/factura/codigo-qr.utils.spec.ts) | Estabilidad del código al reimprimir y cambios al modificar la guía o el importe. |
 
 </details>
@@ -842,12 +839,12 @@ Angular_Admision_Envios/
 ├── public/
 │   └── recursos/
 │       ├── archivo-latin-wght-normal.woff2
+│       ├── cordillera.webp
 │       ├── fontsource-variable-archivo-LICENCIA.txt
 │       ├── fontsource-variable-instrument-sans-LICENCIA.txt
 │       ├── instrument-sans-latin-wght-normal.woff2
 │       ├── posta.svg
-│       ├── relieve.svg
-│       └── ruta.svg
+│       └── relieve.svg
 ├── src/
 │   ├── app/
 │   │   ├── config/
@@ -856,6 +853,7 @@ Angular_Admision_Envios/
 │   │   │   ├── config/
 │   │   │   │   └── sesion.endpoints.ts
 │   │   │   ├── constants/
+│   │   │   │   ├── avisos.constants.ts
 │   │   │   │   ├── permisos.constants.ts
 │   │   │   │   └── sesion.constants.ts
 │   │   │   ├── guards/
@@ -986,8 +984,7 @@ Angular_Admision_Envios/
 │   │   │   ├── constants/
 │   │   │   │   ├── documentos.constants.ts
 │   │   │   │   ├── formato.constants.ts
-│   │   │   │   ├── impresion.constants.ts
-│   │   │   │   └── navegacion.constants.ts
+│   │   │   │   └── impresion.constants.ts
 │   │   │   ├── models/
 │   │   │   │   ├── detalle-envio.model.ts
 │   │   │   │   └── tarifa.model.ts
@@ -1062,7 +1059,7 @@ Las fuentes Archivo e Instrument Sans se sirven desde [public/recursos](public/r
 | Síntoma | Qué revisar |
 |---|---|
 | `npm ci` rechaza la versión del entorno | Compara `node --version` y `npm --version` con los requisitos de este proyecto. Vuelve a ejecutar `npm ci` con una versión compatible. |
-| La página abre pero falla la conexión a la API | Comprueba [Swagger](https://localhost:7443/swagger/index.html) y el certificado del backend. Verifica la ruta `POSTA_CA` y reinicia `npm start`. |
+| La página abre pero falla la conexión a la API | Revisa el [Swagger de cada servicio](#inicio-local) y sus puertos. Comprueba el certificado con `dotnet dev-certs https --check --trust` y reinicia `npm start` después de confiar en él. |
 | El inicio de sesión devuelve `401` | Usa las credenciales del entorno local de Seguridad. Si ocurrió al navegar, vuelve a iniciar sesión. |
 | Una solicitud devuelve `403` | Revisa los permisos del usuario y el origen HTTPS exacto, incluido el puerto. En desarrollo entra por `https://localhost:4200`. |
 | La búsqueda devuelve `404` | Comprueba el número asignado a la venta en el entorno actual. Los valores de ejemplo pueden variar. |

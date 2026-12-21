@@ -1,4 +1,4 @@
-import { TEXTOS_ENVIO, CAMPO, ROL } from '../../constants/nuevo-envio.constants';
+import { CAMPO, ROL } from '../../constants/nuevo-envio.constants';
 import { TIPOS_DOCUMENTO } from '../../../../shared/constants/documentos.constants';
 import { Component, computed, input } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -15,7 +15,6 @@ import { documentoNumerico } from '../../validators/persona.validator';
   styleUrl: './datos-persona.component.css',
 })
 export class DatosPersonaComponent {
-  readonly t = TEXTOS_ENVIO;
   readonly campo = CAMPO;
   readonly grupo = input.required<FormularioPersona>();
   readonly rol = input.required<RolPersona>();
@@ -24,15 +23,15 @@ export class DatosPersonaComponent {
   readonly documentoNumerico = documentoNumerico;
   readonly tipos = Object.values(TIPOS_DOCUMENTO);
   readonly campos = [
-    { nombre: CAMPO.tipoDocumento, etiqueta: TEXTOS_ENVIO.persona.tipoDocumento },
-    { nombre: CAMPO.documento, etiqueta: TEXTOS_ENVIO.persona.documento },
-    { nombre: CAMPO.primerNombre, etiqueta: TEXTOS_ENVIO.persona.primerNombre },
-    { nombre: CAMPO.segundoNombre, etiqueta: TEXTOS_ENVIO.persona.segundoNombre },
-    { nombre: CAMPO.primerApellido, etiqueta: TEXTOS_ENVIO.persona.primerApellido },
-    { nombre: CAMPO.segundoApellido, etiqueta: TEXTOS_ENVIO.persona.segundoApellido },
-    { nombre: CAMPO.telefono, etiqueta: TEXTOS_ENVIO.persona.telefono },
-    { nombre: CAMPO.idCiudad, etiqueta: TEXTOS_ENVIO.persona.ciudadOrigen },
-    { nombre: CAMPO.direccion, etiqueta: TEXTOS_ENVIO.persona.direccion },
+    CAMPO.tipoDocumento,
+    CAMPO.documento,
+    CAMPO.primerNombre,
+    CAMPO.segundoNombre,
+    CAMPO.primerApellido,
+    CAMPO.segundoApellido,
+    CAMPO.telefono,
+    CAMPO.idCiudad,
+    CAMPO.direccion,
   ] as const;
 
   /** Elimina los caracteres no permitidos según el campo y el tipo de documento. */

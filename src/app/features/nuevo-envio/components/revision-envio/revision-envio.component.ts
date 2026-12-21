@@ -1,10 +1,4 @@
-import {
-  TEXTOS_ENVIO,
-  CAMPO,
-  ROL,
-  UNIDAD,
-  FORMATO_ENVIO,
-} from '../../constants/nuevo-envio.constants';
+import { CAMPO, ROL, UNIDAD, FORMATO_ENVIO } from '../../constants/nuevo-envio.constants';
 import { FORMATO } from '../../../../shared/constants/formato.constants';
 import { DecimalPipe } from '@angular/common';
 import { Component, input, output } from '@angular/core';
@@ -20,7 +14,6 @@ import { medirVolumen } from '../../../../shared/utils/cotizacion.utils';
   styleUrl: './revision-envio.component.css',
 })
 export class RevisionEnvioComponent {
-  readonly t = TEXTOS_ENVIO;
   readonly formato = FORMATO;
   readonly campo = CAMPO;
   readonly unidadMedida = UNIDAD;
@@ -29,7 +22,7 @@ export class RevisionEnvioComponent {
   readonly unidad = input.required<Unidad>();
   readonly ciudades = input.required<Ciudad[]>();
   readonly editar = output<'paquete' | 'remitente' | 'destinatario'>();
-  readonly roles = [ROL.remitente, ROL.destinatario] as const;
+  readonly roles = ROL;
   readonly volumen = medirVolumen;
 
   /** Resuelve el nombre de la ciudad elegida para mostrarlo durante la revisión. */

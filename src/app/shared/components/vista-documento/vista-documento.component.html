@@ -1,17 +1,12 @@
 <dialog #dialogo class="vista-documento" aria-labelledby="titulo-documento" (close)="cerrar.emit()">
   <header class="herramientas">
     <h2 id="titulo-documento">
-      {{ tipo() === documentos.guia ? textos.guia : textos.factura }} {{ envio().numeroGuia }}
+      {{ tipo() === documentos.guia ? 'Guía' : 'Factura' }} {{ envio().numeroGuia }}
     </h2>
     <button type="button" class="principal" (click)="imprimir()">
-      <svg lucidePrinter [size]="17" aria-hidden="true"></svg> {{ textos.imprimir }}
+      <svg lucidePrinter [size]="17" aria-hidden="true"></svg> Imprimir
     </button>
-    <button
-      type="button"
-      class="cerrar"
-      [attr.aria-label]="textos.cerrar"
-      (click)="dialogo.close()"
-    >
+    <button type="button" class="cerrar" aria-label="Cerrar documento" (click)="dialogo.close()">
       <svg lucideX [size]="20" aria-hidden="true"></svg>
     </button>
   </header>

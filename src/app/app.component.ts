@@ -1,13 +1,13 @@
-import { RUTAS } from './config/rutas.config';
-import { NAVEGACION } from './shared/constants/navegacion.constants';
 import { Component, inject } from '@angular/core';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
+
+import { RUTAS } from './config/rutas.config';
+import { TIPOS_AVISO } from './core/constants/avisos.constants';
 import { AvisosService } from './core/services/avisos.service';
 import { SesionService } from './core/services/sesion.service';
 import { NavegacionComponent } from './shared/components/navegacion/navegacion.component';
-
-import { filter, map } from 'rxjs';
 
 @Component({
   selector: 'app-root',
@@ -16,7 +16,7 @@ import { filter, map } from 'rxjs';
   styleUrl: './app.component.css',
 })
 export class AppComponent {
-  protected readonly textos = NAVEGACION;
+  protected readonly tiposAviso = TIPOS_AVISO;
   protected readonly sesiones = inject(SesionService);
   protected readonly avisos = inject(AvisosService);
   protected readonly ingreso = toSignal(

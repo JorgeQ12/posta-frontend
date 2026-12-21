@@ -1,55 +1,78 @@
-<form id="ingresar" [formGroup]="formulario" (ngSubmit)="enviar()">
-  <h1>{{ textos.titulo }}</h1>
+<form id="ingresar" [formGroup]="formulario" (ngSubmit)="enviar()" [attr.aria-busy]="enviando()">
+  <h1>Iniciar sesión</h1>
   @let usuario = formulario.controls.usuario;
   @let clave = formulario.controls.clave;
   <div class="campo">
-    <label for="usuario">{{ textos.usuario }}</label>
+    <label for="usuario">Usuario</label>
     <div class="entrada">
       <input
         id="usuario"
         formControlName="usuario"
         autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
         [attr.aria-invalid]="usuario.invalid && usuario.touched"
-        aria-describedby="error-usuario"
+        [attr.aria-describedby]="usuario.invalid && usuario.touched ? 'error-usuario' : null"
         required
       />
     </div>
     @if (usuario.invalid && usuario.touched) {
-      <small id="error-usuario" class="error">{{ textos.faltaUsuario }}</small>
+      <small id="error-usuario" class="error">Escribe tu usuario.</small>
     }
   </div>
   <div class="campo">
-    <label for="clave">{{ textos.clave }}</label>
+    <label for="clave">Contraseña</label>
     <div class="entrada">
       <input
         id="clave"
         [type]="visible() ? 'text' : 'password'"
         formControlName="clave"
         autocomplete="current-password"
+        autocapitalize="none"
+        spellcheck="false"
         [attr.aria-invalid]="clave.invalid && clave.touched"
-        aria-describedby="error-clave"
+        [attr.aria-describedby]="clave.invalid && clave.touched ? 'error-clave' : null"
         required
       />
       <button
         type="button"
         (click)="visible.set(!visible())"
-        [attr.aria-label]="visible() ? textos.ocultar : textos.mostrar"
+        [attr.aria-label]="visible() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+        aria-controls="clave"
       >
         @if (visible()) {
-          <svg lucideEyeOff [size]="20"></svg>
+          <svg lucideEyeOff [size]="20" aria-hidden="true"></svg>
         } @else {
-          <svg lucideEye [size]="20"></svg>
+          <svg lucideEye [size]="20" aria-hidden="true"></svg>
         }
       </button>
     </div>
     @if (clave.invalid && clave.touched) {
-      <small id="error-clave" class="error">{{ textos.faltaClave }}</small>
+      <small id="error-clave" class="error">Escribe tu contraseña.</small>
     }
   </div>
-  @if (mensaje()) {
-    <p class="error" role="alert">{{ mensaje() }}</p>
+  @if (error() !== null) {
+    <p class="error" role="alert">
+      @switch (error()) {
+        @case (ErrorIngreso.Expirada) {
+          Tu sesión expiró. Ingresa de nuevo.
+        }
+        @case (ErrorIngreso.Credenciales) {
+          Revisa tu usuario y contraseña.
+        }
+        @case (ErrorIngreso.Origen) {
+          El servidor no reconoce el origen de la aplicación.
+        }
+        @case (ErrorIngreso.SesionIncompleta) {
+          No pudimos recuperar tu sesión. Inténtalo de nuevo.
+        }
+        @case (ErrorIngreso.General) {
+          No fue posible iniciar sesión. Inténtalo de nuevo.
+        }
+      }
+    </p>
   }
   <button type="submit" class="principal" [disabled]="enviando()">
-    {{ enviando() ? textos.enviando : textos.ingresar }} <svg lucideArrowRight [size]="20"></svg>
+    {{ enviando() ? 'Ingresando…' : 'Ingresar' }}
   </button>
 </form>

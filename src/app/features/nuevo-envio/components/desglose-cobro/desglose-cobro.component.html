@@ -3,7 +3,7 @@
 <div class="total">
   <div class="linea-total">
     <span>{{
-      excedido() ? t.desglose.limites : confirmado() ? t.desglose.total : t.desglose.estimado
+      excedido() ? 'Fuera de límites' : confirmado() ? 'Total a pagar' : 'Precio estimado'
     }}</span>
     <button
       type="button"
@@ -11,51 +11,46 @@
       aria-controls="detalle-precio"
       (click)="abierto.set(!abierto())"
     >
-      {{ abierto() ? t.desglose.ocultar : t.desglose.ver }}
+      {{ abierto() ? 'Ocultar desglose' : 'Ver desglose' }}
       <svg lucideChevronDown [size]="16" class="icono"></svg>
     </button>
   </div>
   <strong aria-live="polite"
-    >{{ datos ? formato.simbolo + (datos.total | number: formato.importe) : t.sinValor }}
+    >{{ datos ? formato.simbolo + (datos.total | number: formato.importe) : '—' }}
     <small>{{ formato.moneda }}</small></strong
   >
 </div>
 <div class="detalle-precio" id="detalle-precio">
   <div class="titulo-precio">
-    <h2>{{ t.desglose.titulo }}</h2>
+    <h2>Desglose</h2>
     <a [routerLink]="rutas.tarifas" class="enlace"
-      >{{ t.desglose.tarifas }} <svg lucideChevronRight [size]="15"></svg
+      >Ver tarifas <svg lucideChevronRight [size]="15"></svg
     ></a>
   </div>
   <dl class="valores">
     @if (cambioPrecio() && datos) {
       <div>
-        <dt>{{ t.desglose.flete }}</dt>
+        <dt>Flete</dt>
         <dd>{{ formato.simbolo }}{{ datos.flete | number: formato.importe }}</dd>
       </div>
     } @else {
       <div>
         <dt>
-          {{ t.desglose.base
-          }}<small
-            >{{ t.desglose.incluye }} {{ valores.kilosBase | number }} {{ t.pesoUnidad }}</small
-          >
+          Flete base<small>Incluye hasta {{ valores.kilosBase | number }} kg</small>
         </dt>
         <dd>
-          {{
-            datos ? formato.simbolo + (valores.precioBase | number: formato.importe) : t.sinValor
-          }}
+          {{ datos ? formato.simbolo + (valores.precioBase | number: formato.importe) : '—' }}
         </dd>
       </div>
       <div>
         <dt>
-          {{ t.desglose.adicional }}
+          Peso adicional
           <small>
             @if (pesoAdicional()) {
-              {{ pesoAdicional() | number: mascara.medida }} {{ t.pesoUnidad }} ×
-              {{ formato.simbolo }}{{ valores.precioKiloExtra | number }}
+              {{ pesoAdicional() | number: mascara.medida }} kg × {{ formato.simbolo
+              }}{{ valores.precioKiloExtra | number }}
             } @else {
-              {{ formato.simbolo }}{{ valores.precioKiloExtra | number }} {{ t.desglose.porKilo }}
+              {{ formato.simbolo }}{{ valores.precioKiloExtra | number }} por kg adicional
             }
           </small>
         </dt>
@@ -63,43 +58,38 @@
           {{
             datos
               ? formato.simbolo + (datos.flete - valores.precioBase | number: formato.importe)
-              : t.sinValor
+              : '—'
           }}
         </dd>
       </div>
     }
     <div>
       <dt>
-        {{ t.desglose.recargo
-        }}<small>{{
-          datos
-            ? (datos.tasaRecargo * 100 | number) + ' ' + t.desglose.porcentaje
-            : t.desglose.segunValor
+        Recargo<small>{{
+          datos ? (datos.tasaRecargo * 100 | number) + ' % del flete' : 'Según el valor declarado'
         }}</small>
       </dt>
       <dd>
-        {{ datos ? formato.simbolo + (datos.recargo | number: formato.importe) : t.sinValor }}
+        {{ datos ? formato.simbolo + (datos.recargo | number: formato.importe) : '—' }}
       </dd>
     </div>
     <div class="subtotal">
-      <dt>{{ t.desglose.subtotal }}</dt>
+      <dt>Subtotal</dt>
       <dd>
-        {{ datos ? formato.simbolo + (datos.subtotal | number: formato.importe) : t.sinValor }}
+        {{ datos ? formato.simbolo + (datos.subtotal | number: formato.importe) : '—' }}
       </dd>
     </div>
     <div>
       <dt>
-        {{ t.desglose.iva }} ({{
-          (datos?.porcentajeIva ?? valores.porcentajeIva) * 100 | number
-        }}
+        IVA ({{ (datos?.porcentajeIva ?? valores.porcentajeIva) * 100 | number }}
         %)
       </dt>
-      <dd>{{ datos ? formato.simbolo + (datos.iva | number: formato.importe) : t.sinValor }}</dd>
+      <dd>{{ datos ? formato.simbolo + (datos.iva | number: formato.importe) : '—' }}</dd>
     </div>
   </dl>
 </div>
 @if (!excedido() && !datos) {
-  <p class="pendiente">{{ t.desglose.faltaPesoValor }}</p>
+  <p class="pendiente">Ingresa el peso y el valor declarado para ver el precio.</p>
 } @else if (datos && !datos.volumen) {
-  <p class="pendiente">{{ t.desglose.faltanMedidas }}</p>
+  <p class="pendiente">Completa las medidas para verificar el volumen.</p>
 }

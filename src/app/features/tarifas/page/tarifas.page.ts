@@ -1,4 +1,3 @@
-import { TARIFAS } from '../constants/tarifas.constants';
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TarifasService } from '../../../shared/services/tarifas.service';
@@ -14,7 +13,6 @@ import { Subject, catchError, of, startWith, switchMap } from 'rxjs';
 })
 export class TarifasPage {
   private readonly servicio = inject(TarifasService);
-  protected readonly textos = TARIFAS;
   protected readonly tarifa = signal<Tarifa | null | undefined>(undefined);
   protected readonly recargar = new Subject<void>();
 

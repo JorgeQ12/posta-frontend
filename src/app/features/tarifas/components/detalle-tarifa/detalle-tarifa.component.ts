@@ -1,4 +1,4 @@
-import { TARIFAS, EJEMPLOS } from '../../constants/tarifas.constants';
+import { EJEMPLOS } from '../../constants/tarifas.constants';
 import { FORMATO } from '../../../../shared/constants/formato.constants';
 import { RUTAS } from '../../../../config/rutas.config';
 import { CurrencyPipe, DecimalPipe, PercentPipe } from '@angular/common';
@@ -16,7 +16,6 @@ import { estimarCobro } from '../../../../shared/utils/cotizacion.utils';
 })
 export class DetalleTarifaComponent {
   readonly tarifa = input.required<Tarifa>();
-  protected readonly textos = TARIFAS;
   protected readonly formato = FORMATO;
   protected readonly rutas = RUTAS;
   /** Actualiza el total de cada ejemplo y omite los paquetes fuera de los límites vigentes. */

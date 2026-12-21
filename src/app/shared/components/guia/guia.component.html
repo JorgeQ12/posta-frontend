@@ -6,7 +6,7 @@
   <header class="encabezado">
     <div>
       <app-marca />
-      <h2>{{ textos.guiaTransporte }}</h2>
+      <h2>Guía de transporte</h2>
       <time [attr.datetime]="venta.fechaCreacion">{{
         venta.fechaCreacion | date: impresion.fecha : impresion.desfaseColombia
       }}</time>
@@ -15,7 +15,7 @@
       <svg
         class="barras"
         role="img"
-        [attr.aria-label]="textos.codigoBarras + ' ' + venta.numeroGuia"
+        [attr.aria-label]="'Código de barras de la guía ' + venta.numeroGuia"
         [attr.viewBox]="barras().vista"
         preserveAspectRatio="none"
         shape-rendering="crispEdges"
@@ -30,76 +30,76 @@
       <div>
         <h3>
           <svg lucideArrowRight class="flecha" [size]="22" aria-hidden="true"></svg>
-          {{ textos.entregarEn }}
+          Entregar en
         </h3>
         <strong class="ciudad">{{ destino.nombreCiudad }}</strong>
         <p>{{ destino.direccion }}</p>
       </div>
       <dl class="peso">
         <div>
-          <dt>{{ textos.peso }}</dt>
-          <dd>{{ paquete.peso | number: impresion.medida }}&nbsp;{{ textos.kilos }}</dd>
+          <dt>Peso</dt>
+          <dd>{{ paquete.peso | number: impresion.medida }}&nbsp;kg</dd>
         </div>
       </dl>
     </div>
     <dl class="recibe">
       <div>
-        <dt>{{ textos.destinatario }}</dt>
+        <dt>Destinatario</dt>
         <dd>
           {{ destino.primerNombre }} {{ destino.segundoNombre }} {{ destino.primerApellido }}
           {{ destino.segundoApellido }}
         </dd>
       </div>
       <div>
-        <dt>{{ textos.documento }}</dt>
+        <dt>Documento</dt>
         <dd>{{ destino.tipoDocumento }} {{ destino.documento }}</dd>
       </div>
       <div>
-        <dt>{{ textos.telefono }}</dt>
+        <dt>Teléfono</dt>
         <dd>{{ destino.telefono }}</dd>
       </div>
     </dl>
   </section>
   <section class="origen">
     <div>
-      <h3>{{ textos.remitente }}</h3>
+      <h3>Remitente</h3>
       <strong
         >{{ remitente.primerNombre }} {{ remitente.segundoNombre }} {{ remitente.primerApellido }}
         {{ remitente.segundoApellido }}</strong
       >
       <p>{{ remitente.tipoDocumento }} {{ remitente.documento }}</p>
-      <p>{{ textos.abreviaturaTelefono }} {{ remitente.telefono }}</p>
+      <p>Tel. {{ remitente.telefono }}</p>
     </div>
     <div>
-      <h3>{{ textos.origen }}</h3>
+      <h3>Origen</h3>
       <strong>{{ remitente.nombreCiudad }}</strong>
       <p>{{ remitente.direccion }}</p>
     </div>
   </section>
   <dl class="medidas">
     <div>
-      <dt>{{ textos.medidas }}</dt>
+      <dt>Largo × ancho × alto</dt>
       <dd>
-        {{ paquete.largo | number: impresion.medida }} {{ textos.separador }}
-        {{ paquete.ancho | number: impresion.medida }} {{ textos.separador }}
-        {{ paquete.alto | number: impresion.medida }}&nbsp;{{ textos.metros }}
+        {{ paquete.largo | number: impresion.medida }} ×
+        {{ paquete.ancho | number: impresion.medida }} ×
+        {{ paquete.alto | number: impresion.medida }}&nbsp;m
       </dd>
     </div>
     <div>
-      <dt>{{ textos.volumen }}</dt>
-      <dd>{{ venta.cobro.volumen | number: impresion.medida }}&nbsp;{{ textos.metrosCubicos }}</dd>
+      <dt>Volumen</dt>
+      <dd>{{ venta.cobro.volumen | number: impresion.medida }}&nbsp;m³</dd>
     </div>
     <div>
-      <dt>{{ textos.valorDeclarado }}</dt>
+      <dt>Valor declarado</dt>
       <dd>
         {{ paquete.valorDeclarado | currency: formato.moneda : formato.simbolo : formato.importe }}
       </dd>
     </div>
   </dl>
   <footer class="pie">
-    <small class="aviso">{{ textos.aviso }}</small>
+    <small class="aviso">Documento de muestra sin validez fiscal.</small>
     <dl>
-      <dt>{{ textos.costo }}</dt>
+      <dt>Costo del envío en {{ formato.moneda }}</dt>
       <dd>
         {{ venta.cobro.total | currency: formato.moneda : formato.simbolo : formato.importe }}
       </dd>

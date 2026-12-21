@@ -2,7 +2,6 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { SesionService } from '../../../core/services/sesion.service';
 import { ENDPOINTS_VENTAS } from '../config/ventas.endpoints';
 import { VentasPage } from './ventas.page';
 
@@ -14,12 +13,7 @@ describe('Ventas', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [VentasPage],
-      providers: [
-        provideRouter([]),
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        { provide: SesionService, useValue: { tienePermiso: () => true } },
-      ],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
     http = TestBed.inject(HttpTestingController);
     pagina = TestBed.createComponent(VentasPage);
@@ -87,6 +81,49 @@ describe('Ventas', () => {
     const fila = vista.querySelector('tbody')!.textContent;
     expect(fila).toContain('Calle 15');
     expect(fila).toContain('Carrera 33');
+    expect(vista.querySelector('[aria-label="Ver guía del envío 1000001"]')).not.toBeNull();
+    expect(vista.querySelector('[aria-label="Ver factura del envío 1000001"]')).not.toBeNull();
+  });
+
+  it('distingue una guía ausente de un fallo de consulta y conserva el número buscado', () => {
+    http.expectOne(ENDPOINTS_VENTAS.ventas + '?pagina=1&tamano=6').flush({
+      pagina: 1,
+      tamano: 6,
+      totalRegistros: 0,
+      ventas: [],
+    });
+    buscar('1000042');
+    http.expectOne(ENDPOINTS_VENTAS.detalleEnvio(1000042)).flush(null, {
+      status: 404,
+      statusText: 'Not Found',
+    });
+    pagina.detectChanges();
+    expect(vista.querySelector('[role="alert"]')?.textContent).toContain(
+      'No encontramos la guía 1000042.',
+    );
+
+    buscar('1000043');
+    http.expectOne(ENDPOINTS_VENTAS.detalleEnvio(1000043)).flush(null, {
+      status: 500,
+      statusText: 'Internal Server Error',
+    });
+    pagina.detectChanges();
+    expect(vista.querySelector('[role="alert"]')?.textContent).toContain(
+      'No pudimos consultar la guía. Intenta de nuevo.',
+    );
+  });
+
+  it('permite reintentar la carga del reporte después de un error', () => {
+    const url = ENDPOINTS_VENTAS.ventas + '?pagina=1&tamano=6';
+    http.expectOne(url).flush(null, { status: 503, statusText: 'Service Unavailable' });
+    pagina.detectChanges();
+    const aviso = vista.querySelector('[role="alert"]')!;
+    expect(aviso.textContent).toContain('No pudimos consultar las ventas.');
+    aviso.querySelector('button')!.click();
+    http.expectOne(url).flush({ pagina: 1, tamano: 6, totalRegistros: 0, ventas: [] });
+    pagina.detectChanges();
+    expect(vista.querySelector('[role="alert"]')).toBeNull();
+    expect(vista.textContent).toContain('Todavía no hay ventas');
   });
 
   it('rechaza los caracteres inválidos antes de consultar la API', () => {

@@ -1,34 +1,32 @@
 @let datos = resultado();
-<table class="ventas" [attr.aria-label]="textos.tabla">
+<table class="ventas" aria-label="Ventas registradas">
   <thead>
     <tr>
-      <th scope="col">{{ textos.guia }}</th>
-      <th scope="col">{{ textos.origen }}</th>
-      <th scope="col">{{ textos.destino }}</th>
-      <th scope="col">{{ textos.peso }}</th>
-      <th scope="col">{{ textos.valorDeclarado }}</th>
-      <th scope="col">{{ textos.documentos }}</th>
+      <th scope="col">Guía</th>
+      <th scope="col">Origen</th>
+      <th scope="col">Destino</th>
+      <th scope="col">Peso</th>
+      <th scope="col">Valor declarado</th>
+      <th scope="col">Documentos</th>
     </tr>
   </thead>
   <tbody>
     @for (venta of datos.ventas; track venta.numeroGuia) {
       <tr>
         <th scope="row">
-          <strong [attr.data-titulo]="textos.guia">{{ venta.numeroGuia }}</strong>
+          <strong data-titulo="Guía">{{ venta.numeroGuia }}</strong>
           <span>{{ venta.fechaCreacion | date: reporte.fecha : reporte.desfaseColombia }}</span>
         </th>
-        <td [attr.data-titulo]="textos.origen">
+        <td data-titulo="Origen">
           <strong>{{ venta.origen.ciudad }}</strong>
           <span>{{ venta.origen.direccion }}</span>
         </td>
-        <td [attr.data-titulo]="textos.destino">
+        <td data-titulo="Destino">
           <strong>{{ venta.destino.ciudad }}</strong>
           <span>{{ venta.destino.direccion }}</span>
         </td>
-        <td [attr.data-titulo]="textos.peso">
-          {{ venta.peso | number: reporte.peso }} {{ textos.kilos }}
-        </td>
-        <td [attr.data-titulo]="textos.valorDeclarado">
+        <td data-titulo="Peso">{{ venta.peso | number: reporte.peso }} kg</td>
+        <td data-titulo="Valor declarado">
           {{ venta.valorDeclarado | currency: formato.moneda : formato.simbolo : formato.precio }}
         </td>
         <td>
@@ -37,19 +35,19 @@
               type="button"
               class="enlace"
               [disabled]="ocupado()"
-              [attr.aria-label]="textos.verGuia + ' ' + venta.numeroGuia"
+              [attr.aria-label]="'Ver guía del envío ' + venta.numeroGuia"
               (click)="abrir.emit({ numeroGuia: venta.numeroGuia, tipo: documentos.guia })"
             >
-              {{ textos.guia }}
+              Guía
             </button>
             <button
               type="button"
               class="enlace"
               [disabled]="ocupado()"
-              [attr.aria-label]="textos.verFactura + ' ' + venta.numeroGuia"
+              [attr.aria-label]="'Ver factura del envío ' + venta.numeroGuia"
               (click)="abrir.emit({ numeroGuia: venta.numeroGuia, tipo: documentos.factura })"
             >
-              {{ textos.factura }}
+              Factura
             </button>
           </div>
         </td>
@@ -59,13 +57,13 @@
 </table>
 <footer class="paginacion">
   <span aria-live="polite"
-    >{{ desde() }}–{{ hasta() }} {{ textos.de }} {{ datos.totalRegistros }}
-    {{ datos.totalRegistros === 1 ? textos.venta : textos.ventas }}</span
+    >{{ desde() }}–{{ hasta() }} de {{ datos.totalRegistros }}
+    {{ datos.totalRegistros === 1 ? 'venta' : 'ventas' }}</span
   >
   @if (datos.totalRegistros > datos.tamano) {
     <button
       type="button"
-      [attr.aria-label]="textos.anterior"
+      aria-label="Página anterior"
       [disabled]="ocupado() || datos.pagina === 1"
       (click)="cambiarPagina.emit(datos.pagina - 1)"
     >
@@ -73,7 +71,7 @@
     </button>
     <button
       type="button"
-      [attr.aria-label]="textos.siguiente"
+      aria-label="Página siguiente"
       [disabled]="ocupado() || hasta() >= datos.totalRegistros"
       (click)="cambiarPagina.emit(datos.pagina + 1)"
     >

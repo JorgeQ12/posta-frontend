@@ -1,4 +1,3 @@
-import { FORMATO } from '../../constants/formato.constants';
 import { Component } from '@angular/core';
 
 @Component({
@@ -6,6 +5,4 @@ import { Component } from '@angular/core';
   templateUrl: './marca.component.html',
   styleUrl: './marca.component.css',
 })
-export class MarcaComponent {
-  protected readonly nombre = FORMATO.marca;
-}
+export class MarcaComponent {}

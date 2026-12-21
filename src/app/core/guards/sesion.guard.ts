@@ -1,22 +1,18 @@
-import { RUTAS } from '../../config/rutas.config';
-import { SESION } from '../constants/sesion.constants';
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
+import { RUTAS } from '../../config/rutas.config';
 import { SesionService } from '../services/sesion.service';
 
-/** Comprueba la sesión y el permiso exigido antes de activar la página. */
-export const sesionGuard: CanActivateFn = (ruta) => {
-  const sesion = inject(SesionService);
+/** Permite navegar con una sesión vigente y vuelve a Ingreso si no se puede recuperar. */
+export const sesionGuard: CanActivateFn = () => {
+  const sesiones = inject(SesionService);
   const router = inject(Router);
-  return sesion.recuperar().pipe(
-    map(() => {
-      const permiso = ruta.data[SESION.permisoRuta];
-      if (!permiso || sesion.tienePermiso(permiso)) return true;
-      return router.parseUrl(RUTAS.ingreso);
-    }),
+
+  return sesiones.recuperar().pipe(
+    map(() => true),
     catchError(() => {
-      sesion.descartar();
+      sesiones.descartar();
       return of(router.parseUrl(RUTAS.ingreso));
     }),
   );

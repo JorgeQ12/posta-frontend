@@ -1,10 +1,4 @@
-import {
-  TEXTOS_ENVIO,
-  CAMPO,
-  UNIDAD,
-  FORMATO_ENVIO,
-  ENTRADA,
-} from '../../constants/nuevo-envio.constants';
+import { CAMPO, UNIDAD, FORMATO_ENVIO, ENTRADA } from '../../constants/nuevo-envio.constants';
 import { FORMATO } from '../../../../shared/constants/formato.constants';
 import { Component, computed, input, output } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
@@ -24,7 +18,6 @@ import { medirVolumen } from '../../../../shared/utils/cotizacion.utils';
   styleUrl: './datos-paquete.component.css',
 })
 export class DatosPaqueteComponent {
-  readonly t = TEXTOS_ENVIO;
   readonly formato = FORMATO;
   readonly campo = CAMPO;
   readonly unidadMedida = UNIDAD;
@@ -36,11 +29,7 @@ export class DatosPaqueteComponent {
   readonly volumen = computed(() => medirVolumen(this.paquete()));
   readonly excedeVolumen = computed(() => this.volumen() > this.tarifa().volumenMaximo);
   readonly excedeValor = computed(() => this.paquete().valorDeclarado > this.tarifa().valorMaximo);
-  readonly medidas = [
-    { nombre: CAMPO.largo, etiqueta: TEXTOS_ENVIO.paqueteDatos.largo },
-    { nombre: CAMPO.ancho, etiqueta: TEXTOS_ENVIO.paqueteDatos.ancho },
-    { nombre: CAMPO.alto, etiqueta: TEXTOS_ENVIO.paqueteDatos.alto },
-  ] as const;
+  readonly medidas = [CAMPO.largo, CAMPO.ancho, CAMPO.alto] as const;
   readonly unidades = [UNIDAD.metros, UNIDAD.centimetros] as const;
 
   /** Normaliza la entrada decimal durante la escritura o el pegado de peso y medidas. */

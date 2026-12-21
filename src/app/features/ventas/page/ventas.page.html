@@ -1,8 +1,8 @@
 <header class="titulo">
-  <h1 tabindex="-1">{{ textos.titulo }}</h1>
+  <h1 tabindex="-1">Ventas</h1>
   <a [routerLink]="rutas.nuevoEnvio" class="principal">
     <svg lucidePlus [size]="18" aria-hidden="true"></svg>
-    {{ sesion.tienePermiso(permisos.registrarEnvios) ? textos.nuevoEnvio : textos.cotizar }}
+    Nuevo envío
   </a>
 </header>
 
@@ -13,14 +13,14 @@
       #busqueda
       type="search"
       inputmode="numeric"
-      [attr.aria-label]="textos.etiquetaBusqueda"
-      [placeholder]="textos.numeroGuia"
+      aria-label="Buscar por número de guía"
+      placeholder="Número de guía"
       autocomplete="off"
       [readOnly]="ocupada()"
       (input)="!busqueda.value && filtrando() && consultar()"
     />
   </div>
-  <button type="submit" class="secundario" [disabled]="ocupada()">{{ textos.buscar }}</button>
+  <button type="submit" class="secundario" [disabled]="ocupada()">Buscar</button>
   @if (filtrando()) {
     <button
       type="button"
@@ -28,17 +28,30 @@
       [disabled]="ocupada()"
       (click)="busqueda.value = ''; consultar()"
     >
-      {{ textos.verTodas }}
+      Ver todas
     </button>
   }
 </form>
 
-<section id="resultados" [attr.aria-label]="textos.resultados" [attr.aria-busy]="ocupada()">
-  @if (error()) {
+<section id="resultados" aria-label="Resultados" [attr.aria-busy]="ocupada()">
+  @if (error(); as fallo) {
     <div class="estado" role="alert">
-      <p>{{ error() }}</p>
+      @switch (fallo.tipo) {
+        @case ('reporte') {
+          <p>No pudimos consultar las ventas.</p>
+        }
+        @case ('guiaInvalida') {
+          <p>Escribe un número de guía válido a partir de {{ guiaInicial }}.</p>
+        }
+        @case ('guiaNoEncontrada') {
+          <p>No encontramos la guía {{ fallo.numeroGuia }}.</p>
+        }
+        @case ('consultaGuia') {
+          <p>No pudimos consultar la guía. Intenta de nuevo.</p>
+        }
+      }
       @if (!resultado() && !filtrando()) {
-        <button type="button" class="enlace" (click)="consultar()">{{ textos.reintentar }}</button>
+        <button type="button" class="enlace" (click)="consultar()">Reintentar</button>
       }
     </div>
   }
@@ -52,13 +65,13 @@
       />
     } @else {
       <div class="estado">
-        <h2>{{ textos.sinVentas }}</h2>
-        <p>{{ textos.ayudaSinVentas }}</p>
+        <h2>Todavía no hay ventas</h2>
+        <p>Cuando se confirme una venta, aparecerá aquí con su guía y factura.</p>
       </div>
     }
   }
   @if (ocupada()) {
-    <p class="estado" role="status">{{ textos.consultando }}</p>
+    <p class="estado" role="status">Consultando…</p>
   }
 </section>
 

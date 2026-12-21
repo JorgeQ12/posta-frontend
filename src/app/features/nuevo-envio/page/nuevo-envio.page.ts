@@ -24,7 +24,7 @@ import { DatosPersonaComponent } from '../components/datos-persona/datos-persona
 import { DesgloseCobroComponent } from '../components/desglose-cobro/desglose-cobro.component';
 import { RevisionEnvioComponent } from '../components/revision-envio/revision-envio.component';
 import { VentaConfirmadaComponent } from '../components/venta-confirmada/venta-confirmada.component';
-import { PASO, TEXTOS_ENVIO, CAMPO, ROL } from '../constants/nuevo-envio.constants';
+import { PASO, CAMPO, ROL } from '../constants/nuevo-envio.constants';
 import type { Ciudad, RolPersona } from '../models/registro-envio.model';
 import { AdmisionService } from '../services/admision.service';
 import { BorradorEnvioService, leerPaquete } from '../services/borrador-envio.service';
@@ -51,27 +51,27 @@ import { BorradorEnvioService, leerPaquete } from '../services/borrador-envio.se
 export class NuevoEnvioPage {
   private readonly admision = inject(AdmisionService);
   private readonly tarifas = inject(TarifasService);
-  private readonly sesion = inject(SesionService);
+  private readonly sesiones = inject(SesionService);
   private readonly destruir = inject(DestroyRef);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly borrador = inject(BorradorEnvioService);
   readonly campos = this.borrador.formulario.controls;
   readonly paso = this.borrador.paso;
-  readonly textos = TEXTOS_ENVIO;
   readonly pasos = PASO;
   readonly campo = CAMPO;
   readonly roles = ROL;
   readonly rutas = RUTAS;
   readonly formato = FORMATO;
-  readonly nombresPasos = [this.textos.cotizacion, this.textos.contactos, this.textos.revision];
-  readonly puedeRegistrar = computed(() => this.sesion.tienePermiso(PERMISOS.registrarEnvios));
+  readonly puedeRegistrar = computed(
+    () => this.sesiones.sesion()?.permisos?.includes(PERMISOS.registrarEnvios) ?? false,
+  );
 
   readonly tarifa = signal<Tarifa | null>(null);
   readonly ciudades = signal<Ciudad[]>([]);
   readonly errorTarifa = signal(false);
   readonly errorCiudades = signal(false);
-  readonly errorPrecio = signal('');
-  readonly errorVenta = signal('');
+  readonly errorPrecio = signal<{ detalle?: string; fueraDeLimites?: boolean } | null>(null);
+  readonly errorVenta = signal<{ detalle?: string } | null>(null);
   readonly guardando = signal(false);
   readonly venta = signal<Envio | null>(null);
   readonly precioAnterior = signal<number | null>(null);
@@ -123,7 +123,7 @@ export class NuevoEnvioPage {
       const paquete = this.paquete();
       const tarifa = this.tarifa();
       this.cotizacion.set(null);
-      this.errorPrecio.set('');
+      this.errorPrecio.set(null);
       this.precioAnterior.set(null);
       if (!tarifa || this.campos.paquete.invalid || excedeLimites(paquete, tarifa)) return;
 
@@ -137,7 +137,7 @@ export class NuevoEnvioPage {
             }
           },
           error: (error: HttpErrorResponse) => {
-            this.errorPrecio.set(error.error?.detail ?? this.textos.errorCotizacion);
+            this.errorPrecio.set({ detalle: error.error?.detail });
           },
         });
       limpiar(() => consulta.unsubscribe());
@@ -206,7 +206,7 @@ export class NuevoEnvioPage {
   /** Cambia de paso y recuerda si la edición debe regresar directamente a revisión. */
   cambiarPaso(destino: number, enfocar?: RolPersona | typeof CAMPO.paquete) {
     if (this.guardando()) return;
-    this.errorVenta.set('');
+    this.errorVenta.set(null);
     this.borrador.editando.set(this.paso() === PASO.revision && destino !== PASO.revision);
     this.paso.set(destino);
     const selector = !enfocar
@@ -258,7 +258,7 @@ export class NuevoEnvioPage {
   /** Envía una sola solicitud de registro y pide una nueva aceptación si cambia el precio. */
   private confirmar(totalAceptado: number) {
     this.guardando.set(true);
-    this.errorVenta.set('');
+    this.errorVenta.set(null);
     this.admision
       .registrar({ ...this.datos(), totalAceptado })
       .pipe(
@@ -279,13 +279,11 @@ export class NuevoEnvioPage {
           if (error.status === 422) {
             this.cambiarPaso(PASO.cotizacion);
             this.cotizacion.set(null);
-            this.errorPrecio.set(error.error?.detail ?? this.textos.errorLimites);
+            this.errorPrecio.set({ detalle: error.error?.detail, fueraDeLimites: true });
             return;
           }
           const errores = Object.values(error.error?.errors ?? {}).flat();
-          this.errorVenta.set(
-            errores.join(' ') || error.error?.detail || this.textos.errorRegistro,
-          );
+          this.errorVenta.set({ detalle: errores.join(' ') || error.error?.detail });
         },
       });
   }
@@ -294,7 +292,7 @@ export class NuevoEnvioPage {
   reiniciar() {
     this.borrador.limpiar();
     this.venta.set(null);
-    this.errorVenta.set('');
+    this.errorVenta.set(null);
     this.enfocar('#peso');
   }
 }

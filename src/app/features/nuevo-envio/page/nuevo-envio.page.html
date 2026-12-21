@@ -1,12 +1,16 @@
 <header class="titulo">
-  <h1 tabindex="-1">{{ puedeRegistrar() ? textos.titulo : textos.consulta }}</h1>
+  <h1 tabindex="-1">{{ puedeRegistrar() ? 'Nuevo envío' : 'Cotizar envío' }}</h1>
   <button type="button" class="enlace" [disabled]="guardando()" (click)="pregunta.showModal()">
-    <svg lucideRotateCcw [size]="17"></svg> {{ textos.reiniciar }}
+    <svg lucideRotateCcw [size]="17"></svg> Reiniciar
   </button>
 </header>
 @if (puedeRegistrar()) {
-  <ol class="pasos" [attr.aria-label]="textos.registro">
-    @for (nombre of nombresPasos; track nombre; let i = $index) {
+  <ol class="pasos" aria-label="Registro de envío">
+    @for (
+      nombre of ['Cotización', 'Remitente y destinatario', 'Revisión'];
+      track $index;
+      let i = $index
+    ) {
       <li [class.hecho]="i < paso()" [class.actual]="i === paso()">
         <button
           type="button"
@@ -23,19 +27,19 @@
           </span>
           <span class="etiqueta">{{ nombre }}</span>
           @if (i === pasos.personas) {
-            <span class="corta">{{ textos.personas }}</span>
+            <span class="corta">Personas</span>
           }
         </button>
       </li>
     }
   </ol>
 } @else {
-  <p class="lectura">{{ textos.permisoConsulta }}</p>
+  <p class="lectura">Puedes cotizar envíos y consultar las ventas.</p>
 }
 @if (errorTarifa()) {
   <p class="mensaje" role="alert">
-    {{ textos.errorTarifa }}
-    <button type="button" class="enlace" (click)="cargarTarifa()">{{ textos.reintentar }}</button>
+    No se pudo consultar la tarifa vigente.
+    <button type="button" class="enlace" (click)="cargarTarifa()">Reintentar</button>
   </p>
 }
 @if (tarifa(); as vigente) {
@@ -49,13 +53,11 @@
     @if (paso() === pasos.personas) {
       @if (errorCiudades()) {
         <p class="mensaje" role="alert">
-          {{ textos.errorCiudades }}
-          <button type="button" class="enlace" (click)="cargarCiudades()">
-            {{ textos.reintentar }}
-          </button>
+          No se pudieron consultar las ciudades.
+          <button type="button" class="enlace" (click)="cargarCiudades()">Reintentar</button>
         </p>
       } @else if (!ciudades().length) {
-        <p role="status">{{ textos.consultandoCiudades }}</p>
+        <p role="status">Consultando ciudades…</p>
       }
       <div class="contactos">
         <app-datos-persona
@@ -71,13 +73,13 @@
       </div>
       <div class="acciones">
         <button type="button" class="enlace" (click)="cambiarPaso(pasos.cotizacion)">
-          <svg lucideChevronLeft [size]="18"></svg> {{ textos.cotizacion }}
+          <svg lucideChevronLeft [size]="18"></svg> Cotización
         </button>
         <button type="button" class="enlace" (click)="borrador.intercambiar()">
-          <svg lucideArrowLeftRight [size]="18"></svg> {{ textos.intercambiar }}
+          <svg lucideArrowLeftRight [size]="18"></svg> Intercambiar
         </button>
         <button class="principal" id="continuar" type="submit" [disabled]="!ciudades().length">
-          {{ borrador.editando() ? textos.volver : textos.revisar }}
+          {{ borrador.editando() ? 'Volver a revisión' : 'Revisar envío' }}
           <svg lucideArrowRight [size]="18"></svg>
         </button>
       </div>
@@ -99,7 +101,7 @@
           "
         />
       }
-      <aside class="cotizacion" [attr.aria-label]="textos.precio">
+      <aside class="cotizacion" aria-label="Cotización del envío">
         <app-desglose-cobro
           id="cobro"
           [tarifa]="vigente"
@@ -109,24 +111,32 @@
           [excedido]="excedido()"
           [cambioPrecio]="precioAnterior() !== null"
         />
-        @if (errorPrecio()) {
+        @if (errorPrecio(); as error) {
           <p class="mensaje" role="alert">
-            {{ errorPrecio() }}
-            <button type="button" class="enlace" (click)="cargarTarifa()">
-              {{ textos.recotizar }}
-            </button>
+            {{
+              error.detalle ??
+                (error.fueraDeLimites
+                  ? 'Revisa los límites del paquete.'
+                  : 'No fue posible cotizar el envío.')
+            }}
+            <button type="button" class="enlace" (click)="cargarTarifa()">Volver a cotizar</button>
           </p>
         }
         @if (precioAnterior() !== null) {
           <p class="mensaje" role="alert">
-            {{ textos.cambioPrecio }} {{ formato.simbolo
-            }}{{ precioAnterior() | number: formato.importe }} {{ textos.nuevoPrecio }}
-            {{ formato.simbolo }}{{ cotizacion()?.total | number: formato.importe }}.
-            {{ textos.aceptarPrecio }}
+            El precio cambió de {{ formato.simbolo
+            }}{{ precioAnterior() | number: formato.importe }} a {{ formato.simbolo
+            }}{{ cotizacion()?.total | number: formato.importe }}. Confirma el nuevo valor con el
+            cliente.
           </p>
         }
-        @if (errorVenta()) {
-          <p class="mensaje" role="alert">{{ errorVenta() }}</p>
+        @if (errorVenta(); as error) {
+          <p class="mensaje" role="alert">
+            {{
+              error.detalle ||
+                'No fue posible confirmar el registro. Consulta Ventas antes de volver a intentarlo.'
+            }}
+          </p>
         }
         @if (puedeRegistrar()) {
           <button
@@ -142,34 +152,36 @@
             "
           >
             @if (guardando()) {
-              {{ textos.registrando }}
+              Registrando…
             } @else if (consultando()) {
-              {{ textos.cotizando }}
+              Cotizando…
             } @else if (paso() === pasos.revision) {
-              {{ precioAnterior() === null ? textos.confirmar : textos.confirmarCambio }}
+              {{
+                precioAnterior() === null ? 'Confirmar venta' : 'Aceptar nuevo total y confirmar'
+              }}
               <svg lucideCheck [size]="18"></svg>
             } @else {
-              {{ borrador.editando() ? textos.volver : textos.continuar }}
+              {{ borrador.editando() ? 'Volver a revisión' : 'Continuar' }}
               <svg lucideArrowRight [size]="18"></svg>
             }
           </button>
         } @else {
-          <a class="secundario" [routerLink]="rutas.ventas">{{ textos.verVentas }}</a>
+          <a class="secundario" [routerLink]="rutas.ventas">Ver ventas</a>
         }
       </aside>
     }
   </form>
 } @else if (!errorTarifa()) {
-  <p role="status">{{ textos.consultandoTarifa }}</p>
+  <p role="status">Consultando tarifa vigente…</p>
 }
 
 <dialog #pregunta class="pregunta" aria-labelledby="titulo-pregunta">
-  <h2 id="titulo-pregunta">{{ textos.confirmarReinicio }}</h2>
-  <p>{{ textos.efectoReinicio }}</p>
+  <h2 id="titulo-pregunta">¿Reiniciar el envío?</h2>
+  <p>Se borrarán los datos de este envío. Las ventas registradas se conservarán.</p>
   <div class="acciones">
-    <button class="enlace" type="button" (click)="pregunta.close()">{{ textos.cancelar }}</button>
+    <button class="enlace" type="button" (click)="pregunta.close()">Cancelar</button>
     <button class="principal" type="button" (click)="pregunta.close(); reiniciar()">
-      {{ textos.reiniciar }}
+      Reiniciar
     </button>
   </div>
 </dialog>

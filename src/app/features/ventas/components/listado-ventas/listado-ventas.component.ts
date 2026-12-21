@@ -7,7 +7,7 @@ import {
   type TipoDocumentoVenta,
 } from '../../../../shared/constants/documentos.constants';
 import { FORMATO } from '../../../../shared/constants/formato.constants';
-import { REPORTE_VENTAS, TEXTOS_VENTAS } from '../../constants/ventas.constants';
+import { REPORTE_VENTAS } from '../../constants/ventas.constants';
 import type { PaginaVentas } from '../../models/venta.model';
 
 @Component({
@@ -22,7 +22,6 @@ export class ListadoVentasComponent {
   readonly cambiarPagina = output<number>();
   readonly abrir = output<{ numeroGuia: number; tipo: TipoDocumentoVenta }>();
 
-  protected readonly textos = TEXTOS_VENTAS;
   protected readonly documentos = DOCUMENTOS;
   protected readonly formato = FORMATO;
   protected readonly reporte = REPORTE_VENTAS;

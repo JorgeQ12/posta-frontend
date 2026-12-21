@@ -1,21 +1,47 @@
-<h2><i aria-hidden="true"></i>{{ esOrigen() ? t.remitente : t.destinatario }}</h2>
+<h2><i aria-hidden="true"></i>{{ esOrigen() ? 'Remitente' : 'Destinatario' }}</h2>
 <div class="grilla direccion">
-  @for (item of campos; track item.nombre) {
-    @let id = rol() + '-' + item.nombre;
-    @let control = grupo().controls[item.nombre];
-    @let opcional = item.nombre === campo.segundoNombre || item.nombre === campo.segundoApellido;
+  @for (nombre of campos; track nombre) {
+    @let id = rol() + '-' + nombre;
+    @let control = grupo().controls[nombre];
+    @let opcional = nombre === campo.segundoNombre || nombre === campo.segundoApellido;
     @let invalido = control.touched && control.invalid;
     <div class="campo">
       <label [for]="id">
-        {{
-          item.nombre === campo.idCiudad && !esOrigen() ? t.persona.ciudadDestino : item.etiqueta
-        }}
+        @switch (nombre) {
+          @case (campo.tipoDocumento) {
+            Tipo de documento
+          }
+          @case (campo.documento) {
+            Número de documento
+          }
+          @case (campo.primerNombre) {
+            Primer nombre
+          }
+          @case (campo.segundoNombre) {
+            Segundo nombre
+          }
+          @case (campo.primerApellido) {
+            Primer apellido
+          }
+          @case (campo.segundoApellido) {
+            Segundo apellido
+          }
+          @case (campo.telefono) {
+            Teléfono
+          }
+          @case (campo.idCiudad) {
+            {{ esOrigen() ? 'Ciudad de origen' : 'Ciudad de destino' }}
+          }
+          @case (campo.direccion) {
+            Dirección
+          }
+        }
         @if (opcional) {
-          <span> {{ t.persona.opcional }}</span>
+          <span> (opcional)</span>
         }
       </label>
       <div class="entrada">
-        @if (item.nombre === campo.tipoDocumento) {
+        @if (nombre === campo.tipoDocumento) {
           <select
             [id]="id"
             [formControl]="grupo().controls.tipoDocumento"
@@ -27,7 +53,7 @@
             }
           </select>
           <svg lucideChevronDown [size]="17" aria-hidden="true"></svg>
-        } @else if (item.nombre === campo.idCiudad) {
+        } @else if (nombre === campo.idCiudad) {
           <select
             [id]="id"
             [formControl]="grupo().controls.idCiudad"
@@ -35,7 +61,7 @@
             [attr.aria-invalid]="invalido"
             [attr.aria-describedby]="'error-' + id"
           >
-            <option value="">{{ t.persona.elegirCiudad }}</option>
+            <option value="">Elegir ciudad</option>
             @for (ciudad of ciudades(); track ciudad.idCiudad) {
               <option [value]="ciudad.idCiudad">{{ ciudad.nombre }}</option>
             }
@@ -48,29 +74,29 @@
             [formControl]="control"
             [required]="!opcional"
             [attr.inputmode]="
-              item.nombre === campo.telefono ||
-              (item.nombre === campo.documento &&
+              nombre === campo.telefono ||
+              (nombre === campo.documento &&
                 documentoNumerico(grupo().controls.tipoDocumento.value))
                 ? 'numeric'
                 : 'text'
             "
-            [placeholder]="item.nombre === campo.direccion ? t.persona.ejemploDireccion : ''"
+            [placeholder]="nombre === campo.direccion ? 'Calle, número y complemento' : ''"
             [attr.aria-invalid]="invalido"
             [attr.aria-describedby]="'error-' + id"
-            (input)="filtrar(item.nombre, entrada)"
+            (input)="filtrar(nombre, entrada)"
           />
         }
       </div>
       @if (invalido) {
         <small [id]="'error-' + id" class="error">
           @if (control.hasError('required')) {
-            {{ t.persona.requerido }}
-          } @else if (item.nombre === campo.documento) {
-            {{ t.persona.documentoInvalido }}
-          } @else if (item.nombre === campo.direccion) {
-            {{ t.persona.direccionInvalida }}
+            Completa este campo.
+          } @else if (nombre === campo.documento) {
+            Revisa el número para este tipo de documento.
+          } @else if (nombre === campo.direccion) {
+            Ingresa una dirección con letras o números.
           } @else {
-            {{ t.persona.caracteresInvalidos }}
+            Revisa los caracteres ingresados.
           }
         </small>
       }

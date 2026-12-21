@@ -5,43 +5,43 @@
   aria-describedby="importe-venta"
   (close)="cerrar.emit()"
 >
-  <button type="button" class="cerrar" [attr.aria-label]="t.venta.cerrar" (click)="dialogo.close()">
+  <button type="button" class="cerrar" aria-label="Cerrar confirmación" (click)="dialogo.close()">
     <svg lucideX [size]="19"></svg>
   </button>
   <div class="sellado"><svg lucideCheck [size]="27"></svg></div>
-  <h2 id="titulo-venta" tabindex="-1" autofocus>{{ t.venta.titulo }}</h2>
+  <h2 id="titulo-venta" tabindex="-1" autofocus>Venta confirmada</h2>
   <p id="importe-venta">
-    {{ t.venta.registrado }} {{ formato.simbolo
+    El envío se registró por {{ formato.simbolo
     }}{{ envio().cobro.total | number: formato.importe }}.
   </p>
   <div class="boleto">
-    {{ t.venta.numero }}
+    Número de guía
     <strong>{{ envio().numeroGuia }}</strong>
     <div class="trayecto">
       <div>
-        {{ t.venta.origen }}<b>{{ envio().remitente.nombreCiudad }}</b>
+        Origen<b>{{ envio().remitente.nombreCiudad }}</b>
       </div>
       <span class="recorrido" aria-hidden="true">
         <i></i><svg lucideChevronsRight [size]="17"></svg
         ><svg lucideMapPin [size]="16" class="icono"></svg>
       </span>
       <div>
-        {{ t.venta.destino }}<b>{{ envio().destinatario.nombreCiudad }}</b>
+        Destino<b>{{ envio().destinatario.nombreCiudad }}</b>
       </div>
     </div>
   </div>
   <div class="documentos">
     <button type="button" class="secundario" (click)="documento.set(documentos.guia)">
-      <svg lucidePrinter [size]="18"></svg>{{ t.venta.imprimir }}
+      <svg lucidePrinter [size]="18"></svg>Imprimir guía
     </button>
     <button type="button" class="secundario" (click)="documento.set(documentos.factura)">
-      <svg lucideReceiptText [size]="18"></svg>{{ t.venta.factura }}
+      <svg lucideReceiptText [size]="18"></svg>Generar factura
     </button>
   </div>
   <button type="button" class="principal" (click)="dialogo.close()">
-    <svg lucidePlus [size]="20"></svg> {{ t.titulo }}
+    <svg lucidePlus [size]="20"></svg> Nuevo envío
   </button>
-  <a class="enlace" [routerLink]="rutas.ventas">{{ t.verVentas }}</a>
+  <a class="enlace" [routerLink]="rutas.ventas">Ver ventas</a>
 </dialog>
 @if (documento(); as tipo) {
   <app-vista-documento [tipo]="tipo" [envio]="envio()" (cerrar)="documento.set(null)" />

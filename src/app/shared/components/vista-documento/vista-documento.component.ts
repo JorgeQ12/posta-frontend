@@ -2,7 +2,6 @@ import { AfterViewInit, Component, ElementRef, input, output, viewChild } from '
 import { LucidePrinter, LucideX } from '@lucide/angular';
 
 import { DOCUMENTOS, type TipoDocumentoVenta } from '../../constants/documentos.constants';
-import { TEXTOS_IMPRESION } from '../../constants/impresion.constants';
 import type { Envio } from '../../models/detalle-envio.model';
 import { FacturaComponent } from '../factura/factura.component';
 import { GuiaComponent } from '../guia/guia.component';
@@ -14,7 +13,6 @@ import { GuiaComponent } from '../guia/guia.component';
   styleUrl: './vista-documento.component.css',
 })
 export class VistaDocumentoComponent implements AfterViewInit {
-  protected readonly textos = TEXTOS_IMPRESION;
   protected readonly documentos = DOCUMENTOS;
   readonly envio = input.required<Envio>();
   readonly tipo = input.required<TipoDocumentoVenta>();

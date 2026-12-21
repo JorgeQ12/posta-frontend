@@ -1,15 +1,7 @@
-export const INGRESO = {
-  titulo: 'Iniciar sesión',
-  usuario: 'Usuario',
-  clave: 'Contraseña',
-  faltaUsuario: 'Escribe tu usuario.',
-  faltaClave: 'Escribe tu contraseña.',
-  ocultar: 'Ocultar contraseña',
-  mostrar: 'Mostrar contraseña',
-  enviando: 'Ingresando…',
-  ingresar: 'Ingresar',
-  expirada: 'Tu sesión expiró. Ingresa de nuevo.',
-  credenciales: 'Revisa tu usuario y contraseña.',
-  origen: 'El servidor no reconoce el origen de la aplicación.',
-  fallo: 'No fue posible iniciar sesión. Inténtalo de nuevo.',
-} as const;
+export enum ErrorIngreso {
+  Expirada,
+  Credenciales,
+  Origen,
+  SesionIncompleta,
+  General,
+}

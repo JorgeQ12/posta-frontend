@@ -1,13 +1,13 @@
 <header class="titulo">
-  <h1>{{ textos.titulo }}</h1>
+  <h1>Tarifas</h1>
 </header>
 @if (tarifa(); as vigente) {
   <app-detalle-tarifa [tarifa]="vigente" />
 } @else if (tarifa() === null) {
   <div class="estado" role="alert">
-    {{ textos.fallo }}
-    <button class="enlace" (click)="recargar.next()">{{ textos.reintentar }}</button>
+    No se pudieron cargar las tarifas.
+    <button class="enlace" (click)="recargar.next()">Reintentar</button>
   </div>
 } @else {
-  <p class="estado" role="status">{{ textos.cargando }}</p>
+  <p class="estado" role="status">Cargando tarifas…</p>
 }

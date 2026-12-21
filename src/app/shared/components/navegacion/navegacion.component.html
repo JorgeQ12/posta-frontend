@@ -1,17 +1,14 @@
 <aside class="lateral">
   <div class="identidad"><app-marca /></div>
-  <nav [attr.aria-label]="textos.principal">
+  <nav aria-label="Principal">
     <a [routerLink]="rutas.nuevoEnvio" routerLinkActive="actual" ariaCurrentWhenActive="page"
-      ><svg lucidePackage [size]="21"></svg>
-      {{ sesiones.tienePermiso(permisos.registrarEnvios) ? textos.nuevoEnvio : textos.cotizar }}</a
+      ><svg lucidePackage [size]="21"></svg> Nuevo envío</a
     >
-    @if (sesiones.tienePermiso(permisos.leerVentas)) {
-      <a [routerLink]="rutas.ventas" routerLinkActive="actual" ariaCurrentWhenActive="page"
-        ><svg lucideReceiptText [size]="21"></svg>{{ textos.ventas }}</a
-      >
-    }
+    <a [routerLink]="rutas.ventas" routerLinkActive="actual" ariaCurrentWhenActive="page"
+      ><svg lucideReceiptText [size]="21"></svg>Ventas</a
+    >
     <a [routerLink]="rutas.tarifas" routerLinkActive="actual" ariaCurrentWhenActive="page"
-      ><svg lucideTag [size]="21"></svg>{{ textos.tarifas }}</a
+      ><svg lucideTag [size]="21"></svg>Tarifas</a
     >
   </nav>
   <div class="relieve" aria-hidden="true"></div>
@@ -19,13 +16,12 @@
     <div class="operador">
       <span class="iniciales" aria-hidden="true">{{ iniciales() }}</span>
       <div>
-        <strong>{{ sesion.usuario }}</strong
-        ><span>{{ sesion.rol }}</span>
+        <strong>{{ sesion.usuario }}</strong><span>{{ sesion.rol }}</span>
       </div>
       <button
         type="button"
-        [attr.aria-label]="textos.cerrarSesion"
-        [title]="textos.cerrarSesion"
+        aria-label="Cerrar sesión"
+        title="Cerrar sesión"
         (click)="error.set(false); confirmacion.showModal()"
       >
         <svg lucideLogOut [size]="19"></svg>
@@ -34,17 +30,15 @@
   }
 </aside>
 <dialog #confirmacion class="pregunta" aria-labelledby="titulo-salida">
-  <h2 id="titulo-salida">{{ textos.confirmarSalida }}</h2>
-  <p>{{ textos.descartarBorrador }}</p>
+  <h2 id="titulo-salida">¿Cerrar sesión?</h2>
+  <p>Al salir se descartará el envío en curso.</p>
   @if (error()) {
-    <p class="error" role="alert">{{ textos.errorSalida }}</p>
+    <p class="error" role="alert">No se pudo cerrar la sesión. Inténtalo otra vez.</p>
   }
   <div class="acciones">
-    <button class="enlace" (click)="confirmacion.close()" [disabled]="saliendo()">
-      {{ textos.cancelar }}
-    </button>
+    <button class="enlace" (click)="confirmacion.close()" [disabled]="saliendo()">Cancelar</button>
     <button class="principal" (click)="salir()" [disabled]="saliendo()">
-      {{ saliendo() ? textos.cerrando : textos.cerrarSesion }}
+      {{ saliendo() ? 'Cerrando…' : 'Cerrar sesión' }}
     </button>
   </div>
 </dialog>

@@ -1,9 +1,9 @@
-import { ENDPOINTS_SESION } from '../config/sesion.endpoints';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { of, tap } from 'rxjs';
-import { Permiso, Sesion } from '../models/sesion.model';
-import { ERRORES } from '../constants/sesion.constants';
+
+import { ENDPOINTS_SESION } from '../config/sesion.endpoints';
+import { type Sesion, SesionIncompletaError } from '../models/sesion.model';
 
 @Injectable({ providedIn: 'root' })
 export class SesionService {
@@ -22,22 +22,22 @@ export class SesionService {
   /** Reutiliza la sesión vigente o la recupera mediante la cookie del navegador. */
   recuperar() {
     const activa = this.actual();
-    if (activa && Date.parse(activa.expiraEnUtc) > Date.now()) return of(activa);
+    if (this.estaVigente(activa)) return of(activa);
     return this.http.get<Sesion>(this.ruta).pipe(tap((sesion) => this.establecer(sesion)));
   }
 
-  /** Rechaza respuestas de versiones de Seguridad que aún no incluyen autorización por rol. */
-  private establecer(sesion: Sesion) {
-    if (!sesion?.rol || !Array.isArray(sesion.permisos)) {
-      this.descartar();
-      throw new Error(ERRORES.sesionIncompleta);
-    }
-    this.actual.set(sesion);
+  /** Comprueba la identidad y el vencimiento tanto al ingresar como al cambiar de página. */
+  private estaVigente(sesion: Sesion | null): sesion is Sesion {
+    return !!sesion?.usuario && Date.parse(sesion.expiraEnUtc) > Date.now();
   }
 
-  /** Indica si la sesión actual permite mostrar una acción. */
-  tienePermiso(permiso: Permiso) {
-    return this.actual()?.permisos.includes(permiso) ?? false;
+  /** Guarda una sesión válida o descarta la respuesta incompleta del servidor. */
+  private establecer(sesion: Sesion) {
+    if (!this.estaVigente(sesion)) {
+      this.descartar();
+      throw new SesionIncompletaError();
+    }
+    this.actual.set(sesion);
   }
 
   /** Pide al servidor retirar la cookie y, al confirmarse, limpia la sesión local. */

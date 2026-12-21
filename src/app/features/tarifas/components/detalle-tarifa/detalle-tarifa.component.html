@@ -1,44 +1,44 @@
 @let t = tarifa();
 <div class="tarifas">
   <section>
-    <h2>{{ textos.limites }}</h2>
+    <h2>Flete y límites</h2>
     <dl>
       <div>
-        <dt>{{ textos.hasta }} {{ t.kilosBase | number }} {{ textos.kilos }}</dt>
+        <dt>Hasta {{ t.kilosBase | number }} kg</dt>
         <dd>{{ t.precioBase | currency: formato.moneda : formato.simbolo : formato.precio }}</dd>
       </div>
       <div>
-        <dt>{{ textos.adicional }}</dt>
+        <dt>Cada kilo adicional</dt>
         <dd>
           {{ t.precioKiloExtra | currency: formato.moneda : formato.simbolo : formato.precio }}
         </dd>
       </div>
       <div>
-        <dt>{{ textos.iva }}</dt>
+        <dt>IVA sobre el subtotal</dt>
         <dd>{{ t.porcentajeIva | percent: formato.porcentaje }}</dd>
       </div>
       <div>
-        <dt>{{ textos.volumen }}</dt>
-        <dd>{{ t.volumenMaximo | number }} {{ textos.metrosCubicos }}</dd>
+        <dt>Volumen máximo</dt>
+        <dd>{{ t.volumenMaximo | number }} m³</dd>
       </div>
       <div>
-        <dt>{{ textos.valor }}</dt>
+        <dt>Valor máximo</dt>
         <dd>{{ t.valorMaximo | currency: formato.moneda : formato.simbolo : formato.precio }}</dd>
       </div>
     </dl>
   </section>
   <section>
-    <h2>{{ textos.recargo }}</h2>
+    <h2>Recargo sobre el flete</h2>
     <dl>
       @for (r of t.recargos; track r.desde) {
         <div>
           <dt>
             @if (r.desde) {
-              {{ textos.desde }}
+              Más de
               {{ r.desde | currency: formato.moneda : formato.simbolo : formato.precio }}
-              {{ textos.rango }}
+              y hasta
             } @else {
-              {{ textos.hasta }}
+              Hasta
             }
             {{ r.hasta | currency: formato.moneda : formato.simbolo : formato.precio }}
           </dt>
@@ -50,12 +50,12 @@
 </div>
 @if (casos().length) {
   <section class="ejemplos">
-    <h2>{{ textos.ejemplos }}</h2>
+    <h2>Ejemplos de cotización</h2>
     @for (caso of casos(); track caso.paquete.peso) {
       <div>
-        <strong>{{ caso.paquete.peso }} {{ textos.kilos }}</strong>
+        <strong>{{ caso.paquete.peso }} kg</strong>
         <span
-          >{{ textos.declarado }}
+          >Valor declarado
           {{
             caso.paquete.valorDeclarado
               | currency: formato.moneda : formato.simbolo : formato.precio
@@ -68,8 +68,8 @@
           class="enlace"
           [routerLink]="rutas.nuevoEnvio"
           [state]="{ paquete: caso.paquete }"
-          [attr.aria-label]="textos.probarEnvio + ' ' + caso.paquete.peso + ' ' + textos.kilos"
-          >{{ textos.probar }} <svg lucideArrowRight [size]="17"></svg
+          [attr.aria-label]="'Probar envío de ' + caso.paquete.peso + ' kg'"
+          >Probar <svg lucideArrowRight [size]="17"></svg
         ></a>
       </div>
     }

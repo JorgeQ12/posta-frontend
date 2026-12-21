@@ -1,6 +1,6 @@
 import qrcode from 'qrcode-generator';
 import { FORMATO } from '../../constants/formato.constants';
-import { FORMATO_IMPRESION, TEXTOS_IMPRESION } from '../../constants/impresion.constants';
+import { FORMATO_IMPRESION } from '../../constants/impresion.constants';
 
 /** Genera un trazado SVG de la guía y el importe para el QR de muestra, sin datos personales. */
 export function codigoQr(numeroGuia: number, total: number) {
@@ -8,7 +8,7 @@ export function codigoQr(numeroGuia: number, total: number) {
     minimumFractionDigits: FORMATO_IMPRESION.decimales,
     maximumFractionDigits: FORMATO_IMPRESION.decimales,
   });
-  const datos = TEXTOS_IMPRESION.contenidoQr(numeroGuia, importe);
+  const datos = `${FORMATO.marca} (demo)\nGuía ${numeroGuia}\nTotal ${FORMATO.moneda} ${importe}`;
   const qr = qrcode(0, 'M');
   // El modo Byte recibe un carácter por byte. Codificamos primero las tildes en UTF-8.
   qr.addData(String.fromCharCode(...new TextEncoder().encode(datos)), 'Byte');

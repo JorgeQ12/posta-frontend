@@ -1,4 +1,4 @@
-import { TEXTOS_ENVIO, FORMATO_ENVIO } from '../../constants/nuevo-envio.constants';
+import { FORMATO_ENVIO } from '../../constants/nuevo-envio.constants';
 import { FORMATO } from '../../../../shared/constants/formato.constants';
 import { RUTAS } from '../../../../config/rutas.config';
 import { DecimalPipe } from '@angular/common';
@@ -16,7 +16,6 @@ import type { Tarifa } from '../../../../shared/models/tarifa.model';
   styleUrl: './desglose-cobro.component.css',
 })
 export class DesgloseCobroComponent {
-  readonly t = TEXTOS_ENVIO;
   readonly formato = FORMATO;
   readonly mascara = FORMATO_ENVIO;
   readonly rutas = RUTAS;

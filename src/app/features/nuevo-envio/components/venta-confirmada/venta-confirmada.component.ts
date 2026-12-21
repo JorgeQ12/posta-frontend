@@ -1,4 +1,3 @@
-import { TEXTOS_ENVIO } from '../../constants/nuevo-envio.constants';
 import { FORMATO } from '../../../../shared/constants/formato.constants';
 import { RUTAS } from '../../../../config/rutas.config';
 import {
@@ -46,7 +45,6 @@ import type { Envio } from '../../../../shared/models/detalle-envio.model';
   styleUrl: './venta-confirmada.component.css',
 })
 export class VentaConfirmadaComponent {
-  readonly t = TEXTOS_ENVIO;
   readonly formato = FORMATO;
 
   readonly rutas = RUTAS;
